@@ -142,8 +142,15 @@
  {
   "who": "narrator",
   "line": 6,
-  "word": "في وقتها",
+  "word": "في",
   "start": 8.7,
+  "end": 8.81
+ },
+ {
+  "who": "narrator",
+  "line": 6,
+  "word": "وقتها",
+  "start": 8.81,
   "end": 9.1
  },
  {
@@ -338,8 +345,15 @@
  {
   "who": "narrator",
   "line": 12,
-  "word": "على الحيطان",
+  "word": "على",
   "start": 21.5,
+  "end": 21.61
+ },
+ {
+  "who": "narrator",
+  "line": 12,
+  "word": "الحيطان",
+  "start": 21.61,
   "end": 21.88
  },
  {
@@ -569,8 +583,15 @@
  {
   "who": "narrator",
   "line": 17,
-  "word": "يا عم",
+  "word": "يا",
   "start": 34.04,
+  "end": 34.43
+ },
+ {
+  "who": "narrator",
+  "line": 17,
+  "word": "عم",
+  "start": 34.43,
   "end": 34.82
  },
  {
@@ -856,8 +877,15 @@
  {
   "who": "narrator",
   "line": 22,
-  "word": "ما اتفكت",
+  "word": "ما",
   "start": 50.94,
+  "end": 51.07
+ },
+ {
+  "who": "narrator",
+  "line": 22,
+  "word": "اتفكت",
+  "start": 51.07,
   "end": 51.4
  },
  {
@@ -996,8 +1024,15 @@
  {
   "who": "narrator",
   "line": 25,
-  "word": "في ركن",
+  "word": "في",
   "start": 59.58,
+  "end": 59.92
+ },
+ {
+  "who": "narrator",
+  "line": 25,
+  "word": "ركن",
+  "start": 59.92,
   "end": 60.44
  },
  {

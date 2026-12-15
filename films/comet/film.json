@@ -1,0 +1,1869 @@
+{
+ "_doc": "de Havilland Comet: 25 لقطة / 8 بيئات / 61 ث. صوت hady-raie، ترجمة كلمة بكلمة، Ricks Clips style.",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "endHold": 0.9,
+ "language": "ar",
+ "drift": false,
+ "gaze": false,
+ "endFrame": false,
+ "lowCams": false,
+ "world": {
+  "set": "own"
+ },
+ "cast": {
+  "attendant": {
+   "spec": "nurse",
+   "at": [
+    0,
+    1.4
+   ],
+   "ry": 180
+  },
+  "capt": {
+   "spec": "s4_lt",
+   "at": [
+    30,
+    1.2
+   ],
+   "ry": -8
+  },
+  "pax1": {
+   "spec": "passenger",
+   "at": [
+    30.8,
+    0.6
+   ],
+   "ry": -14
+  },
+  "pax2": {
+   "spec": "br_w1",
+   "at": [
+    29.2,
+    0.6
+   ],
+   "ry": 12
+  },
+  "crowd1": {
+   "spec": "bouncer",
+   "at": [
+    58.4,
+    1.4
+   ],
+   "ry": -18
+  },
+  "crowd2": {
+   "spec": "townsperson",
+   "at": [
+    59.6,
+    2.1
+   ],
+   "ry": -10
+  },
+  "crowd3": {
+   "spec": "br_w2",
+   "at": [
+    61.2,
+    1.8
+   ],
+   "ry": 20
+  },
+  "crowd4": {
+   "spec": "br_guy",
+   "at": [
+    62.4,
+    1.2
+   ],
+   "ry": 16
+  },
+  "engineer": {
+   "spec": "engineer",
+   "at": [
+    89.2,
+    1.2
+   ],
+   "ry": -8
+  },
+  "engineer2": {
+   "spec": "engineer",
+   "at": [
+    90.8,
+    1.4
+   ],
+   "ry": 14
+  },
+  "boss": {
+   "spec": "tycoon",
+   "at": [
+    120,
+    0.2
+   ],
+   "ry": 0
+  },
+  "cabin_pax1": {
+   "spec": "passenger",
+   "at": [
+    150.8,
+    -2.4
+   ],
+   "ry": -12
+  },
+  "cabin_pax2": {
+   "spec": "br_w2",
+   "at": [
+    149.2,
+    -2.4
+   ],
+   "ry": 14
+  },
+  "tired": {
+   "spec": "s4_chief",
+   "at": [
+    150,
+    -1.4
+   ],
+   "ry": 0
+  },
+  "diver1": {
+   "spec": "s4_diver1",
+   "at": [
+    178,
+    1.4
+   ],
+   "ry": -10
+  },
+  "diver2": {
+   "spec": "s4_diver2",
+   "at": [
+    182,
+    1.4
+   ],
+   "ry": 10
+  },
+  "boss2": {
+   "spec": "boss",
+   "at": [
+    210,
+    0.6
+   ],
+   "ry": 0
+  },
+  "reporter1": {
+   "spec": "br_maya",
+   "at": [
+    208.6,
+    2
+   ],
+   "ry": 16
+  },
+  "reporter2": {
+   "spec": "br_guy",
+   "at": [
+    211.4,
+    2
+   ],
+   "ry": -16
+  }
+ },
+ "voice": {
+  "file": "voice/vo_trimmed.wav",
+  "words": "voice/words.json",
+  "lines": [
+   {
+    "who": null,
+    "text": "الباب بيتقفل،"
+   },
+   {
+    "who": null,
+    "text": "أربع مواتير بيصرخوا"
+   },
+   {
+    "who": null,
+    "text": "والطيارة بتزق السحاب،"
+   },
+   {
+    "who": null,
+    "text": "وفجأة وإحنا فوق"
+   },
+   {
+    "who": null,
+    "text": "بتتفتح زي علبة السردين بالظبط."
+   },
+   {
+    "who": null,
+    "text": "دي كانت أسرع طيارة في وقتها"
+   },
+   {
+    "who": null,
+    "text": "والناس كانت بتتخانق عشان تحجز مكان."
+   },
+   {
+    "who": null,
+    "text": "بس اللي صمموها شافوا حاجة في المخططات،"
+   },
+   {
+    "who": null,
+    "text": "نبهوا ومحدش سمعهم."
+   },
+   {
+    "who": null,
+    "text": "ليه؟"
+   },
+   {
+    "who": null,
+    "text": "كل ما الطيارة بتطلع الكابينة بتتنفخ زي البلونة،"
+   },
+   {
+    "who": null,
+    "text": "الهوا بيضغط على الحيطان من جوه لبره،"
+   },
+   {
+    "who": null,
+    "text": "وكل ما بتنزل الضغط بيفك."
+   },
+   {
+    "who": null,
+    "text": "مرة ورا التانية والمعدن زهق من اللعبة دي."
+   },
+   {
+    "who": null,
+    "text": "بدأ بشق صغير والشق كبر لوحده."
+   },
+   {
+    "who": null,
+    "text": "كان فيه شباك صغير في السقف، زواياه حادة."
+   },
+   {
+    "who": null,
+    "text": "المهندس قال يا عم دي مجرد رسمة."
+   },
+   {
+    "who": null,
+    "text": "بس الزاوية الحادة دي كانت كارثة."
+   },
+   {
+    "who": null,
+    "text": "بتجمع كل الضغط في نقطة واحدة، تركيز الإجهاد."
+   },
+   {
+    "who": null,
+    "text": "زي كيس بلاستيك بالظبط، أي شدة بسيطة والشق بيمتد ويفرقع."
+   },
+   {
+    "who": null,
+    "text": "بعد الكارثة جابوا كابينة كاملة، غطسوها في تانك مية"
+   },
+   {
+    "who": null,
+    "text": "وفضلوا يضغطوا عليها لحد ما اتفكت حتت."
+   },
+   {
+    "who": null,
+    "text": "وقتها الكل عرف إن الطيارة اللي كانوا بيتباهوا بيها"
+   },
+   {
+    "who": null,
+    "text": "كانت علبة سردين مفتوحة من زمان."
+   },
+   {
+    "who": null,
+    "text": "مجرد شق صغير في ركن شباك."
+   }
+  ]
+ },
+ "acts": {
+  "attendant": {
+   "face": [
+    {
+     "t": 0,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 0.6,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    }
+   ]
+  },
+  "capt": {
+   "face": [
+    {
+     "t": 3.68,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "rest"
+    },
+    {
+     "t": 4.2,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 4.94,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 7.24,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 9.1,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    }
+   ]
+  },
+  "pax1": {
+   "face": [
+    {
+     "t": 2.5,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 4.94,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 7.24,
+     "eyes": "arc",
+     "brow": "up",
+     "mouth": "crescent"
+    }
+   ]
+  },
+  "pax2": {
+   "face": [
+    {
+     "t": 2.5,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 4.94,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ]
+  },
+  "crowd1": {
+   "face": [
+    {
+     "t": 9.1,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 11.12,
+     "eyes": "angry",
+     "brow": "down",
+     "mouth": "o"
+    }
+   ]
+  },
+  "crowd3": {
+   "face": [
+    {
+     "t": 9.1,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "o"
+    },
+    {
+     "t": 11.12,
+     "eyes": "wince",
+     "brow": "worried",
+     "mouth": "tight"
+    }
+   ]
+  },
+  "engineer": {
+   "face": [
+    {
+     "t": 11.52,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 13.5,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 14.16,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 17.74,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 32.96,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 35.66,
+     "eyes": "wince",
+     "brow": "worried",
+     "mouth": "tight"
+    },
+    {
+     "t": 38.26,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ]
+  },
+  "engineer2": {
+   "face": [
+    {
+     "t": 14.16,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 16.56,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 17.74,
+     "eyes": "stare",
+     "brow": "knit",
+     "mouth": "flat"
+    }
+   ]
+  },
+  "boss": {
+   "face": [
+    {
+     "t": 14.16,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 16.56,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    }
+   ]
+  },
+  "cabin_pax1": {
+   "face": [
+    {
+     "t": 17.74,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 20.82,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 22.9,
+     "eyes": "wince",
+     "brow": "down",
+     "mouth": "tight"
+    }
+   ]
+  },
+  "cabin_pax2": {
+   "face": [
+    {
+     "t": 17.74,
+     "eyes": "open",
+     "brow": "on",
+     "mouth": "smile"
+    },
+    {
+     "t": 20.82,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ]
+  },
+  "tired": {
+   "face": [
+    {
+     "t": 24.76,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 26.5,
+     "eyes": "half",
+     "brow": "worried",
+     "mouth": "tight"
+    },
+    {
+     "t": 27.86,
+     "eyes": "wince",
+     "brow": "knit",
+     "mouth": "frown"
+    }
+   ]
+  },
+  "boss2": {
+   "face": [
+    {
+     "t": 52.04,
+     "eyes": "open",
+     "brow": "on",
+     "mouth": "smile"
+    },
+    {
+     "t": 53.36,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 55.32,
+     "eyes": "wince",
+     "brow": "down",
+     "mouth": "frown"
+    }
+   ]
+  },
+  "reporter1": {
+   "face": [
+    {
+     "t": 52.04,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    }
+   ]
+  }
+ },
+ "shots": [
+  {
+   "t0": 0,
+   "t1": 0.86,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 0,
+      "pos": {
+       "who": "attendant",
+       "offset": [
+        0,
+        1.9,
+        10
+       ]
+      },
+      "target": {
+       "who": "attendant",
+       "offset": [
+        0,
+        1.8,
+        0
+       ]
+      },
+      "fov": 33,
+      "roll": -6,
+      "shake": 1.2
+     },
+     {
+      "t": 0.85,
+      "pos": {
+       "who": "attendant",
+       "offset": [
+        0,
+        1.8,
+        5.2
+       ]
+      },
+      "target": {
+       "who": "attendant",
+       "offset": [
+        0,
+        1.7,
+        0
+       ]
+      },
+      "fov": 30,
+      "roll": -4,
+      "stop": true
+     }
+    ]
+   }
+  },
+  {
+   "t0": 0.86,
+   "t1": 2.5,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 0.86,
+      "pos": [
+       0,
+       2.6,
+       11
+      ],
+      "target": [
+       4.2,
+       1.7,
+       -0.6
+      ],
+      "fov": 31,
+      "roll": 0,
+      "stop": true
+     },
+     {
+      "t": 1.7,
+      "pos": [
+       0,
+       2.6,
+       10.4
+      ],
+      "target": [
+       1.6,
+       1.7,
+       -0.6
+      ],
+      "fov": 31,
+      "roll": 0,
+      "stop": true
+     },
+     {
+      "t": 2.49,
+      "pos": [
+       0,
+       2.6,
+       10
+      ],
+      "target": [
+       -0.6,
+       1.7,
+       -0.6
+      ],
+      "fov": 30,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 2.5,
+   "t1": 3.68,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 2.5,
+      "pos": {
+       "whos": [
+        "pax1",
+        "pax2"
+       ],
+       "offset": [
+        0.5,
+        2.5,
+        13
+       ]
+      },
+      "target": {
+       "whos": [
+        "pax1",
+        "pax2"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 34,
+      "roll": 0,
+      "shake": 0.8
+     },
+     {
+      "t": 3.67,
+      "pos": {
+       "whos": [
+        "pax1",
+        "pax2"
+       ],
+       "offset": [
+        -0.4,
+        2.5,
+        8
+       ]
+      },
+      "target": {
+       "whos": [
+        "pax1",
+        "pax2"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 29,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 3.68,
+   "t1": 4.94,
+   "camera": {
+    "move": "push",
+    "t0": 3.68,
+    "t1": 4.94,
+    "ease": "whipIn",
+    "from": {
+     "pos": [
+      30,
+      3,
+      16
+     ],
+     "target": [
+      30,
+      2.4,
+      -0.5
+     ],
+     "fov": 40
+    },
+    "to": {
+     "pos": [
+      30,
+      2.6,
+      5.6
+     ],
+     "target": [
+      30,
+      2.5,
+      1.2
+     ],
+     "fov": 24
+    }
+   }
+  },
+  {
+   "t0": 4.94,
+   "t1": 7.24,
+   "camera": {
+    "move": "orbit",
+    "center": [
+     0,
+     2.2,
+     -0.5
+    ],
+    "az0": -48,
+    "az1": 52,
+    "el": 16,
+    "dist": 10.5,
+    "fov": 32,
+    "t0": 4.94,
+    "t1": 7.24
+   }
+  },
+  {
+   "t0": 7.24,
+   "t1": 9.1,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 7.24,
+      "pos": {
+       "who": "capt",
+       "offset": [
+        -4.5,
+        2.5,
+        9
+       ]
+      },
+      "target": {
+       "who": "capt",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 30,
+      "roll": 0
+     },
+     {
+      "t": 8.2,
+      "pos": {
+       "who": "capt",
+       "offset": [
+        -1.5,
+        2.5,
+        7
+       ]
+      },
+      "target": {
+       "who": "capt",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 28,
+      "roll": 0
+     },
+     {
+      "t": 9.09,
+      "pos": {
+       "who": "capt",
+       "offset": [
+        2.5,
+        2.5,
+        6
+       ]
+      },
+      "target": {
+       "who": "capt",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 26,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 9.1,
+   "t1": 11.12,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 9.1,
+      "pos": {
+       "whos": [
+        "crowd1",
+        "crowd3"
+       ],
+       "offset": [
+        0,
+        2.6,
+        13
+       ]
+      },
+      "target": {
+       "whos": [
+        "crowd1",
+        "crowd3"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 35,
+      "roll": 7,
+      "shake": 0.8
+     },
+     {
+      "t": 10.5,
+      "pos": {
+       "whos": [
+        "crowd1",
+        "crowd3"
+       ],
+       "offset": [
+        0,
+        2.6,
+        9
+       ]
+      },
+      "target": {
+       "whos": [
+        "crowd1",
+        "crowd3"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 30,
+      "roll": 10,
+      "shake": 1.2
+     },
+     {
+      "t": 11.11,
+      "pos": {
+       "who": "crowd1",
+       "offset": [
+        0,
+        2.5,
+        6.5
+       ]
+      },
+      "target": {
+       "who": "crowd1",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 27,
+      "roll": 12,
+      "stop": true
+     }
+    ]
+   }
+  },
+  {
+   "t0": 11.52,
+   "t1": 14.16,
+   "camera": {
+    "move": "push",
+    "t0": 11.52,
+    "t1": 14.16,
+    "ease": "outCubic",
+    "from": {
+     "pos": [
+      89.2,
+      4.2,
+      11
+     ],
+     "target": [
+      89.2,
+      1.5,
+      0.4
+     ],
+     "fov": 36
+    },
+    "to": {
+     "pos": [
+      89.5,
+      2.4,
+      5.2
+     ],
+     "target": [
+      89.2,
+      1.4,
+      0.2
+     ],
+     "fov": 26
+    }
+   }
+  },
+  {
+   "t0": 14.16,
+   "t1": 16.56,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 14.16,
+      "pos": {
+       "who": "engineer",
+       "offset": [
+        0,
+        2.5,
+        8
+       ]
+      },
+      "target": {
+       "who": "engineer",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 30,
+      "roll": 0,
+      "stop": true
+     },
+     {
+      "t": 15.2,
+      "pos": [
+       105,
+       2.6,
+       9
+      ],
+      "target": [
+       106,
+       2.4,
+       0
+      ],
+      "fov": 32,
+      "roll": 0,
+      "stop": true
+     },
+     {
+      "t": 16.55,
+      "pos": {
+       "who": "boss",
+       "offset": [
+        0,
+        2.6,
+        8
+       ]
+      },
+      "target": {
+       "who": "boss",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 30,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 16.56,
+   "t1": 17.74,
+   "camera": {
+    "move": "push",
+    "t0": 16.56,
+    "t1": 17.74,
+    "ease": "whipIn",
+    "from": {
+     "pos": [
+      90.8,
+      3.2,
+      14
+     ],
+     "target": [
+      90.8,
+      2.4,
+      1.4
+     ],
+     "fov": 38
+    },
+    "to": {
+     "pos": [
+      90.8,
+      2.6,
+      5
+     ],
+     "target": [
+      90.8,
+      2.4,
+      1.4
+     ],
+     "fov": 22
+    }
+   }
+  },
+  {
+   "t0": 17.74,
+   "t1": 20.82,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 17.74,
+      "pos": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        2.5,
+        10
+       ]
+      },
+      "target": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 28,
+      "roll": 0
+     },
+     {
+      "t": 19.2,
+      "pos": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        3.4,
+        11.5
+       ]
+      },
+      "target": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        3.2,
+        0
+       ]
+      },
+      "fov": 36,
+      "roll": 0
+     },
+     {
+      "t": 20.81,
+      "pos": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        4.2,
+        13
+       ]
+      },
+      "target": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        3.6,
+        0
+       ]
+      },
+      "fov": 42,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 20.82,
+   "t1": 22.9,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 20.82,
+      "pos": {
+       "who": "cabin_pax2",
+       "offset": [
+        0,
+        2.8,
+        8
+       ]
+      },
+      "target": {
+       "who": "cabin_pax2",
+       "offset": [
+        0,
+        2.3,
+        0
+       ]
+      },
+      "fov": 40,
+      "roll": 0,
+      "shake": 0.6
+     },
+     {
+      "t": 22.89,
+      "pos": {
+       "who": "cabin_pax2",
+       "offset": [
+        0,
+        2.8,
+        7
+       ]
+      },
+      "target": {
+       "who": "cabin_pax2",
+       "offset": [
+        0,
+        2.3,
+        0
+       ]
+      },
+      "fov": 44,
+      "roll": 88,
+      "shake": 1
+     }
+    ]
+   }
+  },
+  {
+   "t0": 22.9,
+   "t1": 24.76,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 22.9,
+      "pos": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        5.5,
+        9
+       ]
+      },
+      "target": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 42,
+      "roll": 0
+     },
+     {
+      "t": 24.75,
+      "pos": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        2.6,
+        6.5
+       ]
+      },
+      "target": {
+       "who": "cabin_pax1",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 28,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 24.76,
+   "t1": 27.86,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 24.76,
+      "pos": [
+       150,
+       2.6,
+       12
+      ],
+      "target": [
+       150,
+       2.2,
+       -1
+      ],
+      "fov": 34,
+      "roll": 0
+     },
+     {
+      "t": 25.7,
+      "pos": [
+       150,
+       2.6,
+       8
+      ],
+      "target": [
+       150,
+       2.2,
+       -1
+      ],
+      "fov": 22,
+      "roll": 0
+     },
+     {
+      "t": 26.6,
+      "pos": [
+       150,
+       2.6,
+       12
+      ],
+      "target": [
+       150,
+       2.2,
+       -1
+      ],
+      "fov": 34,
+      "roll": 0
+     },
+     {
+      "t": 27.85,
+      "pos": [
+       150,
+       2.6,
+       8
+      ],
+      "target": [
+       150,
+       2.2,
+       -1
+      ],
+      "fov": 22,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 27.86,
+   "t1": 30.3,
+   "camera": {
+    "move": "push",
+    "t0": 27.86,
+    "t1": 30.3,
+    "ease": "outCubic",
+    "from": {
+     "pos": [
+      151.5,
+      2.2,
+      9
+     ],
+     "target": [
+      150.6,
+      1.9,
+      -3
+     ],
+     "fov": 30
+    },
+    "to": {
+     "pos": [
+      150.3,
+      1.9,
+      4.4
+     ],
+     "target": [
+      150.15,
+      1.8,
+      -3
+     ],
+     "fov": 17
+    }
+   }
+  },
+  {
+   "t0": 30.3,
+   "t1": 32.96,
+   "camera": {
+    "move": "orbit",
+    "center": [
+     150,
+     2,
+     -3
+    ],
+    "az0": -40,
+    "az1": 44,
+    "el": 12,
+    "dist": 7.5,
+    "fov": 26,
+    "t0": 30.3,
+    "t1": 32.96
+   }
+  },
+  {
+   "t0": 32.96,
+   "t1": 35.66,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 32.96,
+      "pos": {
+       "who": "engineer2",
+       "offset": [
+        -4.5,
+        2.6,
+        10
+       ]
+      },
+      "target": {
+       "who": "engineer2",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 30,
+      "roll": 0
+     },
+     {
+      "t": 35.65,
+      "pos": {
+       "who": "engineer2",
+       "offset": [
+        -1.2,
+        2.6,
+        6.5
+       ]
+      },
+      "target": {
+       "who": "engineer2",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 25,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 35.66,
+   "t1": 38.26,
+   "camera": {
+    "move": "push",
+    "t0": 35.66,
+    "t1": 38.26,
+    "ease": "whipIn",
+    "from": {
+     "pos": [
+      152.6,
+      2.8,
+      12
+     ],
+     "target": [
+      152.2,
+      2.2,
+      -3
+     ],
+     "fov": 36,
+     "shake": 1
+    },
+    "to": {
+     "pos": [
+      152.3,
+      2.2,
+      5.5
+     ],
+     "target": [
+      152.1,
+      2,
+      -3
+     ],
+     "fov": 18,
+     "shake": 3
+    }
+   }
+  },
+  {
+   "t0": 38.26,
+   "t1": 41.56,
+   "camera": {
+    "move": "push",
+    "t0": 38.26,
+    "t1": 41.56,
+    "ease": "outCubic",
+    "from": {
+     "pos": [
+      146,
+      2.4,
+      9
+     ],
+     "target": [
+      146,
+      1.9,
+      -3
+     ],
+     "fov": 32
+    },
+    "to": {
+     "pos": [
+      151.8,
+      2.2,
+      5
+     ],
+     "target": [
+      151.8,
+      1.9,
+      -3
+     ],
+     "fov": 24
+    }
+   }
+  },
+  {
+   "t0": 41.56,
+   "t1": 45.94,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 41.56,
+      "pos": [
+       87,
+       2.4,
+       9
+      ],
+      "target": [
+       89,
+       1.4,
+       0.4
+      ],
+      "fov": 32,
+      "roll": 0,
+      "shake": 0.5
+     },
+     {
+      "t": 43.4,
+      "pos": [
+       88.5,
+       2.2,
+       6
+      ],
+      "target": [
+       89.4,
+       1.5,
+       0.4
+      ],
+      "fov": 26,
+      "roll": 0,
+      "stop": true
+     },
+     {
+      "t": 45.93,
+      "pos": [
+       90.8,
+       2.2,
+       5
+      ],
+      "target": [
+       90.4,
+       1.5,
+       0.4
+      ],
+      "fov": 22,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 45.94,
+   "t1": 49.56,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 45.94,
+      "pos": [
+       180,
+       8.5,
+       15
+      ],
+      "target": [
+       180,
+       0,
+       -3.5
+      ],
+      "fov": 40,
+      "roll": 0
+     },
+     {
+      "t": 48.2,
+      "pos": [
+       180,
+       4.2,
+       11
+      ],
+      "target": [
+       180,
+       -0.4,
+       -3.5
+      ],
+      "fov": 34,
+      "roll": 0,
+      "shake": 0.8
+     },
+     {
+      "t": 49.55,
+      "pos": [
+       180,
+       1.2,
+       7
+      ],
+      "target": [
+       180,
+       -0.8,
+       -3.5
+      ],
+      "fov": 30,
+      "roll": 0,
+      "shake": 1.2
+     }
+    ]
+   }
+  },
+  {
+   "t0": 49.56,
+   "t1": 52.04,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 49.56,
+      "pos": {
+       "who": "diver1",
+       "offset": [
+        0,
+        2.6,
+        9
+       ]
+      },
+      "target": {
+       "who": "diver1",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 34,
+      "roll": 0,
+      "shake": 1.2
+     },
+     {
+      "t": 50.8,
+      "pos": {
+       "whos": [
+        "diver1",
+        "diver2"
+       ],
+       "offset": [
+        0,
+        2.6,
+        10
+       ]
+      },
+      "target": {
+       "whos": [
+        "diver1",
+        "diver2"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 32,
+      "roll": 0,
+      "shake": 2.2
+     },
+     {
+      "t": 52.03,
+      "pos": {
+       "whos": [
+        "diver1",
+        "diver2"
+       ],
+       "offset": [
+        0,
+        2.6,
+        8
+       ]
+      },
+      "target": {
+       "whos": [
+        "diver1",
+        "diver2"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 28,
+      "roll": 0,
+      "shake": 3,
+      "stop": true
+     }
+    ]
+   }
+  },
+  {
+   "t0": 52.04,
+   "t1": 55.32,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 52.04,
+      "pos": {
+       "who": "boss2",
+       "offset": [
+        0,
+        2.6,
+        7
+       ]
+      },
+      "target": {
+       "who": "boss2",
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 28,
+      "roll": 0
+     },
+     {
+      "t": 53.4,
+      "pos": {
+       "whos": [
+        "boss2",
+        "reporter1"
+       ],
+       "offset": [
+        0,
+        2.6,
+        10
+       ]
+      },
+      "target": {
+       "whos": [
+        "boss2",
+        "reporter1"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 32,
+      "roll": 0
+     },
+     {
+      "t": 55.31,
+      "pos": {
+       "whos": [
+        "reporter1",
+        "reporter2"
+       ],
+       "offset": [
+        0,
+        2.6,
+        14
+       ]
+      },
+      "target": {
+       "whos": [
+        "reporter1",
+        "reporter2"
+       ],
+       "offset": [
+        0,
+        2.4,
+        0
+       ]
+      },
+      "fov": 36,
+      "roll": 0
+     }
+    ]
+   }
+  },
+  {
+   "t0": 55.32,
+   "t1": 58.12,
+   "camera": {
+    "move": "orbit",
+    "center": [
+     210,
+     1.8,
+     0.8
+    ],
+    "az0": -30,
+    "az1": 38,
+    "el": 20,
+    "dist": 7.5,
+    "fov": 28,
+    "t0": 55.32,
+    "t1": 58.12
+   }
+  },
+  {
+   "t0": 58.12,
+   "t1": 60.86,
+   "camera": {
+    "move": "push",
+    "t0": 58.12,
+    "t1": 60.86,
+    "ease": "outCubic",
+    "from": {
+     "pos": [
+      151.4,
+      2.4,
+      12
+     ],
+     "target": [
+      151.4,
+      2,
+      -3
+     ],
+     "fov": 28
+    },
+    "to": {
+     "pos": [
+      151.1,
+      2,
+      3.2
+     ],
+     "target": [
+      151.1,
+      1.9,
+      -3
+     ],
+     "fov": 14
+    }
+   }
+  }
+ ],
+ "captions": false
+}

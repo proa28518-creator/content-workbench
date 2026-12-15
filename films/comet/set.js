@@ -4,6 +4,7 @@ import { readGlb } from '../../world/look/glb.js';
 import { DESCRIPTION, FORGE } from './world.js';
 
 const ASSETS = new URL('./assets/', import.meta.url);
+const D2R = Math.PI / 180;
 
 export async function buildSet(THREE, scene, opts, kit) {
   const set = await kit(DESCRIPTION, opts);
@@ -18,6 +19,10 @@ export async function buildSet(THREE, scene, opts, kit) {
       o.applyMatrix4(root.matrix);
       o.scale.multiplyScalar(f.scale);
       o.position.set(f.at[0], f.at[1], f.at[2]);
+      // Optional static rotation (degrees) for assets whose native axis is not camera-facing.
+      if (f.rx) o.rotation.x = f.rx * D2R;
+      if (f.ry) o.rotation.y = f.ry * D2R;
+      if (f.rz) o.rotation.z = f.rz * D2R;
       o.name = 'forge.' + f.file;
       group.add(o);
       casters.push(o);

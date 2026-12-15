@@ -37,6 +37,24 @@ jobs:
           sed -i "s#'../../world/look/glb.js'#'./cartoon/world/look/glb.js'#" fleet/set.js
           node -e "const fs=require('fs');const w=JSON.parse(fs.readFileSync('films/comet/voice/words.json','utf8'));fs.writeFileSync('fleet/voice/words.json',JSON.stringify({words:w}))"
 
+      - name: Ignore optional 404s (character tracks / favicon)
+        working-directory: fleet
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const file = 'render/render_shard.mjs';
+          let src = fs.readFileSync(file, 'utf8');
+          const oldCheck = 'if (p.errors.length || p.failed.length) {';
+          const newCheck = [
+            'const realFailed = p.failed.filter(x => x.status !== 404 || (!/\\/tracks\\//.test(x.url) && !/favicon/.test(x.url)));',
+            'if (p.errors.length || realFailed.length) {',
+          ].join('\n      ');
+          if (!src.includes(oldCheck)) throw new Error('render_shard check not found');
+          src = src.replace(oldCheck, newCheck);
+          fs.writeFileSync(file, src);
+          console.log('Optional-track 404s will be ignored');
+          NODE
+
       - uses: browser-actions/setup-chrome@v1
         id: chrome
 

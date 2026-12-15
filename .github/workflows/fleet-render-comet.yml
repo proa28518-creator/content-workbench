@@ -1,0 +1,88 @@
+name: Comet Short — Fleet Render (20 Shards)
+
+on:
+  workflow_dispatch:
+    inputs:
+      width:
+        description: 'Output width'
+        default: '1080'
+      height:
+        description: 'Output height'
+        default: '1920'
+
+permissions:
+  contents: read
+
+jobs:
+  render-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the fleet engine and render tools
+        run: |
+          git clone --depth 1 https://github.com/proa28518-creator/creatorize-pbr-studio.git fleet
+          cd fleet && npm ci
+
+      - name: Stage the Comet film inside the fleet
+        run: |
+          cp -r films/comet/voice films/comet/assets fleet/
+          cp films/comet/film.json films/comet/world.js fleet/
+          cp films/comet/set.js fleet/set.js
+          sed -i "s#'../../world/look/glb.js'#'./cartoon/world/look/glb.js'#" fleet/set.js
+          node -e "const fs=require('fs');const w=JSON.parse(fs.readFileSync('films/comet/voice/words.json','utf8'));fs.writeFileSync('fleet/voice/words.json',JSON.stringify({words:w}))"
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Render shard ${{ matrix.shard }}/20
+        working-directory: fleet
+        env:
+          CZ_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          CHROME=$(find "$HOME/.cache/ms-playwright" -name "chrome" -o -name "chrome-headless-shell" | head -n 1)
+          CZ_BROWSER="$CHROME" node render/render_shard.mjs \
+            --shard=${{ matrix.shard }} --shards=20 --workers=2 \
+            --width=${{ github.event.inputs.width || '1080' }} \
+            --height=${{ github.event.inputs.height || '1920' }} \
+            --film=film.json \
+            --out=shard_${{ matrix.shard }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: fleet/shard_${{ matrix.shard }}/*.jpg
+          retention-days: 1
+
+  merge:
+    needs: render-shards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: all_frames
+          merge-multiple: true
+
+      - name: Encode final MP4 with FFmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -y -framerate 30 -i all_frames/f_%05d.jpg \
+            -i films/comet/voice/vo_trimmed.wav \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 \
+            -c:a aac -b:a 192k -shortest -movflags +faststart \
+            comet_short.mp4
+          ls -lh comet_short.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: comet-short-final
+          path: comet_short.mp4
+          retention-days: 14

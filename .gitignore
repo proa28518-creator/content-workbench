@@ -1,0 +1,10 @@
+node_modules/
+frames/*
+!frames/.gitkeep
+out/*
+!out/.gitkeep
+artifacts/
+*.mp4
+*.log
+.DS_Store
+.env

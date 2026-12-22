@@ -41,8 +41,8 @@ const cast = {
   reporter_l:       { spec: 'passenger',   at: [88.9, 1.3], ry: -18 },
   boss_hq:          { spec: 'boss',        at: [90.0, 0.7], ry: 0 },
   reporter_r:       { spec: 'townsperson', at: [91.1, 1.3], ry: 18 },
-  inspector_reward: { spec: 'inspector',   at: [92.6, 0.6], ry: 12 },
-  boss_reward:      { spec: 'tycoon',      at: [93.6, 0.9], ry: -4 },
+  inspector_reward: { spec: 'inspector',   at: [92.35, 0.6], ry: 12 },
+  boss_reward:      { spec: 'tycoon',      at: [94.65, 0.9], ry: -6 },
 
   // ZONE 120 — CCTV control room (x 120)
   inspector_cctv: { spec: 'inspector', at: [119.25, 0.8], ry: -8 },
@@ -50,9 +50,9 @@ const cast = {
 
   // ZONE 150 — asylum office (x 150)
   applicant:        { spec: 'townsperson', at: [148.75, 0.95], ry: 16 },
-  inspector_asylum: { spec: 'inspector',   at: [149.95, 0.5], ry: -6 },
-  analyst:          { spec: 'engineer',    at: [150.95, 0.9], ry: -12 },
-  inspector_match:  { spec: 'inspector',   at: [152.1, 0.6], ry: 14 },
+  inspector_asylum: { spec: 'inspector',   at: [150.4, 0.5], ry: -8 },
+  analyst:          { spec: 'engineer',    at: [150.65, 0.9], ry: -14 },
+  inspector_match:  { spec: 'inspector',   at: [153.05, 0.6], ry: 14 },
 
   // ZONE 180 — sterile swab lab (x 180)
   engineer_swab:  { spec: 'engineer',  at: [179.75, 0.8], ry: 8 },
@@ -181,7 +181,7 @@ const acts = {
   inspector_match: {
     face: [F(26.88, 'open', 'knit', 'flat'), F(28.0, 'wide', 'up', 'o'), F(29.0, 'smug', 'on', 'smirk'),
       F(29.9, 'wide', 'worried', 'o')],
-    look: [{ t: 26.88, at: [151.85, 3.2, -4.4] }, { t: 29.8, at: [150.95, 2.3, 0.9] }],
+    look: [{ t: 26.88, at: [151.85, 3.2, -4.4] }, { t: 29.8, at: [150.65, 2.3, 0.9] }],
     clips: [{ name: 'shock_pop', t0: 30.02, params: { body: true, eyes: 'wide' }, in: 1 }],
   },
 
@@ -231,8 +231,8 @@ const acts = {
 const shots = [
   // 01 — 0.00–2.34 · alley reveal: police tape, "40 TATORTE" and "UNBEKANNT?" posters, officers
   pathShot(0, 2.34, [
-    K(0, [0.6, 3.0, 11.5], [0.05, 2.7, -2.2], 35),
-    K(1.2, [0.3, 2.8, 9.6], [0.0, 2.5, -1.2], 33),
+    K(0, [-1.2, 3.0, 10.2], [-1.9, 3.0, -3.6], 34),
+    K(1.1, [-0.4, 2.85, 9.6], [-0.6, 2.7, -2.5], 33),
     K(2.34, [0.0, 2.65, 8.4], [0.0, 2.4, 0.0], 32),
   ]),
   // 02 — 2.34–4.56 · push to the glowing phantom silhouette ("no one knows what she looks like")
@@ -282,9 +282,9 @@ const shots = [
   ]),
   // 10 — 17.26–20.00 · the €300,000 reward board with the tycoon and the inspector
   pathShot(17.26, 20.00, [
-    K(17.26, [93.4, 3.0, 10.4], [93.4, 2.95, -2.0], 34),
-    K(18.6, [93.45, 3.1, 9.2], [93.45, 3.15, -3.2], 32),
-    K(20.0, [93.45, 3.2, 8.5], [93.45, 3.3, -4.2], 30),
+    K(17.26, [93.55, 3.0, 10.6], [93.45, 2.95, -2.0], 34),
+    K(18.6, [93.5, 3.1, 9.2], [93.45, 3.15, -3.2], 32),
+    K(20.0, [93.45, 3.25, 8.5], [93.45, 3.3, -4.2], 30),
   ]),
   // 11 — 20.00–21.94 · CCTV room: pan across the camera wall to the ticking clock (thousands of hours)
   pathShot(20.00, 21.94, [
@@ -300,15 +300,15 @@ const shots = [
   ]),
   // 13 — 24.46–26.88 · asylum office: applicant and officer, push to the ASYLANT form + fingerprint
   pathShot(24.46, 26.88, [
-    K(24.46, [149.3, 2.75, 10.6], [149.35, 2.6, -1.0], 34),
-    K(25.5, [149.0, 2.9, 9.2], [149.15, 2.9, -2.8], 32),
+    K(24.46, [149.55, 2.75, 10.8], [149.6, 2.6, -1.0], 34),
+    K(25.5, [149.1, 2.9, 9.3], [149.2, 2.9, -2.8], 32),
     K(26.88, [148.9, 3.05, 8.2], [148.9, 3.1, -4.2], 30),
   ]),
   // 14 — 26.88–30.32 · "the analysis said: this is the Phantom's DNA!" — MATCH! panel
   pathShot(26.88, 30.32, [
-    K(26.88, [151.3, 2.8, 10.4], [151.45, 2.55, -0.5], 34),
-    K(28.2, [151.7, 3.0, 9.0], [151.8, 3.0, -3.0], 32),
-    K(30.32, [151.85, 3.15, 8.1], [151.85, 3.22, -4.2], 30),
+    K(26.88, [151.8, 2.8, 11.0], [151.85, 2.55, -0.5], 34),
+    K(28.2, [151.85, 3.05, 9.4], [151.85, 3.05, -3.0], 32),
+    K(30.32, [151.85, 3.3, 8.4], [151.85, 3.3, -4.2], 30),
   ]),
   // 15 — 30.32–31.96 · "did the woman turn out to be a man?" — push on the shrugging applicant
   pathShot(30.32, 31.96, [
@@ -351,8 +351,8 @@ const shots = [
   ]),
   // 22 — 44.24–46.12 · the factory: the Phantom is an innocent worker, the ghost mascot floats by
   pathShot(44.24, 46.12, [
-    K(44.24, [210.9, 3.0, 12.2], [210.9, 2.6, -2.0], 35),
-    K(45.2, [211.3, 2.85, 10.2], [211.4, 2.65, -0.5], 33),
+    K(44.24, [210.7, 3.0, 12.4], [210.7, 2.6, -1.8], 35),
+    K(45.2, [211.2, 2.85, 10.2], [211.3, 2.65, -0.5], 33),
     K(46.12, [211.6, 2.8, 8.5], [211.65, 2.75, 0.4], 31),
   ]),
   // 23 — 46.12–47.66 · "working in swab packing" — pan along the conveyor of STERILE SWABS boxes

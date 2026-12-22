@@ -487,19 +487,21 @@ export async function buildSet(THREE, scene, opts, kit) {
     addPlane(group, THREE, doc, 2.55, 3.03, 148.9, 3.1, -4.47);
 
     const match = canvasTex(THREE, 760, 520, (g, w, h) => {
-      g.fillStyle = '#140b1a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ff4a5a'; g.lineWidth = 12; g.strokeRect(10, 10, w - 20, h - 20);
-      // mini DNA helix
-      for (const [sign, col] of [[1, '#5ff0ff'], [-1, '#ff7ad0']]) {
-        g.save(); g.strokeStyle = col; g.lineWidth = 10; g.lineCap = 'round'; g.shadowColor = col; g.shadowBlur = 16; g.beginPath();
-        for (let x = 46; x <= 250; x += 5) { const y = 260 + sign * Math.sin((x - 46) * 0.045) * 86; x === 46 ? g.moveTo(x, y) : g.lineTo(x, y); }
+      g.fillStyle = '#140b1a'; g.fillRect(0, 0, w, h);
+      g.strokeStyle = '#ff4a5a'; g.lineWidth = 12; g.strokeRect(10, 10, w - 20, h - 20);
+      // faint double helix behind the text, across the whole board
+      for (const [sign, col] of [[1, 'rgba(95,240,255,0.42)'], [-1, 'rgba(255,122,208,0.42)']]) {
+        g.save(); g.strokeStyle = col; g.lineWidth = 10; g.lineCap = 'round'; g.shadowColor = col; g.shadowBlur = 14; g.beginPath();
+        for (let x = 44; x <= w - 44; x += 5) { const y = 265 + sign * Math.sin((x - 44) * 0.043) * 132; x === 44 ? g.moveTo(x, y) : g.lineTo(x, y); }
         g.stroke(); g.restore();
       }
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillStyle = '#ff4a5a'; g.font = '900 118px Arial, sans-serif'; g.fillText('MATCH!', 500, 194);
-      g.fillStyle = '#fff0f0'; g.font = '900 48px Arial, sans-serif'; g.fillText('PHANTOM-DNA', 500, 305);
-      g.fillStyle = '#ffd36a'; g.font = 'bold 28px Arial, sans-serif'; g.fillText('PROBE: ASYLBEWERBER', 500, 392);
-      g.fillStyle = '#ff4a5a'; g.beginPath(); g.moveTo(w / 2, 428); g.lineTo(w / 2 + 34, 490); g.lineTo(w / 2 - 34, 490); g.closePath(); g.fill();
-      g.fillStyle = '#140b1a'; g.font = '900 44px Arial, sans-serif'; g.fillText('!', w / 2, 468);
+      g.save(); g.shadowColor = '#ff4a5a'; g.shadowBlur = 24; g.fillStyle = '#ff5a6a'; g.font = '900 122px Arial, sans-serif'; g.fillText('MATCH!', w / 2, 164); g.restore();
+      g.fillStyle = '#fff4f4'; g.font = '900 52px Arial, sans-serif'; g.fillText('PHANTOM-DNA', w / 2, 274);
+      g.fillStyle = '#ffd36a'; g.font = 'bold 30px Arial, sans-serif'; g.fillText('PROBE: ASYLBEWERBER', w / 2, 352);
+      // warning triangle in the bottom-left corner
+      g.fillStyle = '#ff4a5a'; g.beginPath(); g.moveTo(92, 412); g.lineTo(128, 478); g.lineTo(56, 478); g.closePath(); g.fill();
+      g.fillStyle = '#140b1a'; g.font = '900 46px Arial, sans-serif'; g.fillText('!', 92, 457);
     });
     addPlane(group, THREE, match, 3.35, 2.29, 151.85, 3.22, -4.47);
     flashes.push({ sp: addHalo('#ff4a5a', 4.4, 151.85, 3.22, -4.2, 0.3, 3.6, 0.2), phase: 0.2, kind: 'flicker' });
@@ -507,9 +509,10 @@ export async function buildSet(THREE, scene, opts, kit) {
     // cyan "?" overlay on the document when the doubt starts ("ولا الغلط في حتة تانية خالص؟")
     const twistQ = canvasTex(THREE, 640, 760, (g, w, h) => {
       g.clearRect(0, 0, w, h);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5ff0ff'; g.strokeStyle = '#0a2030'; g.lineWidth = 18; g.font = '900 300px Arial, sans-serif';
-      g.shadowColor = '#5ff0ff'; g.shadowBlur = 28; g.strokeText('?', w / 2, 390); g.fillText('?', w / 2, 390); g.shadowBlur = 0;
-      g.fillStyle = '#ffd36a'; g.font = '900 50px Arial, sans-serif'; g.fillText('ANDERSWO?', w / 2, 640);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5ff0ff'; g.strokeStyle = '#0a2030'; g.lineWidth = 18; g.font = '900 270px Arial, sans-serif';
+      g.shadowColor = '#5ff0ff'; g.shadowBlur = 28; g.strokeText('?', w / 2, 250); g.fillText('?', w / 2, 250); g.shadowBlur = 0;
+      g.strokeStyle = '#0a2030'; g.lineWidth = 14; g.font = '900 54px Arial, sans-serif';
+      g.strokeText('ANDERSWO?', w / 2, 440); g.fillStyle = '#ffd36a'; g.fillText('ANDERSWO?', w / 2, 440);
     });
     const twistMesh = addPlane(group, THREE, twistQ, 2.55, 3.03, 148.9, 3.1, -4.36, { transparent: true, opacity: 0, depthWrite: false });
     anim.push((t) => { const on = t >= 31.9 && t < 44.0; twistMesh.visible = on; twistMesh.material.opacity = on ? 0.6 + 0.35 * Math.abs(Math.sin(t * 5.5)) : 0; });

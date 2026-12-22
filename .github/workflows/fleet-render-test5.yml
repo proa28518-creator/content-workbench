@@ -1,0 +1,102 @@
+name: Test 5s (Lantern Souk) — Fleet Render (20 Shards)
+
+on:
+  workflow_dispatch:
+    inputs:
+      width:
+        description: 'Output width'
+        default: '1080'
+      height:
+        description: 'Output height'
+        default: '1920'
+
+permissions:
+  contents: read
+
+jobs:
+  render-shards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the fleet engine and render tools
+        run: |
+          git clone --depth 1 https://github.com/proa28518-creator/creatorize-pbr-studio.git fleet
+          cd fleet && npm ci
+
+      - name: Stage the Test 5s film inside the fleet
+        run: |
+          cp films/test5/film.json films/test5/world.js films/test5/set.js fleet/
+
+      - name: Ignore optional 404s (character tracks / favicon)
+        working-directory: fleet
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const file = 'render/render_shard.mjs';
+          let src = fs.readFileSync(file, 'utf8');
+          const oldCheck = 'if (p.errors.length || p.failed.length) {';
+          const newCheck = [
+            'const realFailed = p.failed.filter(x => x.status !== 404 || (!/\\/tracks\\//.test(x.url) && !/favicon/.test(x.url)));',
+            'if (p.errors.length || realFailed.length) {',
+          ].join('\n      ');
+          if (!src.includes(oldCheck)) throw new Error('render_shard check not found');
+          src = src.replace(oldCheck, newCheck);
+          fs.writeFileSync(file, src);
+          console.log('Optional-track 404s will be ignored');
+          NODE
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Render shard ${{ matrix.shard }}/20
+        working-directory: fleet
+        env:
+          CZ_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          CHROME=$(find "$HOME/.cache/ms-playwright" -name "chrome" -o -name "chrome-headless-shell" | head -n 1)
+          if [ -z "$CHROME" ]; then CHROME="${{ steps.chrome.outputs.chrome-path }}"; fi
+          CZ_BROWSER="$CHROME" node render/render_shard.mjs \
+            --shard=${{ matrix.shard }} --shards=20 --workers=2 \
+            --width=${{ github.event.inputs.width || '1080' }} \
+            --height=${{ github.event.inputs.height || '1920' }} \
+            --film=film.json \
+            --out=shard_${{ matrix.shard }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shard-${{ matrix.shard }}
+          path: fleet/shard_${{ matrix.shard }}/*.jpg
+          retention-days: 1
+
+  merge:
+    needs: render-shards
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: shard-*
+          path: all_frames
+          merge-multiple: true
+
+      - name: Encode final MP4 with FFmpeg
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          ffmpeg -y -framerate 30 -i all_frames/f_%05d.jpg \
+            -c:v libx264 -pix_fmt yuv420p -crf 18 \
+            -movflags +faststart \
+            test5.mp4
+          ls -lh test5.mp4
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test5-final
+          path: test5.mp4
+          retention-days: 14

@@ -398,7 +398,7 @@ export async function buildSet(THREE, scene, opts, kit) {
         g.fillStyle = '#182738'; rrect(g, x, y, ww, hh, 10); g.fill();
         // screen
         g.save(); g.beginPath(); g.rect(x + 12, y + 12, ww - 24, hh - 24); g.clip();
-        const special = idx === 7, empty = idx === 2 || idx === 5;
+        const special = idx === 4, empty = idx === 2 || idx === 5;
         g.fillStyle = special ? '#2a1020' : '#0e2c36'; g.fillRect(x, y, ww, hh);
         if (!special) {
           // perspective corridor / street

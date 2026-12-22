@@ -1,0 +1,63 @@
+name: Godot HD-2D Test — Software Render
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 + software OpenGL + Xvfb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils ffmpeg
+          curl -L -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          chmod +x godot
+          ./godot --version
+
+      - name: Render 4-second HD-2D test (120 frames, 540x960, 30fps)
+        timeout-minutes: 20
+        run: |
+          mkdir -p out
+          START=$(date +%s)
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe xvfb-run -a -s "-screen 0 1280x1024x24" \
+            ./godot --path godot-test --rendering-driver opengl3 \
+              --resolution 540x960 \
+              --write-movie "$PWD/out/test.png" \
+              --fixed-fps 30 --quit-after 120 2>&1 | tail -80
+          END=$(date +%s)
+          echo "Render seconds: $((END - START))"
+          ls -la out | head -20
+          ls out | wc -l
+
+      - name: Encode preview MP4 and contact sheet
+        if: always()
+        run: |
+          ls -la out | head -10
+          FILE=$(ls out/*.png 2>/dev/null | head -1)
+          if [ -n "$FILE" ]; then
+            BASE=$(echo "$FILE" | sed -E 's/[0-9]+\.png$//')
+            echo "base=$BASE"
+            ffmpeg -y -framerate 30 -pattern_type glob -i "${BASE}*.png" -c:v libx264 -pix_fmt yuv420p -crf 18 -movflags +faststart out/hd2d_test.mp4 2>&1 | tail -5
+            ffprobe -v error -show_entries format=duration,size:stream=width,height,r_frame_rate -of default=nw=1 out/hd2d_test.mp4
+            mkdir -p out/sheet
+            ffmpeg -y -i out/hd2d_test.mp4 -vf "fps=1.5,scale=270:480,tile=3x2" -frames:v 1 -q:v 2 out/sheet.jpg 2>&1 | tail -3
+          fi
+          ls -lh out | head -10
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: godot-hd2d-test
+          path: |
+            out/hd2d_test.mp4
+            out/sheet.jpg
+          retention-days: 7

@@ -509,10 +509,13 @@ export async function buildSet(THREE, scene, opts, kit) {
     // cyan "?" overlay on the document when the doubt starts ("ولا الغلط في حتة تانية خالص؟")
     const twistQ = canvasTex(THREE, 640, 760, (g, w, h) => {
       g.clearRect(0, 0, w, h);
-      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#5ff0ff'; g.strokeStyle = '#0a2030'; g.lineWidth = 18; g.font = '900 270px Arial, sans-serif';
-      g.shadowColor = '#5ff0ff'; g.shadowBlur = 28; g.strokeText('?', w / 2, 250); g.fillText('?', w / 2, 250); g.shadowBlur = 0;
-      g.strokeStyle = '#0a2030'; g.lineWidth = 14; g.font = '900 54px Arial, sans-serif';
-      g.strokeText('ANDERSWO?', w / 2, 440); g.fillStyle = '#ffd36a'; g.fillText('ANDERSWO?', w / 2, 440);
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.strokeStyle = '#0a2030'; g.fillStyle = '#5ff0ff';
+      g.shadowColor = '#5ff0ff'; g.shadowBlur = 26;
+      g.lineWidth = 16; g.font = '900 190px Arial, sans-serif';
+      g.strokeText('?', w / 2, 150); g.fillText('?', w / 2, 150);
+      g.shadowBlur = 0; g.lineWidth = 12; g.font = '900 50px Arial, sans-serif';
+      g.strokeText('ANDERSWO?', w / 2, 285); g.fillStyle = '#ffd36a'; g.fillText('ANDERSWO?', w / 2, 285);
     });
     const twistMesh = addPlane(group, THREE, twistQ, 2.55, 3.03, 148.9, 3.1, -4.36, { transparent: true, opacity: 0, depthWrite: false });
     anim.push((t) => { const on = t >= 31.9 && t < 44.0; twistMesh.visible = on; twistMesh.material.opacity = on ? 0.6 + 0.35 * Math.abs(Math.sin(t * 5.5)) : 0; });

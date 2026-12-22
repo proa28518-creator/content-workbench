@@ -16,7 +16,7 @@ export const DESCRIPTION = {
   walls: [
     // Hero shopfront at the back of the plaza.
     { x: 0, z: -4.6, w: 14, h: 8.6, th: 6, color: '#d49a66', tex: 'plaster',
-      sign: { text: 'SOUK AL FANOUS', y: 5.25, w: 6.4, h: 1.05, bg: '#5b2430', fg: '#ffd98f' },
+      sign: { text: 'SOUK AL FANOUS', y: 5.15, w: 5.0, h: 1.0, bg: '#5b2430', fg: '#ffd98f' },
       windows: [
         { x: -2.7, y: 1.15, w: 2.1, h: 2.45, shop: true },
         { x: 2.7, y: 1.15, w: 2.1, h: 2.45, shop: true },
@@ -40,7 +40,6 @@ export const DESCRIPTION = {
     { x: 3.35, z: 3.1, w: 1.7, d: 1.2, h: 1.05, color: '#8a5735' },
   ],
 
-  counts: undefined,
   counters: [
     { x: -3.95, z: 2.3, w: 1.9, d: 1.1, h: 1.2, color: '#8d5a3a', top: '#e0c08a' },
   ],

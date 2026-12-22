@@ -32,6 +32,10 @@ jobs:
       - name: Stage the Test 5s film inside the fleet
         run: |
           cp films/test5/film.json films/test5/world.js films/test5/set.js fleet/
+          # the engine repo ships a demo voice track; this test has no narration or captions
+          mkdir -p fleet/voice
+          printf '{"words":[]}' > fleet/voice/words.json
+          rm -f fleet/voice/vo_trimmed.wav
 
       - name: Ignore optional 404s (character tracks / favicon)
         working-directory: fleet

@@ -81,11 +81,11 @@ function makeLantern(THREE, glowTex, color, glowColor, s = 1, tassel = true) {
     g.add(slit);
   }
 
-  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: glowColor, transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: glowColor, transparent: true, opacity: 0.58, blending: THREE.AdditiveBlending, depthWrite: false }));
   halo.scale.set(1.75 * s, 1.75 * s, 1);
   g.add(halo);
 
-  return { group: g, halo, baseOpacity: 0.72, phase: 0, speed: 0 };
+  return { group: g, halo, baseOpacity: 0.58, phase: 0, speed: 0 };
 }
 
 export async function buildSet(THREE, scene, opts, kit) {
@@ -143,7 +143,7 @@ export async function buildSet(THREE, scene, opts, kit) {
   function lanternFor(idx, s, tassel) {
     const pal = PALETTE[idx % PALETTE.length];
     const l = makeLantern(THREE, glowTex, pal.body, pal.glow, s, tassel);
-    l.halo.material.opacity = l.baseOpacity = 0.62 + rand() * 0.2;
+    l.halo.material.opacity = l.baseOpacity = 0.5 + rand() * 0.16;
     l.phase = rand() * Math.PI * 2; l.speed = 1.2 + rand() * 1.6;
     halos.push(l);
     return l;
@@ -189,7 +189,7 @@ export async function buildSet(THREE, scene, opts, kit) {
   ];
   for (const [x, z, s, ci] of tableLanterns) {
     const l = lanternFor(ci + 1, s, false);
-    l.halo.material.opacity = l.baseOpacity = 0.78;
+    l.halo.material.opacity = l.baseOpacity = 0.64;
     l.group.position.set(x, 1.24 + 0.36 * s, z);
     group.add(l.group);
     const base = new THREE.Mesh(new THREE.CylinderGeometry(0.16 * s, 0.22 * s, 0.08 * s, 8), new THREE.MeshBasicMaterial({ color: '#3a2118' }));
@@ -232,16 +232,16 @@ export async function buildSet(THREE, scene, opts, kit) {
   bunting([-4.2, 6.6, 2.7], [4.1, 6.8, 2.6], 0.6, 14);
 
   // ---- 6. Moon, stars and drifting embers -------------------------------------------------
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(1.0, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffe7b5' }));
-  moon.position.set(3.4, 10.2, -16); group.add(moon);
-  const moonHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffcf8a', transparent: true, opacity: 0.55, blending: THREE.AdditiveBlending, depthWrite: false }));
-  moonHalo.scale.set(5.4, 5.4, 1); moonHalo.position.set(3.4, 10.2, -16); group.add(moonHalo);
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(1.05, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffe7b5' }));
+  moon.position.set(2.6, 12.6, -16); group.add(moon);
+  const moonHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: '#ffcf8a', transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }));
+  moonHalo.scale.set(5.6, 5.6, 1); moonHalo.position.set(2.6, 12.6, -16); group.add(moonHalo);
 
   {
     const starRand = rng(7719);
     const pos = [];
-    for (let i = 0; i < 150; i++) {
-      pos.push(-6 + starRand() * 13, 8.8 + starRand() * 7.2, -18 + starRand() * 9);
+    for (let i = 0; i < 170; i++) {
+      pos.push(-5.5 + starRand() * 11.5, 9.6 + starRand() * 6.4, -18 + starRand() * 9);
     }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));

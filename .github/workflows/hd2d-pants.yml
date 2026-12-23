@@ -278,8 +278,11 @@ jobs:
           PY
           while read n mid t0 t1; do
             out="out/keys/shot_$(printf %02d "$n").jpg"
-            ffmpeg -y -ss "$mid" -i "out/$OUT_NAME.mp4" -frames:v 1 -q:v 2 "$out" > /dev/null 2>&1 || \
-            ffmpeg -y -ss "$mid" -i "out/$OUT_NAME.mp4" -frames:v 1 -q:v 2 "$out" > /dev/null 2>&1 || echo "key $n failed"
+            ok=0
+            for ts in "$mid" "$(python3 -c "print(round($t0 + 0.18, 3))")" "$(python3 -c "print(round($t1 - 0.18, 3))")" "$(python3 -c "print(round($mid - 2.0, 3))")"; do
+              if ffmpeg -y -ss "$ts" -i "out/$OUT_NAME.mp4" -frames:v 1 -q:v 2 -update 1 "$out" > "out/key_$n.log" 2>&1 && [ -s "$out" ]; then ok=1; break; fi
+            done
+            if [ "$ok" != "1" ]; then echo "key $n failed at every candidate time"; tail -5 "out/key_$n.log"; fi
           done < out/key_times.txt
           # keep the key set complete for the QA sheets (a missing key falls back to its neighbour shot)
           N=$(wc -l < out/key_times.txt)

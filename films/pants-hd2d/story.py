@@ -205,7 +205,7 @@ SHOTS = [
                  clips=[clip('lean_over', 0.08, {'deg': 24}, hold=0.45, out=6)])]),
     # ---------------- L10: بس الزهرة دي كانت بتسمم البقر
     dict(line=10, w=(54, 56), zone=330,
-         cam=dict(tx=329.75, ty=2.2, fov=36, cy=2.9, hw=2.0, za=0.5, k0=K(dscale=1.1), k1=K(dscale=1.0)),
+         cam=dict(tx=329.85, ty=2.05, fov=36, cy=2.75, hw=2.15, za=0.5, k0=K(dscale=1.08), k1=K(dscale=1.0)),
          cast=[A('richard_dairy', 1.15, 0.35, -30, face=('wide', 'worried', 'o'), clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
     # L10: worried two-shot
     dict(line=10, w=(57, 59), zone=330,
@@ -294,7 +294,7 @@ SHOTS = [
          cam=dict(tx=267.95, ty=2.85, fov=33, cy=2.7, hw=1.4, za=-1.8, k0=K(dscale=1.12), k1=K(dscale=0.94), shake=0.4),
          cast=[]),
     dict(line=21, w=(102, 104), zone=270,
-         cam=dict(tx=269.6, ty=2.9, fov=34, cy=3.05, hw=1.9, za=0.4, k0=K(dscale=1.1), k1=K(dscale=1.0)),
+         cam=dict(tx=269.3, ty=2.9, fov=34, cy=3.05, hw=1.95, za=0.4, k0=K(dscale=1.1), k1=K(dscale=1.0)),
          cast=[A('richard_yard', 0.2, 0.4, -12, face=('open', 'up', 'flat'),
                  clips=[clip('hand_to_temple', 0.05, {'side': 'R', 'hold': 16, 'down': True}, out=4)])]),
     # ---------------- L22: وتسيب وراها مادة مستخبية جوه خيوط القماش
@@ -387,7 +387,7 @@ SHOTS = [
          cast=[]),
     # ---------------- L34: وشكلها لسه فاكرة اليوم اللي...
     dict(line=34, w=(153, 155), zone=300,
-         cam=dict(tx=299.5, ty=0.84, fov=29, cy=0.95, hw=0.56, za=2.0, k0=K(dscale=1.12), k1=K(dscale=0.9)),
+         cam=dict(tx=299.5, ty=0.86, fov=29, cy=0.95, hw=0.74, za=2.0, k0=K(dscale=1.12), k1=K(dscale=0.9)),
          cast=[]),
     dict(line=34, w=(156, 157), zone=300,
          cam=dict(tx=300.0, ty=2.3, fov=41, cy=2.6, hw=3.3, za=0.5, k0=K(dscale=0.8, tdy=-0.5), k1=K(dscale=1.15, tdy=0.3)),

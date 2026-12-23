@@ -436,13 +436,15 @@ func _build_zone_270() -> void:
 	_cloth_panel(zx + 2.35, 3.26, line_z + 0.12, 0.85, 1.15, Color("#b8403a"))
 	for gx in [-2.1, -1.05, -0.15, 1.0, 2.35]:
 		_box(Vector3(0.05, 0.18, 0.05), Vector3(zx + gx, 3.24, line_z + 0.08), _mat(Color("#c9b48a"), 0.8), false)
-	var smoke2 := _halo_fx(Vector3(zx - 2.1, 2.8, line_z + 0.16), Vector2(1.7, 2.3), Color("#e8ecf2"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": smoke2, "b": 0.30}], "t0": 10.38, "t1": 13.45, "speed": 1.6, "phase": 0.2})
+	var smoke2 := _halo_fx(Vector3(zx - 2.1, 2.95, line_z + 0.16), Vector2(2.2, 2.9), Color("#dfe4ee"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": smoke2, "b": 0.62}], "t0": 10.38, "t1": 13.45, "speed": 1.6, "phase": 0.2})
+	var smoke2b := _halo_fx(Vector3(zx - 1.72, 3.55, line_z + 0.16), Vector2(1.7, 2.1), Color("#e8ecf4"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": smoke2b, "b": 0.42}], "t0": 10.55, "t1": 13.45, "speed": 2.4, "phase": 0.9})
 	# steam when the spray water dries off (37.65 - 39.5): bigger and brighter than the smoke
 	var steam1 := _halo_fx(Vector3(zx - 2.1, 2.85, line_z + 0.18), Vector2(2.0, 2.6), Color("#f4f8fc"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": steam1, "b": 0.40}], "t0": 37.65, "t1": 39.55, "speed": 2.0, "phase": 0.5})
+	fx_vis.append({"items": [{"m": steam1, "b": 0.62}], "t0": 37.65, "t1": 39.55, "speed": 2.0, "phase": 0.5})
 	var steam2 := _halo_fx(Vector3(zx - 1.8, 3.35, line_z + 0.18), Vector2(1.5, 1.9), Color("#f4fbff"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": steam2, "b": 0.30}], "t0": 37.75, "t1": 39.55, "speed": 2.6, "phase": 1.2})
+	fx_vis.append({"items": [{"m": steam2, "b": 0.46}], "t0": 37.75, "t1": 39.55, "speed": 2.6, "phase": 1.2})
 	# laundry tub, basket, chopping block + axe, bucket, barrel, wheelbarrow
 	_cyl_p(self, 0.55, 0.46, 0.62, Vector3(zx - 2.9, 0.32, 0.6), _mat(Color("#8a8a92"), 0.55), Vector3.ZERO, true, 18)
 	_cyl_p(self, 0.50, 0.50, 0.05, Vector3(zx - 2.9, 0.56, 0.6), _mat(Color("#c9d8e0"), 0.2, Color(0, 0, 0), 0.0, 0.2), Vector3.ZERO, false, 18)
@@ -597,13 +599,17 @@ func _build_zone_300() -> void:
 	for s in [[-0.5, 2.0, 1.35], [-0.86, 2.22, 1.1], [-0.2, 1.78, 1.05], [-1.6, 1.5, 1.5], [1.1, 1.6, 1.6], [2.4, 1.2, 1.3], [-2.6, 1.0, 1.2], [0.4, 0.5, 1.2]]:
 		_ragwort(zx + float(s[0]), 0.0, float(s[1]), float(s[2]), g2)
 	_fx_node(g2, 51.55, 999.0)
-	# fire on farmer_a at 7.3 s (set at x 300.85, z 0.35)
-	var fire1 := _halo_fx(Vector3(300.85, 1.55, 0.30), Vector2(1.8, 2.2), Color("#ff7a2a"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fire1, "b": 0.85}], "t0": 7.05, "t1": 8.55, "speed": 7.5, "phase": 0.2})
-	var fire2 := _halo_fx(Vector3(300.85, 1.25, 0.32), Vector2(1.3, 1.6), Color("#ffd070"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fire2, "b": 0.75}], "t0": 7.05, "t1": 8.55, "speed": 9.0, "phase": 1.1})
-	var fsmoke := _halo_fx(Vector3(300.85, 2.35, 0.25), Vector2(2.2, 2.6), Color("#d8d2ca"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fsmoke, "b": 0.42}], "t0": 7.15, "t1": 8.70, "speed": 3.0, "phase": 0.5})
+	# fire on farmer_a at 7.3 s (set at x 300.85, z 0.5): big glow behind him + flames either side + smoke above
+	var fire0 := _halo_fx(Vector3(300.85, 1.75, 0.30), Vector2(4.6, 5.0), Color("#ff8a34"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": fire0, "b": 0.55}], "t0": 7.05, "t1": 8.55, "speed": 6.0, "phase": 0.2})
+	var fire1 := _halo_fx(Vector3(301.45, 1.35, 0.30), Vector2(1.8, 2.4), Color("#ff7a2a"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": fire1, "b": 0.95}], "t0": 7.05, "t1": 8.55, "speed": 7.5, "phase": 0.2})
+	var fire2 := _halo_fx(Vector3(300.25, 1.05, 0.30), Vector2(1.6, 2.0), Color("#ffd070"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": fire2, "b": 0.90}], "t0": 7.05, "t1": 8.55, "speed": 9.0, "phase": 1.1})
+	var fire3 := _halo_fx(Vector3(301.15, 2.55, 0.30), Vector2(1.4, 1.8), Color("#ffe890"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": fire3, "b": 0.80}], "t0": 7.10, "t1": 8.55, "speed": 10.0, "phase": 0.6})
+	var fsmoke := _halo_fx(Vector3(300.85, 3.55, 0.25), Vector2(2.8, 2.8), Color("#d8d2ca"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": fsmoke, "b": 0.50}], "t0": 7.15, "t1": 8.75, "speed": 3.0, "phase": 0.5})
 	# cows grazing in the middle distance
 	_cow_3d(zx - 4.4, -1.4, 0.5)
 	_cow_3d(zx + 5.2, -2.2, 0.2)
@@ -688,12 +694,13 @@ func _build_zone_330() -> void:
 	_churn(zx - 2.2, 0.0, -1.5, 0.9)
 	_churn(zx + 3.4, 0.0, -0.75, 0.95)
 	# ---- cow in the stall (left, at 328.3)
-	_cow_3d(zx - 1.7, -2.15, -0.22)
-	for px in [-3.25, -0.15]:
-		_box(Vector3(0.16, 1.9, 0.16), Vector3(zx + px, 0.95, -1.5), _mat(Color("#6b4a33"), 0.9), true)
-	_box(Vector3(3.1, 0.11, 0.09), Vector3(zx - 1.7, 1.35, -1.5), _mat(Color("#7a5636"), 0.9), false)
-	_box(Vector3(3.1, 0.09, 0.08), Vector3(zx - 1.7, 0.82, -1.5), _mat(Color("#7a5636"), 0.9), false)
+	_cow_3d(zx - 1.45, -1.05, 0.42)
+	for px in [-3.25, -0.35]:
+		_box(Vector3(0.16, 1.6, 0.16), Vector3(zx + px, 0.80, -2.35), _mat(Color("#6b4a33"), 0.9), true)
+	_box(Vector3(3.1, 0.11, 0.09), Vector3(zx - 1.8, 1.25, -2.35), _mat(Color("#7a5636"), 0.9), false)
+	_box(Vector3(3.1, 0.09, 0.08), Vector3(zx - 1.8, 0.78, -2.35), _mat(Color("#7a5636"), 0.9), false)
 	_box(Vector3(1.5, 0.32, 0.85), Vector3(zx - 1.9, 0.16, -2.8), _mat(Color("#c9b06a"), 0.95), true)
+	_box(Vector3(1.1, 0.22, 0.8), Vector3(zx - 0.75, 0.11, -1.6), _mat(Color("#c9b06a"), 0.95), true)
 	_cyl_p(self, 0.26, 0.30, 0.34, Vector3(zx - 3.5, 0.17, -1.2), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, true, 14)
 	# strings of onions / garlic + lantern hanging from the beam
 	for hx in [2.9, 3.2, -0.6]:
@@ -905,12 +912,15 @@ func _build_zone_420() -> void:
 	_label("SATTEL & SÄCKEL", Vector3(zx, 4.86, PZ + 0.16), Color(1.08, 0.96, 0.74), 46, 0.0072, 6, Color("#1a1208"))
 	_label("LANDHANDEL · SEIT 1912", Vector3(zx, 4.44, PZ + 0.16), Color(0.90, 0.82, 0.62), 20, 0.0042)
 	# shelves: left wall full width, right narrower (the window takes the middle-right)
+	_shelf_row(zx, zx - 3.55, 4.30, 3.4, Color("#7a5a3c"), [Color("#c9a24a"), Color("#8a5a34"), Color("#5f7a4a"), Color("#b8403a"), Color("#7a8a9a")])
+	_shelf_row(zx, zx - 3.55, 3.20, 3.4, Color("#7a5a3c"), [Color("#8a5a34"), Color("#c9a24a"), Color(0, 0, 0), Color("#b8403a"), Color("#5f7a4a")])
+	_shelf_row(zx, zx - 3.55, 2.10, 3.4, Color("#7a5a3c"), [Color("#5f7a4a"), Color("#b8403a"), Color("#7a8a9a"), Color("#c9a24a"), Color("#8a5a34")])
 	for sy in [4.30, 3.20, 2.10]:
-		_shelf_row(zx, zx - 3.55, sy, 3.4, Color("#7a5a3c"), [Color("#c9a24a"), Color("#8a5a34"), Color("#5f7a4a"), Color("#b8403a"), Color("#7a8a9a")])
 		_shelf_row(zx, zx + 4.35, sy, 1.45, Color("#7a5a3c"), [Color("#8a5a34"), Color("#c9a24a"), Color("#b8403a"), Color("#5f7a4a")])
-	# the famous empty slot (no weedkiller any more) on the middle left shelf
-	_box(Vector3(0.56, 0.42, 0.34), Vector3(zx - 3.55, 3.40, ROOM_ZB + 0.28), _mat(Color("#2a2218"), 0.95), false)
-	_label("AUSVERKAUFT", Vector3(zx - 3.55, 3.32, ROOM_ZB + 0.48), Color(0.94, 0.88, 0.68), 15, 0.0040, 3, Color("#1a1208"))
+	# the famous empty slot (no weedkiller any more) on the middle left shelf: a card in the gap
+	_box(Vector3(0.60, 0.34, 0.05), Vector3(zx - 3.55, 3.42, ROOM_ZB + 0.50), _mat(Color("#f4eedc"), 0.9), false)
+	_label("AUSVERKAUFT", Vector3(zx - 3.55, 3.43, ROOM_ZB + 0.56), Color(0.14, 0.12, 0.10), 18, 0.0052, 0, Color("#1a1208"))
+	_label("KEIN UNKRAUTMITTEL", Vector3(zx - 3.55, 3.33, ROOM_ZB + 0.56), Color(0.40, 0.22, 0.16), 12, 0.0040)
 	# a few glass jars + bottles in front of the shelf edges
 	for jx in [-4.55, -3.95, -2.65, -2.05]:
 		_cyl_p(self, 0.11, 0.12, 0.30, Vector3(zx + jx, 4.52, ROOM_ZB + 0.42), _mat(Color("#c9d8a8"), 0.4, Color("#c9d8a8"), 0.15), Vector3.ZERO, false, 12)

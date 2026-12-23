@@ -1,0 +1,297 @@
+{
+  "_doc": "HD-2D test shot (5 s, no voice, no captions): rain-soaked night alley rendered by Godot 4.8 (3D diorama plate) with redesigned Inspector (id inspector) and Boss (id boss) rendered on a transparent layer by the cartoon engine and composited per frame in CI. The shot camera keys are injected from camera.json by the CI workflow so both renderers share one exact move.",
+  "fps": 30,
+  "size": [
+    1080,
+    1920
+  ],
+  "duration": 5.0,
+  "endHold": false,
+  "tail": 0,
+  "language": "ar",
+  "drift": false,
+  "gaze": false,
+  "endFrame": false,
+  "lowCams": false,
+  "captions": false,
+  "voice": {
+    "lines": []
+  },
+  "cast": {
+    "inspector_hd": {
+      "spec": "cast/inspector_hd.json",
+      "at": [
+        -0.82,
+        0.45
+      ],
+      "ry": 10
+    },
+    "boss_hd": {
+      "spec": "cast/boss_hd.json",
+      "at": [
+        0.82,
+        0.42
+      ],
+      "ry": -10
+    }
+  },
+  "acts": {
+    "inspector_hd": {
+      "face": [
+        {
+          "t": 0.0,
+          "eyes": "open",
+          "brow": "knit",
+          "mouth": "flat"
+        },
+        {
+          "t": 0.62,
+          "eyes": "angry",
+          "brow": "knit",
+          "mouth": "grid",
+          "react": {
+            "kind": "lean_in",
+            "deg": 8,
+            "hold": 24,
+            "back": 10
+          }
+        },
+        {
+          "t": 2.5,
+          "eyes": "open",
+          "brow": "up",
+          "mouth": "flat",
+          "react": {
+            "kind": "lean_in",
+            "deg": 5,
+            "hold": 20,
+            "back": 9
+          }
+        },
+        {
+          "t": 4.02,
+          "eyes": "smug",
+          "brow": "down",
+          "mouth": "smirk",
+          "react": false
+        }
+      ],
+      "look": [
+        {
+          "t": 0.0,
+          "at": [
+            0.55,
+            2.75,
+            2.4
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "name": "akimbo",
+          "t0": 0.06,
+          "params": {
+            "side": "R",
+            "frames": 4
+          },
+          "in": 2
+        },
+        {
+          "name": "point",
+          "t0": 0.36,
+          "params": {
+            "side": "L",
+            "dir": [
+              0.92,
+              0.2,
+              0.34
+            ]
+          },
+          "in": 1,
+          "hold": 0.95,
+          "out": 7
+        },
+        {
+          "name": "point",
+          "t0": 2.58,
+          "params": {
+            "side": "L",
+            "dir": [
+              0.86,
+              0.38,
+              0.34
+            ]
+          },
+          "in": 1,
+          "hold": 0.8,
+          "out": 8
+        }
+      ]
+    },
+    "boss_hd": {
+      "face": [
+        {
+          "t": 0.0,
+          "eyes": "smug",
+          "brow": "down",
+          "mouth": "smirk"
+        },
+        {
+          "t": 1.42,
+          "eyes": "wide",
+          "brow": "worried",
+          "mouth": "flat",
+          "react": {
+            "kind": "recoil",
+            "deg": 11,
+            "hold": 16,
+            "back": 9
+          }
+        },
+        {
+          "t": 2.62,
+          "eyes": "angry",
+          "brow": "knit",
+          "mouth": "grid",
+          "react": {
+            "kind": "lean_in",
+            "deg": 6,
+            "hold": 16,
+            "back": 9
+          }
+        },
+        {
+          "t": 3.62,
+          "eyes": "smug",
+          "brow": "up",
+          "mouth": "smirk",
+          "react": false
+        }
+      ],
+      "look": [
+        {
+          "t": 0.0,
+          "at": [
+            -0.55,
+            2.78,
+            2.4
+          ]
+        },
+        {
+          "t": 3.5,
+          "at": [
+            0.15,
+            2.75,
+            5.8
+          ]
+        }
+      ],
+      "clips": [
+        {
+          "name": "akimbo",
+          "t0": 0.05,
+          "params": {
+            "side": "both",
+            "frames": 4
+          },
+          "in": 2
+        },
+        {
+          "name": "shrug",
+          "t0": 3.6,
+          "params": {
+            "hold": 16
+          },
+          "in": 2,
+          "out": 6
+        }
+      ]
+    }
+  },
+  "shots": [
+    {
+      "t0": 0,
+      "t1": 5.0,
+      "camera": {
+        "move": "path",
+        "keys": [
+          {
+            "t": 0.0,
+            "pos": [
+              -1.35,
+              3.32,
+              10.8
+            ],
+            "target": [
+              0.2,
+              2.45,
+              -1.2
+            ],
+            "fov": 35.0,
+            "roll": -1.6
+          },
+          {
+            "t": 1.25,
+            "pos": [
+              -0.98,
+              3.04,
+              9.78
+            ],
+            "target": [
+              0.1,
+              2.47,
+              -0.6
+            ],
+            "fov": 34.5,
+            "roll": -1.0
+          },
+          {
+            "t": 2.5,
+            "pos": [
+              0.22,
+              2.86,
+              8.98
+            ],
+            "target": [
+              0.0,
+              2.49,
+              -0.1
+            ],
+            "fov": 35.0,
+            "roll": 0.2
+          },
+          {
+            "t": 3.72,
+            "pos": [
+              0.74,
+              2.78,
+              8.38
+            ],
+            "target": [
+              -0.04,
+              2.5,
+              0.3
+            ],
+            "fov": 38.0,
+            "roll": 0.8
+          },
+          {
+            "t": 5.0,
+            "pos": [
+              0.34,
+              2.72,
+              7.95
+            ],
+            "target": [
+              -0.02,
+              2.5,
+              0.45
+            ],
+            "fov": 41.0,
+            "roll": 0.2
+          }
+        ]
+      }
+    }
+  ]
+}

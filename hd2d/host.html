@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar">
+<head>
+<meta charset="utf-8">
+<title>HD-2D character layer (transparent)</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<canvas id="out"></canvas>
+<script type="module">
+  // HD-2D test layer: the cartoon engine renders the cast on a TRANSPARENT WebGL canvas
+  // (patched stage.js: alpha:true, scene.background null, no ground). This page copies the frame
+  // onto a 2D canvas and returns PNG bytes with a real alpha channel, one frame per call.
+  import { initFilm } from '/cartoon/engine.js';
+
+  window.__HD2D_TRANSPARENT = true;
+
+  const outCanvas = document.getElementById('out');
+  const outCtx = outCanvas.getContext('2d');
+  let F = null;
+
+  window.bootFilm = async ({ width = 1080, height = 1920, film = 'film.json' }) => {
+    outCanvas.width = width;
+    outCanvas.height = height;
+    const glCanvas = document.createElement('canvas');
+    F = await initFilm({
+      engineBase: '/cartoon/',
+      projectBase: '/project/',
+      film,
+      width,
+      height,
+      canvas: glCanvas,
+      captions: false,
+    });
+    return {
+      dur: F.info.dur,
+      N: F.info.N,
+      fps: F.info.fps,
+      W: F.info.W,
+      H: F.info.H,
+      look: F.info.look,
+      chars: F.info.chars,
+      shots: F.info.shots,
+    };
+  };
+
+  window.renderFrame = async (t) => {
+    const r = await F.frame(t);
+    outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
+    outCtx.drawImage(r.canvas, 0, 0, outCanvas.width, outCanvas.height);
+    return outCanvas.toDataURL('image/png').slice('data:image/png;base64,'.length);
+  };
+</script>
+</body>
+</html>

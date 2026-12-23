@@ -1,0 +1,119 @@
+name: HD-2D Test — Godot Alley Plate + Transparent Character Layer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 + software OpenGL + Xvfb + ffmpeg + DejaVu font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils ffmpeg fonts-dejavu-core
+          curl -L -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          chmod +x godot
+          ./godot --version
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf godot-hd2d/DejaVuSans-Bold.ttf
+          ls -la godot-hd2d
+
+      - name: Get the fleet engine (cartoon engine clone)
+        run: |
+          git clone --depth 1 https://github.com/proa28518-creator/creatorize-pbr-studio.git fleet
+          cd fleet && npm ci
+
+      - name: Stage film, cast, fedora hat, camera and HD-2D host inside the fleet
+        run: |
+          mkdir -p out/plate out/chars
+          cp films/hd2d-test/camera.json godot-hd2d/camera.json
+          cp films/hd2d-test/camera.json fleet/camera.json
+          mkdir -p fleet/cast
+          cp films/hd2d-test/cast/*.json fleet/cast/
+          cp films/hd2d-test/hats/fedora.js fleet/cartoon/engine/hats/fedora.js
+          rm -rf fleet/hd2d && cp -r hd2d fleet/hd2d
+          node - <<'NODE'
+          const fs = require('fs');
+          const film = JSON.parse(fs.readFileSync('films/hd2d-test/film.json', 'utf8'));
+          const cam = JSON.parse(fs.readFileSync('films/hd2d-test/camera.json', 'utf8'));
+          film.shots = [{ t0: 0, t1: cam.duration, camera: { move: 'path', keys: cam.keys } }];
+          fs.writeFileSync('fleet/film.json', JSON.stringify(film, null, 2));
+          console.log('film.json written: shots=', film.shots.length, 'keys=', cam.keys.length, 'frames=', cam.frames);
+          NODE
+
+      - name: Patch the engine stage for a transparent character layer
+        working-directory: fleet
+        run: node hd2d/patch_stage.mjs
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Render Godot 4.8 alley plate (150 frames, 1080x1920, 30 fps)
+        timeout-minutes: 25
+        run: |
+          START=$(date +%s)
+          LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe xvfb-run -a -s "-screen 0 1280x1024x24" \
+            ./godot --path godot-hd2d --rendering-driver opengl3 \
+              --resolution 1080x1920 \
+              --write-movie "$PWD/out/plate/plate.png" \
+              --fixed-fps 30 --quit-after 150 2>&1 | tail -60
+          END=$(date +%s)
+          echo "Godot render seconds: $((END - START))"
+          ls out/plate | head -3
+          echo "plate frames: $(ls out/plate/plate*.png 2>/dev/null | wc -l)"
+
+      - name: Render transparent character layer with the cartoon engine (150 PNG frames)
+        timeout-minutes: 25
+        working-directory: fleet
+        env:
+          CZ_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          CHROME=$(find "$HOME/.cache/ms-playwright" -name "chrome" -o -name "chrome-headless-shell" 2>/dev/null | head -n 1)
+          if [ -z "$CHROME" ]; then CHROME="${{ steps.chrome.outputs.chrome-path }}"; fi
+          echo "Chrome: $CHROME"
+          START=$(date +%s)
+          CZ_BROWSER="$CHROME" node hd2d/render_shard.mjs --film=film.json --out=../out/chars --workers=2
+          END=$(date +%s)
+          echo "Engine render seconds: $((END - START))"
+          echo "char frames: $(ls ../out/chars/f_*.png 2>/dev/null | wc -l)"
+          ls -la ../out/chars | head -6
+
+      - name: Composite plate + characters and encode MP4 / QA sheets
+        if: always()
+        run: |
+          ls out/plate | head -3
+          ls out/chars | head -3
+          if [ -f out/plate/plate00000000.png ] && [ -f out/chars/f_00000.png ]; then
+            ffmpeg -y -framerate 30 -i out/plate/plate%08d.png -framerate 30 -i out/chars/f_%05d.png \
+              -filter_complex "[0:v][1:v]overlay=format=auto,format=yuv420p" \
+              -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart out/hd2d_test.mp4 2>&1 | tail -5
+            ffprobe -v error -show_entries format=duration,size:stream=width,height,r_frame_rate,pix_fmt -of default=nw=1 out/hd2d_test.mp4
+            ffmpeg -y -i out/hd2d_test.mp4 -vf "fps=1.2,scale=360:640,tile=3x3" -frames:v 1 -q:v 2 out/sheet.jpg 2>&1 | tail -3
+            for t in 0.05 0.7 1.5 2.55 3.3 4.1 4.9; do
+              ffmpeg -y -ss $t -i out/hd2d_test.mp4 -frames:v 1 -q:v 2 out/key_$t.jpg 2>&1 | tail -1
+            done
+            ffmpeg -y -framerate 30 -i out/plate/plate%08d.png -vf "select='not(mod(n,25))',scale=270:480,tile=6x1" -frames:v 1 -q:v 2 out/sheet_plate.jpg 2>&1 | tail -2
+            ffmpeg -y -framerate 30 -i out/chars/f_%05d.png -vf "select='not(mod(n,25))',scale=270:480,tile=6x1" -frames:v 1 -q:v 2 out/sheet_chars.jpg 2>&1 | tail -2
+          else
+            echo "Missing frames: plate=$(ls out/plate/plate*.png 2>/dev/null | wc -l) chars=$(ls out/chars/f_*.png 2>/dev/null | wc -l)"
+          fi
+          ls -lh out out/plate out/chars 2>/dev/null | head -30
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd2d-test
+          path: |
+            out/hd2d_test.mp4
+            out/sheet.jpg
+            out/sheet_plate.jpg
+            out/sheet_chars.jpg
+            out/key_*.jpg
+          retention-days: 7

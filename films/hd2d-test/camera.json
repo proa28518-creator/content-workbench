@@ -1,0 +1,13 @@
+{
+  "_doc": "Single continuous 5 s camera move shared by the Godot 4.8 plate (res://camera.json) and the cartoon engine shot (film.json, whose shots are generated from this file in CI). Keys = engine camera_moves.path() keys; units D (head diameter), fov = vertical FOV, roll = degrees (+ clockwise).",
+  "fps": 30,
+  "duration": 5.0,
+  "frames": 150,
+  "keys": [
+    { "t": 0.0,  "pos": [-1.35, 3.32, 10.80], "target": [ 0.20, 2.45, -1.20], "fov": 35.0, "roll": -1.6 },
+    { "t": 1.25, "pos": [-0.98, 3.04,  9.78], "target": [ 0.10, 2.47, -0.60], "fov": 34.5, "roll": -1.0 },
+    { "t": 2.50, "pos": [ 0.22, 2.86,  8.98], "target": [ 0.00, 2.49, -0.10], "fov": 35.0, "roll":  0.2 },
+    { "t": 3.72, "pos": [ 0.74, 2.78,  8.38], "target": [-0.04, 2.50,  0.30], "fov": 38.0, "roll":  0.8 },
+    { "t": 5.0,  "pos": [ 0.34, 2.72,  7.95], "target": [-0.02, 2.50,  0.45], "fov": 41.0, "roll":  0.2 }
+  ]
+}

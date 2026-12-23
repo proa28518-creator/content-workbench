@@ -386,8 +386,10 @@ func _build_zone_240() -> void:
 func _build_zone_270() -> void:
 	var zx := 270.0
 	# sky wall + rolling hills + clouds + sun
-	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#8fbcd2"), 0.95), false)
+	_sky_wall(zx, 90.0, 80.0, 38.0, -25.2, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"))
+	_cloud(zx - 7.0, 19.0, -23.0, 7.0)
+	_cloud(zx + 8.0, 21.5, -23.2, 6.0)
 	_sun(zx + 11.0, 13.5, -23.4, 1.15, Color("#fff4d0"), Color("#fff0c8"), 0.45)
 	_cloud(zx - 12.0, 12.0, -22.0, 5.0)
 	_cloud(zx - 2.0, 14.2, -22.5, 6.0)
@@ -536,8 +538,10 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 # ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
-	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#8fbcd2"), 0.95), false)
+	_sky_wall(zx, 90.0, 80.0, 38.0, -25.2, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"))
+	_cloud(zx - 6.0, 19.5, -23.0, 7.2)
+	_cloud(zx + 7.0, 22.0, -23.2, 6.2)
 	_sun(zx - 3.0, 13.0, -23.4, 1.3, Color("#fff6d8"), Color("#fff2c8"), 0.5)
 	_cloud(zx - 14.0, 12.4, -22.4, 5.2)
 	_cloud(zx - 4.0, 14.6, -22.8, 6.4)
@@ -821,7 +825,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	var sky_hi := Color("#6fa6c4") if not dusk else Color("#383a66")
 	var sky_mid := Color("#a6cfda") if not dusk else Color("#b85a4a")
 	var sky_lo := Color("#d6e8d8") if not dusk else Color("#ffb060")
-	_box(Vector3(96.0, 80.0, 0.4), Vector3(zx, 38.0, -27.2), _mat(sky_hi, 0.95), false)
+	_sky_wall(zx, 96.0, 80.0, 38.0, -27.2, sky_hi, sky_hi, sky_hi)
 	_sky_wall(zx, 74.0, 28.0, 12.5, -26.0, sky_hi, sky_mid, sky_lo)
 	var hill_far := Color("#5f8a5a") if not dusk else Color("#4a4a5a")
 	var hill_mid := Color("#6b9a64") if not dusk else Color("#3f5a4c")

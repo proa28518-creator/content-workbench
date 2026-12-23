@@ -1906,6 +1906,10 @@ func _build_zone_330() -> void:
 	for hb in [[-4.35, 0.55], [-3.05, 0.55], [-3.05, 1.65], [-4.35, 1.65], [3.95, 0.55]]:
 		_box(Vector3(1.24, 1.04, 1.15), Vector3(zx + float(hb[0]), float(hb[1]), -3.55), _mat(Color("#c9b06a"), 0.95), true)
 		_box(Vector3(1.28, 0.09, 1.19), Vector3(zx + float(hb[0]), float(hb[1]) + 0.42, -3.55), _mat(Color("#a88a50"), 0.95), false)
+	# creamery sign on the back wall (between the posts)
+	_panel(zx + 1.95, 4.02, 1.85, 0.80, Color("#4a3826"), Color("#c9a24a"))
+	_label("MOLKEREI", Vector3(zx + 1.95, 4.10, ROOM_ZB + 0.22), Color(1.06, 0.94, 0.72), 34, 0.0060, 5, Color("#1a1208"))
+	_label("TARANAKI · BUTTER & MILCH", Vector3(zx + 1.95, 3.78, ROOM_ZB + 0.22), Color(0.88, 0.82, 0.62), 15, 0.0034)
 	# the long dairy counter with the churn row
 	_counter(zx + 0.5, -2.75, 6.0, 1.3, 1.22, Color("#8a6a44"), Color("#cbb894"))
 	for c in [[-2.1, 0.66], [-1.1, 0.86], [-0.1, 0.6], [1.0, 0.78], [2.1, 0.66]]:
@@ -1949,18 +1953,18 @@ func _build_zone_360() -> void:
 	_label("LANDWIRTSCHAFT", Vector3(zx, 4.72, PZ + 0.16), Color(1.04, 0.98, 0.80), 40, 0.0034, 5, Color("#12180e"))
 	_label("ABTEILUNG UNKRAUTBEKÄMPFUNG · 1936", Vector3(zx, 4.36, PZ + 0.16), Color(0.84, 0.84, 0.64), 15, 0.0027)
 	# chart 1: ragwort + chart 2: the "solution" can
-	_panel(zx - 2.45, 3.20, 1.95, 2.2, Color("#efe8d2"), Color("#8a7654"))
-	_label("RAGWORT", Vector3(zx - 2.45, 4.04, PZ + 0.16), Color(0.14, 0.12, 0.10), 24, 0.0032)
+	_panel(zx - 2.35, 3.05, 1.90, 2.0, Color("#efe8d2"), Color("#8a7654"))
+	_label("RAGWORT", Vector3(zx - 2.35, 3.88, PZ + 0.16), Color(0.14, 0.12, 0.10), 24, 0.0032)
 	_ragwort(zx - 4.05, 2.55, ROOM_ZB + 0.12, 0.8)
 	_ragwort(zx - 3.6, 2.95, ROOM_ZB + 0.12, 0.95)
 	_ragwort(zx - 3.15, 2.5, ROOM_ZB + 0.12, 0.72)
-	_label("VORHER", Vector3(zx - 2.45, 2.35, PZ + 0.16), Color(0.34, 0.30, 0.22), 14, 0.0027)
-	_panel(zx + 2.45, 3.20, 1.95, 2.2, Color("#dbe3d0"), Color("#4f6a3a"))
-	_label("DIE LÖSUNG", Vector3(zx + 2.45, 4.06, PZ + 0.16), Color(0.12, 0.24, 0.10), 24, 0.0032)
+	_label("VORHER", Vector3(zx - 2.35, 2.22, PZ + 0.16), Color(0.34, 0.30, 0.22), 14, 0.0027)
+	_panel(zx + 2.35, 3.05, 1.90, 2.0, Color("#dbe3d0"), Color("#4f6a3a"))
+	_label("DIE LÖSUNG", Vector3(zx + 2.35, 3.88, PZ + 0.16), Color(0.12, 0.24, 0.10), 24, 0.0032)
 	_box(Vector3(0.66, 1.05, 0.10), Vector3(zx + 3.6, 3.35, ROOM_ZB + 0.14), _mat(Color("#4f8a4a"), 0.6), false)
 	_box(Vector3(0.52, 0.18, 0.12), Vector3(zx + 3.6, 3.95, ROOM_ZB + 0.14), _mat(Color("#3a6a38"), 0.6), false)
-	_label("CHLORAT", Vector3(zx + 2.45, 3.35, ROOM_ZB + 0.20), Color(0.94, 0.94, 0.84), 19, 0.0032, 2, Color("#0c1c0a"))
-	_label("SPRITZEN · 100%", Vector3(zx + 2.45, 2.45, PZ + 0.16), Color(0.22, 0.30, 0.16), 14, 0.0027)
+	_label("CHLORAT", Vector3(zx + 2.35, 3.05, ROOM_ZB + 0.20), Color(0.10, 0.22, 0.08), 20, 0.0034)
+	_label("SPRITZEN · 100%", Vector3(zx + 2.35, 2.32, PZ + 0.16), Color(0.22, 0.30, 0.16), 14, 0.0027)
 	# the long counter the clerk stands behind
 	_counter(zx, -2.55, 7.2, 1.5, 1.22, Color("#7a6a50"), Color("#cbb894"))
 	_box(Vector3(2.4, 0.07, 1.1), Vector3(zx + 3.6, 1.26, -2.35), _mat(Color("#8a7a5a"), 0.8), false)

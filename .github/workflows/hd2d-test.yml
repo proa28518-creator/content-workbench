@@ -96,7 +96,7 @@ jobs:
               -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -movflags +faststart out/hd2d_test.mp4 2>&1 | tail -5
             ffprobe -v error -show_entries format=duration,size:stream=width,height,r_frame_rate,pix_fmt -of default=nw=1 out/hd2d_test.mp4
             ffmpeg -y -i out/hd2d_test.mp4 -vf "fps=1.2,scale=360:640,tile=3x3" -frames:v 1 -q:v 2 out/sheet.jpg 2>&1 | tail -3
-            for t in 0.05 0.7 1.5 2.55 3.3 4.1 4.9; do
+            for t in 0.05 0.5 1.0 1.55 2.2 2.75 3.3 3.9 4.4 4.9; do
               ffmpeg -y -ss $t -i out/hd2d_test.mp4 -frames:v 1 -q:v 2 out/key_$t.jpg 2>&1 | tail -1
             done
             ffmpeg -y -framerate 30 -i out/plate/plate%08d.png -vf "select='not(mod(n,25))',scale=270:480,tile=6x1" -frames:v 1 -q:v 2 out/sheet_plate.jpg 2>&1 | tail -2

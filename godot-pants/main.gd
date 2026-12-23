@@ -400,6 +400,33 @@ func _build_env() -> void:
 	sun.directional_shadow_max_distance = 40.0
 	add_child(sun)
 
+func _load_camera() -> void:
+	cam_keys = []
+	cam_shots = []
+	shots_loaded = false
+	var f := FileAccess.open("res://camera.json", FileAccess.READ)
+	if f == null:
+		push_warning("camera.json not found next to the Godot project")
+		return
+	var data = JSON.parse_string(f.get_as_text())
+	if typeof(data) == TYPE_DICTIONARY:
+		if data.has("shots"):
+			cam_shots = data["shots"]
+			shots_loaded = true
+			print("HD2D: camera shots: ", cam_shots.size())
+		elif data.has("keys"):
+			cam_keys = data["keys"]
+			print("HD2D: camera keys: ", cam_keys.size())
+
+func _build_camera() -> void:
+	cam = Camera3D.new()
+	cam.fov = 33.0
+	cam.near = 0.1
+	cam.far = 260.0
+	cam.keep_aspect = Camera3D.KEEP_HEIGHT
+	cam.current = true
+	add_child(cam)
+
 # ---------------------------------------------------------------- camera path (engine camera_moves.path Hermite spline)
 func _key_val(k: Dictionary) -> Array:
 	var p: Array = k["pos"]

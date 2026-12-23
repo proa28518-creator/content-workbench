@@ -258,11 +258,16 @@ jobs:
             "out/$OUT_NAME.mp4" > out/ffmpeg_encode.log 2>&1 || { tail -40 out/ffmpeg_encode.log; exit 1; }
           ffprobe -v error -show_entries format=duration,size:stream=width,height,r_frame_rate,pix_fmt -of default=nw=1 "out/$OUT_NAME.mp4"
 
-          # whole-film timeline sheet: 30 samples, 6 x 5
-          ffmpeg -y -i "out/$OUT_NAME.mp4" -vf "fps=1/1.9,scale=300:533,tile=6x5" -frames:v 1 -q:v 2 out/sheets/timeline.jpg
-          # plate and character layer sheets (every 110th frame = 15 frames, 5 x 3)
-          ffmpeg -y -framerate "$FPS" -i out/plate/plate%08d.png -vf "select='not(mod(n,110))',scale=216:384,tile=5x3" -frames:v 1 -q:v 3 out/sheets/plate.jpg
-          ffmpeg -y -framerate "$FPS" -i out/chars/f_%05d.png -vf "select='not(mod(n,110))',scale=216:384,tile=5x3" -frames:v 1 -q:v 3 out/sheets/chars.jpg
+          # whole-film timeline sheet (tile size follows the film length: no black squares)
+          DUR=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "out/$OUT_NAME.mp4")
+          read TCOL TROW N < <(python3 -c "import math;n=max(1,round(float('$DUR')/1.9));c=min(6,n);r=math.ceil(n/c);print(c,r,n)")
+          echo "timeline sheet: $N samples, ${TCOL}x${TROW}"
+          ffmpeg -y -i "out/$OUT_NAME.mp4" -vf "fps=1/1.9,scale=300:533,tile=${TCOL}x${TROW}" -frames:v 1 -q:v 2 out/sheets/timeline.jpg
+          # plate and character layer sheets (every 110th frame; tile size follows the frame count)
+          read PCOL PROW PN < <(python3 -c "import math;n=max(1,math.ceil($TOTAL/110));c=min(5,n);r=math.ceil(n/c);print(c,r,n)")
+          echo "layer sheets: $PN frames, ${PCOL}x${PROW}"
+          ffmpeg -y -framerate "$FPS" -i out/plate/plate%08d.png -vf "select='not(mod(n,110))',scale=216:384,tile=${PCOL}x${PROW}" -frames:v 1 -q:v 3 out/sheets/plate.jpg
+          ffmpeg -y -framerate "$FPS" -i out/chars/f_%05d.png -vf "select='not(mod(n,110))',scale=216:384,tile=${PCOL}x${PROW}" -frames:v 1 -q:v 3 out/sheets/chars.jpg
 
           # one key frame per shot (mid-shot time from film camera.json)
           python3 - <<'PY' > out/key_times.txt

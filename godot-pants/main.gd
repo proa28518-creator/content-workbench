@@ -370,32 +370,32 @@ func _ready() -> void:
 func _build_env() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#9ec3d2")
+	env.background_color = Color("#a8c6d2")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#9aa8b0")
-	env.ambient_light_energy = 0.52
+	env.ambient_light_color = Color("#8e9aa2")
+	env.ambient_light_energy = 0.34
 	env.set("tonemap_mode", 2)
-	env.set("tonemap_exposure", 0.95)
+	env.set("tonemap_exposure", 0.92)
 	env.set("glow_enabled", true)
-	env.set("glow_intensity", 0.5)
-	env.set("glow_bloom", 0.06)
-	env.set("glow_hdr_threshold", 1.1)
+	env.set("glow_intensity", 0.45)
+	env.set("glow_bloom", 0.05)
+	env.set("glow_hdr_threshold", 1.12)
 	env.set("glow_blend_mode", 1)
 	env.set("fog_enabled", true)
-	env.set("fog_light_color", Color("#bcd0d6"))
-	env.set("fog_density", 0.004)
+	env.set("fog_light_color", Color("#b8ccd4"))
+	env.set("fog_density", 0.0035)
 	env.set("fog_sky_affect", 0.2)
 	env.set("adjustment_enabled", true)
-	env.set("adjustment_contrast", 1.10)
-	env.set("adjustment_saturation", 1.06)
-	env.set("adjustment_brightness", 0.98)
+	env.set("adjustment_contrast", 1.14)
+	env.set("adjustment_saturation", 1.05)
+	env.set("adjustment_brightness", 0.96)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-46, -34, 0)
+	sun.rotation_degrees = Vector3(-48, -36, 0)
 	sun.light_color = Color("#fff2d6")
-	sun.light_energy = 0.55
+	sun.light_energy = 0.45
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 42.0
 	add_child(sun)
@@ -416,11 +416,10 @@ func _load_camera() -> void:
 			print("HD2D: camera shots: ", cam_shots.size())
 		elif data.has("keys"):
 			cam_keys = data["keys"]
-			print("HD2D: camera keys: ", cam_keys.size())
 
 func _build_camera() -> void:
 	cam = Camera3D.new()
-	cam.fov = 34.0
+	cam.fov = 30.0
 	cam.near = 0.08
 	cam.far = 300.0
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
@@ -1649,11 +1648,11 @@ func _build_zone_240() -> void:
 			_disc(zx + 2.52 + float(i) * 0.31, sy + 0.22, ROOM_ZB + 0.24, 0.13, Color("#e8e2d0"), Color("#e8e2d0"), 0.12, 16)
 	_cyl_p(self, 0.16, 0.18, 0.34, Vector3(zx + 2.55, 3.28, -4.10), _mat(Color("#c9d8dc"), 0.4), Vector3.ZERO, false, 14)
 	# ---- the trousers on the peg (centre-right): the hero object of the opening
-	_box(Vector3(0.10, 0.10, 0.06), Vector3(zx + 1.45, 3.92, PZ - 0.02), _mat(Color("#2a1e14"), 0.7), false)
-	_box(Vector3(0.62, 0.05, 0.03), Vector3(zx + 1.45, 3.88, ROOM_ZB + 0.12), _mat(Color("#2a1e14"), 0.7), false)
-	var tr := _trousers_3d(zx + 1.45, 3.86, ROOM_ZB + 0.20, 1.5)
+	_box(Vector3(0.10, 0.10, 0.06), Vector3(zx + 1.45, 4.32, PZ - 0.02), _mat(Color("#2a1e14"), 0.7), false)
+	_box(Vector3(0.62, 0.05, 0.03), Vector3(zx + 1.45, 4.28, ROOM_ZB + 0.12), _mat(Color("#2a1e14"), 0.7), false)
+	var tr := _trousers_3d(zx + 1.45, 4.26, ROOM_ZB + 0.20, 1.5)
 	fx_vis.append({"items": [{"n": tr}], "t0": 0.0, "t1": 999.0, "speed": 1.0, "phase": 0.0})
-	var smoke := _halo_fx(Vector3(zx + 1.45, 4.42, ROOM_ZB + 0.30), Vector2(1.5, 2.4), Color("#eef0f4"), 0.0, "pulse", 1.0, 0.0)
+	var smoke := _halo_fx(Vector3(zx + 1.45, 4.86, ROOM_ZB + 0.30), Vector2(1.5, 2.4), Color("#eef0f4"), 0.0, "pulse", 1.0, 0.0)
 	fx_vis.append({"items": [{"m": smoke, "b": 0.20}], "t0": 8.6, "t1": 13.4, "speed": 1.6, "phase": 0.3})
 	# ---- armchair + side table + rug (foreground, gives depth)
 	_box(Vector3(1.7, 0.5, 1.3), Vector3(zx + 3.3, 0.42, -1.35), _mat(Color("#8a3a30"), 0.92), true)
@@ -1736,19 +1735,19 @@ func _build_zone_270() -> void:
 	var lx1 := zx + 3.8
 	var line_z := -1.1
 	for px in [lx0, lx1]:
-		_cyl_p(self, 0.075, 0.095, 4.9, Vector3(px, 2.45, line_z), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
-		_box(Vector3(0.62, 0.08, 0.08), Vector3(px, 4.86, line_z), _mat(Color("#6b4a33"), 0.9), false)
-	_segment(Vector3(lx0, 4.80, line_z), Vector3(lx1, 4.80, line_z), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
+		_cyl_p(self, 0.075, 0.095, 3.5, Vector3(px, 1.75, line_z), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
+		_box(Vector3(0.62, 0.08, 0.08), Vector3(px, 3.46, line_z), _mat(Color("#6b4a33"), 0.9), false)
+	_segment(Vector3(lx0, 3.40, line_z), Vector3(lx1, 3.40, line_z), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
 	# the smoking trousers (hero object), plus shirt and sheet
-	var tr2 := _trousers_3d(lx0 + 1.35, 4.74, line_z + 0.06, 1.45)
+	var tr2 := _trousers_3d(lx0 + 1.35, 3.34, line_z + 0.06, 1.05)
 	fx_vis.append({"items": [{"n": tr2}], "t0": 0.0, "t1": 999.0, "speed": 1.0, "phase": 0.0})
-	var smoke2 := _halo_fx(Vector3(lx0 + 1.35, 5.0, line_z + 0.10), Vector2(1.6, 2.2), Color("#e8ecf2"), 0.0, "pulse", 1.1, 0.0)
+	var smoke2 := _halo_fx(Vector3(lx0 + 1.35, 3.6, line_z + 0.10), Vector2(1.6, 2.2), Color("#e8ecf2"), 0.0, "pulse", 1.1, 0.0)
 	fx_vis.append({"items": [{"m": smoke2, "b": 0.26}], "t0": 10.0, "t1": 13.4, "speed": 1.6, "phase": 0.2})
-	_cloth_panel(lx0 + 2.55, 4.74, line_z + 0.06, 1.15, 0.95, Color("#c9b09a"))
-	_cloth_panel(lx1 - 1.15, 4.74, line_z + 0.06, 1.45, 1.9, Color("#eceae0"))
-	_cloth_panel(lx1 - 2.45, 4.74, line_z + 0.06, 0.85, 0.7, Color("#8fa8b8"))
+	_cloth_panel(lx0 + 2.55, 3.34, line_z + 0.06, 0.95, 0.8, Color("#c9b09a"))
+	_cloth_panel(lx1 - 1.15, 3.34, line_z + 0.06, 1.15, 1.5, Color("#eceae0"))
+	_cloth_panel(lx1 - 2.45, 3.34, line_z + 0.06, 0.7, 0.6, Color("#8fa8b8"))
 	for gx in [lx0 + 1.35, lx0 + 2.55, lx1 - 1.15, lx1 - 2.45]:
-		_box(Vector3(0.05, 0.18, 0.05), Vector3(gx, 4.72, line_z + 0.02), _mat(Color("#c9b48a"), 0.8), false)
+		_box(Vector3(0.05, 0.18, 0.05), Vector3(gx, 3.32, line_z + 0.02), _mat(Color("#c9b48a"), 0.8), false)
 	# laundry tub, basket, chopping block, bucket
 	_cyl_p(self, 0.55, 0.46, 0.62, Vector3(zx - 2.9, 0.32, 0.6), _mat(Color("#8a8a92"), 0.55), Vector3.ZERO, true, 18)
 	_box(Vector3(1.15, 0.62, 1.1), Vector3(zx + 1.4, 0.31, 0.5), _mat(Color("#9a7a4a"), 0.9), true)

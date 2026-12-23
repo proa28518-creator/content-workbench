@@ -370,34 +370,34 @@ func _ready() -> void:
 func _build_env() -> void:
 	var env := Environment.new()
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("#9fc6d6")
+	env.background_color = Color("#9ec3d2")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("#a8b8c4")
-	env.ambient_light_energy = 0.72
+	env.ambient_light_color = Color("#9aa8b0")
+	env.ambient_light_energy = 0.52
 	env.set("tonemap_mode", 2)
-	env.set("tonemap_exposure", 0.98)
+	env.set("tonemap_exposure", 0.95)
 	env.set("glow_enabled", true)
-	env.set("glow_intensity", 0.55)
-	env.set("glow_bloom", 0.07)
-	env.set("glow_hdr_threshold", 1.06)
+	env.set("glow_intensity", 0.5)
+	env.set("glow_bloom", 0.06)
+	env.set("glow_hdr_threshold", 1.1)
 	env.set("glow_blend_mode", 1)
 	env.set("fog_enabled", true)
-	env.set("fog_light_color", Color("#c2d4dc"))
-	env.set("fog_density", 0.0055)
-	env.set("fog_sky_affect", 0.25)
+	env.set("fog_light_color", Color("#bcd0d6"))
+	env.set("fog_density", 0.004)
+	env.set("fog_sky_affect", 0.2)
 	env.set("adjustment_enabled", true)
-	env.set("adjustment_contrast", 1.05)
-	env.set("adjustment_saturation", 1.10)
-	env.set("adjustment_brightness", 1.02)
+	env.set("adjustment_contrast", 1.10)
+	env.set("adjustment_saturation", 1.06)
+	env.set("adjustment_brightness", 0.98)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-42, -38, 0)
-	sun.light_color = Color("#fff0d0")
-	sun.light_energy = 0.72
+	sun.rotation_degrees = Vector3(-46, -34, 0)
+	sun.light_color = Color("#fff2d6")
+	sun.light_energy = 0.55
 	sun.shadow_enabled = true
-	sun.directional_shadow_max_distance = 40.0
+	sun.directional_shadow_max_distance = 42.0
 	add_child(sun)
 
 func _load_camera() -> void:
@@ -420,9 +420,9 @@ func _load_camera() -> void:
 
 func _build_camera() -> void:
 	cam = Camera3D.new()
-	cam.fov = 33.0
-	cam.near = 0.1
-	cam.far = 260.0
+	cam.fov = 34.0
+	cam.near = 0.08
+	cam.far = 300.0
 	cam.keep_aspect = Camera3D.KEEP_HEIGHT
 	cam.current = true
 	add_child(cam)
@@ -1544,70 +1544,145 @@ func _build_zone_210() -> void:
 	for jx in [205.4, 209.0, 212.6, 216.0]:
 		_box(Vector3(0.14, 0.56, 0.34), Vector3(jx, 6.35, -3.02), _mat(Color("#3f5856"), 0.6), false)
 
-# ================================================================ PANTS HD-2D zones (x = 240 .. 420)
-# The Exploding Trousers (1930s New Zealand): farmhouse parlour, wash line yard, ragwort pasture,
-# cowshed dairy, government office, sprayed field, packing/general store.
-# Every set is deterministic in t (pure function of the frame) so the render can be sharded.
+# ================================================================ PANTS HD-2D sets (v2) x = 240 .. 420
+# The Exploding Trousers (NZ 1931): parlour, wash-line yard, ragwort pasture, cowshed dairy,
+# government office, sprayed field, village store.
+# Sets are boxed "dollhouse" stages: back wall z=-4.6, side walls at x=+-5.2 out to z=+2.0,
+# ceiling at 6.4. Cameras sit at z ~= 5.4-6.4 so the wall, floor and ceiling frame the shot.
+# Everything is a pure function of t (safe to shard).
 
-# ---------------------------------------------------------------- zone 240: farmhouse parlour (explosion in the stove corner)
+const ROOM_HX := 5.2
+const ROOM_ZB := -4.6
+const ROOM_ZF := 2.0
+const ROOM_H := 6.4
+
+# ---------------------------------------------------------------- shared set helpers
+func _room(zx: float, wall: Color, low: Color, trim: Color, floor_a: Color, floor_b: Color, extra_w: float = 0.0) -> void:
+	var hx := ROOM_HX + extra_w
+	_wall_shell(zx, wall, low, trim, ROOM_H, hx)
+	_tile_floor(zx, floor_a, floor_a.darkened(0.35), floor_b, 9, 9, 0.5, 0.45)
+	# side walls + ceiling: the cutaway stage that makes the room read
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(0.22, ROOM_H, ROOM_ZF - ROOM_ZB), Vector3(zx + sx * hx, ROOM_H * 0.5, (ROOM_ZF + ROOM_ZB) * 0.5), _mat(wall.darkened(0.18), 0.94), true)
+		_box(Vector3(0.30, 1.10, ROOM_ZF - ROOM_ZB), Vector3(zx + sx * (hx - 0.02), 0.55, (ROOM_ZF + ROOM_ZB) * 0.5), _mat(low, 0.9), false)
+		_box(Vector3(0.24, 0.10, ROOM_ZF - ROOM_ZB), Vector3(zx + sx * (hx - 0.02), 1.14, (ROOM_ZF + ROOM_ZB) * 0.5), _mat(trim, 0.85), false)
+	_box(Vector3(hx * 2.0, 0.20, ROOM_ZF - ROOM_ZB), Vector3(zx, ROOM_H, (ROOM_ZF + ROOM_ZB) * 0.5), _mat(trim.darkened(0.35), 0.95), false)
+	# ceiling beams
+	for bz in [ROOM_ZB + 1.1, ROOM_ZB + 3.4, ROOM_ZB + 5.6]:
+		_box(Vector3(hx * 2.0, 0.16, 0.22), Vector3(zx, ROOM_H - 0.12, bz), _mat(trim.darkened(0.5), 0.95), false)
+	# wainscot rail on the back wall
+	_box(Vector3(hx * 2.0, 0.12, 0.08), Vector3(zx, 1.24, ROOM_ZB + 0.06), _mat(trim, 0.85), false)
+
+func _window(zx_f: float, wx: float, cy: float, w: float, h: float, frame: Color, glow: Color, curtain: Color) -> void:
+	_panel(wx, cy, w, h, Color("#0e1a26"), frame, ROOM_ZB + 0.02, 0.07)
+	_box(Vector3(w - 0.16, h - 0.16, 0.04), Vector3(wx, cy, ROOM_ZB + 0.10), _mat(glow, 0.15, glow, 0.55), false)
+	_box(Vector3(0.05, h - 0.16, 0.03), Vector3(wx, cy, ROOM_ZB + 0.13), _mat(frame, 0.7), false)
+	_box(Vector3(w - 0.16, 0.05, 0.03), Vector3(wx, cy, ROOM_ZB + 0.13), _mat(frame, 0.7), false)
+	_box(Vector3(w + 0.24, 0.10, 0.20), Vector3(wx, cy - h * 0.5 - 0.05, ROOM_ZB + 0.12), _mat(frame.darkened(0.15), 0.85), false)
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(w * 0.22, h + 0.24, 0.05), Vector3(wx + sx * (w * 0.5 + w * 0.11), cy, ROOM_ZB + 0.16), _mat(curtain, 0.9), false)
+
+func _shelf_row(zx: float, wx: float, cy: float, w: float, wood: Color, goods: Array) -> void:
+	_box(Vector3(w, 0.07, 0.40), Vector3(wx, cy, ROOM_ZB + 0.34), _mat(wood, 0.85), true)
+	var n: int = goods.size()
+	var step := w / float(maxi(1, n))
+	for i in range(n):
+		var gx: float = wx - w * 0.5 + step * (float(i) + 0.5)
+		var gc: Color = goods[i]
+		_box(Vector3(step * 0.62, 0.34, 0.28), Vector3(gx, cy + 0.21, ROOM_ZB + 0.36), _mat(gc, 0.75), false)
+		_box(Vector3(step * 0.64, 0.08, 0.30), Vector3(gx, cy + 0.39, ROOM_ZB + 0.36), _mat(gc.darkened(0.3), 0.8), false)
+		_box(Vector3(step * 0.34, 0.10, 0.02), Vector3(gx, cy + 0.20, ROOM_ZB + 0.51), _mat(Color("#f2ecdc"), 0.9), false)
+	# brackets
+	for bx in [-w * 0.42, 0.0, w * 0.42]:
+		_box(Vector3(0.05, 0.24, 0.05), Vector3(wx + bx, cy - 0.15, ROOM_ZB + 0.16), _mat(wood.darkened(0.2), 0.85), false)
+
+func _chair(zx: float, cx: float, cz: float, col: Color, ry: float = 0.0) -> void:
+	var piv := Node3D.new()
+	piv.position = Vector3(cx, 0, cz)
+	piv.rotation.y = ry
+	add_child(piv)
+	_box_p(piv, Vector3(0.66, 0.08, 0.62), Vector3(0, 0.52, 0), _mat(col, 0.9), true)
+	for lx in [-0.26, 0.26]:
+		for lz in [-0.24, 0.24]:
+			_box_p(piv, Vector3(0.06, 0.52, 0.06), Vector3(lx, 0.26, lz), _mat(col.darkened(0.3), 0.9), true)
+	_box_p(piv, Vector3(0.66, 0.62, 0.07), Vector3(0, 0.90, -0.26), _mat(col, 0.9), true)
+
+func _table(zx: float, cx: float, cz: float, w: float, d: float, col: Color) -> void:
+	_box(Vector3(w, 0.09, d), Vector3(cx, 1.02, cz), _mat(col, 0.85), true)
+	for lx in [-1.0, 1.0]:
+		for lz in [-1.0, 1.0]:
+			_box(Vector3(0.10, 1.0, 0.10), Vector3(cx + lx * (w * 0.5 - 0.14), 0.50, cz + lz * (d * 0.5 - 0.14)), _mat(col.darkened(0.3), 0.9), true)
+
+func _lamp_ceiling(zx: float, cx: float, cz: float, col: Color, halo_a: float) -> void:
+	_cyl_p(self, 0.02, 0.02, ROOM_H - 5.55, Vector3(cx, (ROOM_H + 5.55) * 0.5, cz), _mat(Color("#2a2420"), 0.7), Vector3.ZERO, false, 6)
+	_cyl_p(self, 0.06, 0.34, 0.26, Vector3(cx, 5.46, cz), _mat(Color("#3a2f22"), 0.6), Vector3.ZERO, false, 14)
+	_sphere_p(self, 0.10, Vector3(cx, 5.34, cz), _mat(col, 0.3, col, 3.0), Vector3.ONE, false)
+	_halo_fx(Vector3(cx, 5.30, cz), Vector2(2.2, 2.2), col, halo_a, "pulse", 1.3, cx)
+
+# ---------------------------------------------------------------- zone 240: the parlour
 func _build_zone_240() -> void:
 	var zx := 240.0
-	var PZ := -4.38
-	_tile_floor(zx, Color("#b09a72"), Color("#6f5a3c"), Color("#9c8760"), 10, 8, 0.55, 0.45)
-	_wall_shell(zx, Color("#d9c9a6"), Color("#7a5a3e"), Color("#4e382a"))
-	# patterned wall paper strips (warm 1930s parlour)
-	for px in [-5.4, -3.6, 3.6, 5.4]:
-		_box(Vector3(0.06, 6.9, 0.02), Vector3(zx + px, 3.6, -4.60), _mat(Color("#c9b48a"), 0.9), false)
-	# framed picture + wall clock
-	_panel(zx - 4.6, 4.9, 1.5, 1.15, Color("#4a3a2a"), Color("#c9a24a"), -4.56, 0.04)
-	_label("FAMILIE", Vector3(zx - 4.6, 4.9, PZ), Color(0.92, 0.86, 0.72), 26, 0.0034, 3, Color("#1a1208"))
-	_disc(zx + 4.55, 4.95, -4.47, 0.66, Color("#efe6cf"), Color(0, 0, 0), 0.0, 40)
-	_disc(zx + 4.55, 4.95, -4.43, 0.58, Color("#f7f0de"), Color(0, 0, 0), 0.0, 40)
-	_box(Vector3(0.05, 0.36, 0.02), Vector3(zx + 4.55, 5.10, -4.41), _mat(Color("#1e1610"), 0.6), false)
-	_box(Vector3(0.30, 0.05, 0.02), Vector3(zx + 4.68, 4.95, -4.41), _mat(Color("#1e1610"), 0.6), false)
-	# ---- the stove wall (left) with a glowing firebox
-	_box(Vector3(1.5, 2.1, 0.9), Vector3(zx - 5.9, 1.05, -3.9), _mat(Color("#3a3a44"), 0.7, Color(0, 0, 0), 0.0, 0.4), true)
-	_box(Vector3(1.62, 0.12, 1.0), Vector3(zx - 5.9, 2.16, -3.9), _mat(Color("#22222a"), 0.6), false)
-	_box(Vector3(0.52, 0.36, 0.05), Vector3(zx - 5.9, 0.72, -3.42), _mat(Color("#ff7a2e"), 0.35, Color("#ff7a2e"), 2.2), false)
-	_halo_fx(Vector3(zx - 5.9, 0.72, -3.36), Vector2(1.6, 1.2), Color("#ff9a44"), 0.34, "pulse", 2.6, 0.4)
-	_pole_chimney(zx - 5.9, -3.9)
-	# firewood basket
-	_box(Vector3(0.9, 0.5, 0.6), Vector3(zx - 4.55, 0.25, -3.2), _mat(Color("#8a6a44"), 0.85), true)
-	for lx in [-0.28, 0.0, 0.28]:
-		_cyl_p(self, 0.09, 0.09, 0.8, Vector3(zx - 4.55 + lx, 0.58, -3.2), _mat(Color("#6b4a30"), 0.9), Vector3(0, 0, PI * 0.5), false, 10)
-	# ---- wall: trousers on a peg, smoking (fx_vis window) + explosion puff
-	_box(Vector3(0.7, 0.05, 0.03), Vector3(zx + 2.4, 3.4, -4.56), _mat(Color("#3a2a1a"), 0.8), false)
-	var tr := _trousers_3d(zx + 2.4, 3.4, -4.42, 1.15)
+	var PZ := ROOM_ZB + 0.06
+	_room(zx, Color("#e3cfa8"), Color("#6b4a30"), Color("#4a3222"), Color("#a9855a"), Color("#8f6e46"))
+	# wallpaper stripes + picture rail
+	for px in [-4.2, -2.6, 2.6, 4.2]:
+		_box(Vector3(0.05, ROOM_H - 1.4, 0.02), Vector3(zx + px, 3.9, PZ), _mat(Color("#cdb689"), 0.92), false)
+	_box(Vector3(ROOM_HX * 2.0, 0.07, 0.06), Vector3(zx, 4.62, PZ), _mat(Color("#7a5636"), 0.85), false)
+	# ---- the stove wall (left): cast-iron range, chimney, fire glow, kettle
+	_box(Vector3(1.9, 2.2, 1.1), Vector3(zx - 3.5, 1.10, -3.85), _mat(Color("#33343c"), 0.62, Color(0, 0, 0), 0.0, 0.35), true)
+	_box(Vector3(2.02, 0.14, 1.22), Vector3(zx - 3.5, 2.24, -3.85), _mat(Color("#1e1f26"), 0.6), false)
+	_box(Vector3(0.74, 0.46, 0.06), Vector3(zx - 3.5, 0.70, -3.28), _mat(Color("#ff7a2e"), 0.3, Color("#ff7a2e"), 2.4), false)
+	_halo_fx(Vector3(zx - 3.5, 0.70, -3.20), Vector2(1.9, 1.4), Color("#ff9a44"), 0.40, "pulse", 2.2, 0.4)
+	_cyl_p(self, 0.20, 0.24, 1.6, Vector3(zx - 3.5, 3.5, -3.85), _mat(Color("#2a2a32"), 0.8), Vector3.ZERO, false, 12)
+	_cyl_p(self, 0.22, 0.20, 0.18, Vector3(zx - 3.5, 4.36, -3.85), _mat(Color("#1e1f26"), 0.7), Vector3.ZERO, false, 12)
+	_cyl_p(self, 0.13, 0.15, 0.22, Vector3(zx - 4.05, 2.40, -3.55), _mat(Color("#b8b2a2"), 0.35, Color(0, 0, 0), 0.0, 0.5), Vector3.ZERO, false, 14)
+	# firewood crate
+	_box(Vector3(1.2, 0.6, 0.7), Vector3(zx - 2.05, 0.30, -3.3), _mat(Color("#7a5a3a"), 0.9), true)
+	for lx in [-0.34, 0.0, 0.34]:
+		_cyl_p(self, 0.08, 0.08, 0.9, Vector3(zx - 2.05 + lx, 0.66, -3.3), _mat(Color("#5f4228"), 0.92), Vector3(0, 0, PI * 0.5), false, 8)
+	# ---- the dresser (right) with plates and jugs
+	_box(Vector3(2.0, 2.1, 0.7), Vector3(zx + 3.15, 1.05, -3.95), _mat(Color("#8a5f3c"), 0.85), true)
+	_box(Vector3(2.1, 0.12, 0.8), Vector3(zx + 3.15, 2.16, -3.95), _mat(Color("#5f4028"), 0.85), false)
+	for sy in [2.42, 2.92]:
+		_box(Vector3(1.7, 0.06, 0.34), Vector3(zx + 3.15, sy, -4.05), _mat(Color("#6b4a2e"), 0.85), true)
+		for i in range(5):
+			_disc(zx + 2.52 + float(i) * 0.31, sy + 0.22, ROOM_ZB + 0.24, 0.13, Color("#e8e2d0"), Color("#e8e2d0"), 0.12, 16)
+	_cyl_p(self, 0.16, 0.18, 0.34, Vector3(zx + 2.55, 3.28, -4.10), _mat(Color("#c9d8dc"), 0.4), Vector3.ZERO, false, 14)
+	# ---- the trousers on the peg (centre-right): the hero object of the opening
+	_box(Vector3(0.10, 0.10, 0.06), Vector3(zx + 1.45, 3.92, PZ - 0.02), _mat(Color("#2a1e14"), 0.7), false)
+	_box(Vector3(0.62, 0.05, 0.03), Vector3(zx + 1.45, 3.88, ROOM_ZB + 0.12), _mat(Color("#2a1e14"), 0.7), false)
+	var tr := _trousers_3d(zx + 1.45, 3.86, ROOM_ZB + 0.20, 1.5)
 	fx_vis.append({"items": [{"n": tr}], "t0": 0.0, "t1": 999.0, "speed": 1.0, "phase": 0.0})
-	# ---- wash line indoors? no: the line lives in the yard set. Here: the armchair + side table
-	_box(Vector3(1.5, 0.9, 1.1), Vector3(zx + 4.6, 0.9, -1.2), _mat(Color("#7a3f34"), 0.92), true)
-	_box(Vector3(1.5, 0.6, 0.35), Vector3(zx + 4.6, 1.5, -1.6), _mat(Color("#8a4a3c"), 0.92), true)
-	_box(Vector3(1.7, 0.5, 1.2), Vector3(zx + 4.6, 0.42, -1.3), _mat(Color("#8a4a3c"), 0.92), true)
-	_box(Vector3(0.9, 0.5, 0.6), Vector3(zx + 2.9, 0.5, -1.1), _mat(Color("#8a6a44"), 0.85), true)
-	_cyl_p(self, 0.12, 0.14, 0.24, Vector3(zx + 2.9, 0.68, -1.1), _mat(Color("#c9a24a"), 0.4), Vector3.ZERO, false, 14)
-	_halo_fx(Vector3(zx + 2.9, 0.88, -1.1), Vector2(0.9, 0.9), Color("#ffcf80"), 0.22, "pulse", 1.7, 0.8)
-	# floor rug
-	_box(Vector3(4.6, 0.03, 3.2), Vector3(zx + 1.0, 0.015, -1.4), _mat(Color("#8a3030"), 0.95), false)
-	_box(Vector3(4.0, 0.035, 2.6), Vector3(zx + 1.0, 0.02, -1.4), _mat(Color("#c9a24a"), 0.95), false)
-	_box(Vector3(3.4, 0.045, 2.0), Vector3(zx + 1.0, 0.025, -1.4), _mat(Color("#7a2a2a"), 0.95), false)
-	# windows: two, warm daylight + rain streaks
-	for wx in [-3.4, 3.3]:
-		_panel(zx + wx, 3.9, 1.9, 2.3, Color("#0d1b2a"), Color("#6a5236"), -4.56, 0.07)
-		_box(Vector3(1.66, 2.06, 0.05), Vector3(zx + wx, 3.9, -4.47), _mat(Color("#a8c8d8"), 0.2, Color("#9fd0e8"), 0.55), false)
-		_box(Vector3(0.05, 2.06, 0.03), Vector3(zx + wx, 3.9, -4.43), _mat(Color("#6a5236"), 0.7), false)
-		_box(Vector3(1.66, 0.05, 0.03), Vector3(zx + wx, 3.9, -4.43), _mat(Color("#6a5236"), 0.7), false)
-		_box(Vector3(2.0, 0.10, 0.26), Vector3(zx + wx, 2.72, -4.48), _mat(Color("#7a5a3e"), 0.8), false)
-	# overhead lamp + warm pools
-	_pendant(zx + 0.6, 6.1, -1.6, Color("#ffcf8a"), 0.26, 1.0)
-	_omni(Vector3(zx + 0.6, 5.2, -1.2), Color("#ffd8a0"), 1.35, 12.0, 1.2)
-	_floor_glow(Vector3(zx - 5.0, 0, -2.6), Vector2(3.6, 3.4), Color(1.0, 0.55, 0.20, 0.30))
-	_floor_glow(Vector3(zx + 1.0, 0, -1.4), Vector2(6.4, 5.2), Color(1.0, 0.72, 0.40, 0.18))
-	_floor_glow(Vector3(zx + 2.4, 0, -4.0), Vector2(2.2, 2.0), Color(0.9, 0.4, 0.25, 0.18))
+	var smoke := _halo_fx(Vector3(zx + 1.45, 4.42, ROOM_ZB + 0.30), Vector2(1.5, 2.4), Color("#eef0f4"), 0.0, "pulse", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": smoke, "b": 0.20}], "t0": 8.6, "t1": 13.4, "speed": 1.6, "phase": 0.3})
+	# ---- armchair + side table + rug (foreground, gives depth)
+	_box(Vector3(1.7, 0.5, 1.3), Vector3(zx + 3.3, 0.42, -1.35), _mat(Color("#8a3a30"), 0.92), true)
+	_box(Vector3(1.7, 0.8, 0.4), Vector3(zx + 3.3, 0.85, -1.95), _mat(Color("#9a4438"), 0.92), true)
+	for sx in [-0.78, 0.78]:
+		_box(Vector3(0.22, 0.62, 1.3), Vector3(zx + 3.3 + sx, 0.78, -1.35), _mat(Color("#7c3229"), 0.92), true)
+	_table(zx, zx * 0.0 + (zx + 0.6), -1.9, 0.9, 0.7, Color("#6b4a30"))
+	_cyl_p(self, 0.14, 0.16, 0.30, Vector3(zx + 0.6, 1.22, -1.9), _mat(Color("#c9a24a"), 0.4, Color(0, 0, 0), 0.0, 0.4), Vector3.ZERO, false, 14)
+	_halo_fx(Vector3(zx + 0.6, 1.46, -1.9), Vector2(1.1, 1.1), Color("#ffcf80"), 0.26, "pulse", 1.6, 0.8)
+	_box(Vector3(4.8, 0.03, 3.4), Vector3(zx + 0.9, 0.015, -1.5), _mat(Color("#7c2a28"), 0.95), false)
+	_box(Vector3(4.2, 0.035, 2.8), Vector3(zx + 0.9, 0.02, -1.5), _mat(Color("#b08a3a"), 0.95), false)
+	_box(Vector3(3.5, 0.045, 2.2), Vector3(zx + 0.9, 0.025, -1.5), _mat(Color("#6e2624"), 0.95), false)
+	# ---- framed family photo + clock (upper wall, fills the top of frame)
+	_panel(zx - 1.3, 4.88, 1.5, 1.1, Color("#3a2a1c"), Color("#c9a24a"), ROOM_ZB + 0.02, 0.045)
+	_label("FAMILIE", Vector3(zx - 1.3, 4.96, PZ), Color(0.92, 0.86, 0.70), 26, 0.0034, 3, Color("#1a1208"))
+	_disc(zx + 4.15, 5.02, ROOM_ZB + 0.10, 0.62, Color("#c9a24a"), Color(0, 0, 0), 0.0, 36)
+	_disc(zx + 4.15, 5.02, ROOM_ZB + 0.15, 0.54, Color("#f2ead8"), Color(0, 0, 0), 0.0, 36)
+	_box(Vector3(0.05, 0.32, 0.02), Vector3(zx + 4.15, 5.14, ROOM_ZB + 0.19), _mat(Color("#1e1610"), 0.6), false)
+	_box(Vector3(0.26, 0.05, 0.02), Vector3(zx + 4.26, 5.02, ROOM_ZB + 0.19), _mat(Color("#1e1610"), 0.6), false)
+	# ---- windows (warm rain outside) + lamps
+	_window(zx, zx - 4.55, 3.85, 1.55, 1.95, Color("#6b4a30"), Color("#cfe2e8"), Color("#8a3a30"))
+	# light: one warm ceiling lamp + the fire, low ambient from the room itself
+	_lamp_ceiling(zx, zx + 0.9, -1.4, Color("#ffd8a0"), 0.30)
+	_omni(Vector3(zx + 0.9, 5.1, -1.3), Color("#ffd0a0"), 1.5, 13.0, 1.1)
+	_omni(Vector3(zx - 3.5, 1.2, -3.2), Color("#ff8a3a"), 1.0, 6.0, 1.6)
+	_floor_glow(Vector3(zx - 3.2, 0, -2.4), Vector2(4.0, 3.6), Color(1.0, 0.50, 0.18, 0.28))
+	_floor_glow(Vector3(zx + 0.9, 0, -1.4), Vector2(7.0, 5.6), Color(1.0, 0.74, 0.44, 0.18))
+	_floor_glow(Vector3(zx + 1.45, 0, -3.4), Vector2(2.6, 2.2), Color(0.95, 0.42, 0.26, 0.16))
 
-func _pole_chimney(abs_x: float, cz: float) -> void:
-	_cyl_p(self, 0.16, 0.18, 1.4, Vector3(abs_x, 2.9, cz), _mat(Color("#2a2a30"), 0.8), Vector3.ZERO, false, 12)
-
-# a hanging pair of trousers in 3D (a flat cut-out reads best at film distance)
 func _trousers_3d(abs_x: float, top_y: float, cz: float, sc: float) -> MeshInstance3D:
 	var q := QuadMesh.new()
 	q.size = Vector2(0.62, 0.86) * sc
@@ -1620,71 +1695,77 @@ func _trousers_3d(abs_x: float, top_y: float, cz: float, sc: float) -> MeshInsta
 	mi.mesh = q
 	mi.position = Vector3(abs_x, top_y - 0.45 * sc, cz)
 	add_child(mi)
+	# waistband + braces so it reads as trousers and not a blue card
+	_box(Vector3(0.66 * sc, 0.09 * sc, 0.03), Vector3(abs_x, top_y - 0.02 * sc, cz + 0.02), _mat(Color("#3c4668"), 0.85), false)
+	_box(Vector3(0.06 * sc, 0.40 * sc, 0.03), Vector3(abs_x - 0.22 * sc, top_y - 0.24 * sc, cz + 0.02), _mat(Color("#b08850"), 0.85), false)
+	_box(Vector3(0.06 * sc, 0.40 * sc, 0.03), Vector3(abs_x + 0.22 * sc, top_y - 0.24 * sc, cz + 0.02), _mat(Color("#b08850"), 0.85), false)
 	return mi
 
-# ---------------------------------------------------------------- zone 270: wash line yard (outdoors, hills behind)
+# ---------------------------------------------------------------- zone 270: the wash line yard
 func _build_zone_270() -> void:
 	var zx := 270.0
-	var PZ := -4.38
-	# outdoor ground: grass + a dirt path
-	_box(Vector3(26.0, 0.06, 26.0), Vector3(zx, -0.03, 2.0), _mat(Color("#7b8a4a"), 0.95), false)
-	var dirt := _tile_tex(Color("#8a6e48"), Color("#6b5236"), Color("#9c7e54"), 12, 12)
-	var dm := StandardMaterial3D.new()
-	dm.albedo_texture = dirt
-	dm.albedo_color = Color("#c9b48a")
-	dm.roughness = 0.95
-	dm.uv1_scale = Vector3(3, 3, 1)
-	var dmi := MeshInstance3D.new()
-	var dpm := PlaneMesh.new()
-	dpm.size = Vector2(7.0, 26.0)
-	dmi.mesh = dpm
-	dmi.material_override = dm
-	dmi.position = Vector3(zx, 0.02, 0.5)
-	add_child(dmi)
-	# far hills + sky backdrop (a big painted plane reads as NZ pasture hills)
-	_box(Vector3(30.0, 10.0, 0.4), Vector3(zx, 5.0, -12.5), _mat(Color("#8fb6c4"), 0.95), false)
-	for hh in [[-8.0, 4.4, 7.5, Color("#6e9a5e")], [-2.0, 5.2, 9.0, Color("#5f8a52")], [5.0, 4.6, 8.0, Color("#6e9a5e")], [10.0, 5.4, 9.5, Color("#5f8a52")]]:
-		_cyl_p(self, 0.1, float(hh[2]), 3.4, Vector3(zx + float(hh[0]), 1.6, -10.2), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
-	# farmhouse wall on the left (porch) + a shed on the right
-	_box(Vector3(6.0, 6.0, 0.6), Vector3(zx - 7.4, 3.0, -6.6), _mat(Color("#c9b490"), 0.94), true)
-	_box(Vector3(6.4, 0.3, 1.4), Vector3(zx - 7.4, 6.1, -6.2), _mat(Color("#6b4a33"), 0.9), false)
-	for wx in [-9.2, -6.4, -5.0]:
-		_box(Vector3(1.0, 1.2, 0.05), Vector3(zx + wx, 3.8, -6.28), _mat(Color("#9fd0e8"), 0.2, Color("#9fd0e8"), 0.7), false)
-	_box(Vector3(0.9, 2.1, 0.08), Vector3(zx - 7.6, 1.05, -6.27), _mat(Color("#7a5030"), 0.9), false)
-	_box(Vector3(3.0, 3.2, 2.6), Vector3(zx + 7.6, 1.6, -6.2), _mat(Color("#9a8a6a"), 0.95), true)
-	_box(Vector3(3.4, 0.24, 3.0), Vector3(zx + 7.6, 3.3, -6.2), _mat(Color("#5a4a3a"), 0.95), false)
-	_box(Vector3(1.4, 2.0, 0.08), Vector3(zx + 7.6, 1.0, -4.86), _mat(Color("#6b5a44"), 0.9), false)
-	# ---- THE wash line: two poles + rope + pegged trousers, shirts, sheets
-	var lx0 := zx - 4.6
-	var lx1 := zx + 4.4
+	# sky + rolling hills (big, layered)
+	_box(Vector3(46.0, 16.0, 0.4), Vector3(zx, 8.0, -17.0), _mat(Color("#a8ccd8"), 0.95), false)
+	for hh in [[-13.0, 3.0, 13.0, Color("#6f9a60")], [-5.0, 4.2, 16.0, Color("#7ba868")], [4.0, 3.6, 15.0, Color("#6f9a60")], [13.0, 4.6, 17.0, Color("#67945a")]]:
+		_cyl_p(self, 0.1, float(hh[2]), 5.4, Vector3(zx + float(hh[0]), 2.7, -12.5), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
+	# grass ground + dirt yard
+	_box(Vector3(48.0, 0.06, 40.0), Vector3(zx, -0.03, 4.0), _mat(Color("#7d8c4c"), 0.95), false)
+	var path := _tile_tex(Color("#8a6e48"), Color("#6b5236"), Color("#9c7e54"), 10, 10)
+	var pm := StandardMaterial3D.new()
+	pm.albedo_texture = path
+	pm.albedo_color = Color("#c9b48a")
+	pm.roughness = 0.95
+	pm.uv1_scale = Vector3(2.5, 4.0, 1)
+	var pmi := MeshInstance3D.new()
+	var pmp := PlaneMesh.new()
+	pmp.size = Vector2(6.5, 30.0)
+	pmi.mesh = pmp
+	pmi.material_override = pm
+	pmi.position = Vector3(zx, 0.02, 1.0)
+	add_child(pmi)
+	# farmhouse left + shed right (both read at the frame edges)
+	_box(Vector3(7.0, 5.6, 6.0), Vector3(zx - 8.6, 2.8, -8.2), _mat(Color("#d3bc96"), 0.95), true)
+	_box(Vector3(7.8, 0.34, 6.8), Vector3(zx - 8.6, 5.7, -8.2), _mat(Color("#6b4a33"), 0.92), true)
+	for wx in [-10.4, -8.6, -6.8]:
+		_box(Vector3(0.95, 1.15, 0.05), Vector3(zx + wx, 3.6, -5.18), _mat(Color("#cfe4ea"), 0.2, Color("#cfe4ea"), 0.7), false)
+	_box(Vector3(0.95, 2.0, 0.06), Vector3(zx - 8.6, 1.0, -5.17), _mat(Color("#7a5030"), 0.9), false)
+	_box(Vector3(3.6, 3.6, 3.0), Vector3(zx + 7.4, 1.8, -7.6), _mat(Color("#a8946c"), 0.95), true)
+	_box(Vector3(4.2, 0.26, 3.6), Vector3(zx + 7.4, 3.9, -7.6), _mat(Color("#5a4a3a"), 0.95), true)
+	# ---- wash line: poles close to the camera, rope, clothes
+	var lx0 := zx - 4.0
+	var lx1 := zx + 3.8
+	var line_z := -1.1
 	for px in [lx0, lx1]:
-		_cyl_p(self, 0.07, 0.09, 4.6, Vector3(px, 2.3, -2.6), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
-		_box(Vector3(0.5, 0.07, 0.07), Vector3(px, 4.55, -2.6), _mat(Color("#6b4a33"), 0.9), false)
-	_segment(Vector3(lx0, 4.5, -2.6), Vector3(lx1, 4.5, -2.6), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
-	# pegs
-	for gx in [lx0 + 1.3, lx0 + 3.2, lx1 - 1.2]:
-		_box(Vector3(0.05, 0.16, 0.05), Vector3(gx, 4.44, -2.6), _mat(Color("#c9b48a"), 0.8), false)
-	# trousers hanging (one smoking: halo + flicker window)
-	var t1 := _cloth_panel(lx0 + 1.35, 4.36, -2.62, 1.35, 1.05, Color("#5f74a8"))
-	var t2 := _cloth_panel(lx0 + 3.1, 4.36, -2.62, 1.05, 0.8, Color("#c9b09a"))
-	var t3 := _cloth_panel(lx1 - 1.1, 4.36, -2.62, 1.25, 1.5, Color("#e8e2d4"))
-	_halo_fx(Vector3(lx0 + 1.35, 3.7, -2.5), Vector2(1.5, 1.5), Color("#ffd8a0"), 0.24, "pulse", 2.2, 0.2)
-	# smoke wisp on the hanger (vis window: shot 6)
-	var sm := _halo_fx(Vector3(lx0 + 1.35, 4.9, -2.55), Vector2(1.4, 2.6), Color("#e8e8ee"), 0.20, "static", 0.0, 0.0)
-	fx_vis.append({"items": [{"m": sm, "b": 0.22}], "t0": 10.0, "t1": 13.2, "speed": 2.0, "phase": 0.0})
-	# baskets, bucket, chopping block
-	_box(Vector3(1.1, 0.6, 1.1), Vector3(zx + 0.3, 0.3, -3.4), _mat(Color("#8a6a44"), 0.9), true)
-	_cyl_p(self, 0.32, 0.26, 0.7, Vector3(zx + 2.0, 0.35, -3.5), _mat(Color("#8a8a92"), 0.6), Vector3.ZERO, true, 16)
-	_cyl_p(self, 0.55, 0.55, 0.7, Vector3(zx - 3.0, 0.35, -3.2), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, true, 14)
-	# the yard tree + fence
-	_cyl_p(self, 0.16, 0.26, 4.8, Vector3(zx + 5.2, 2.4, -1.6), _mat(Color("#5a4030"), 0.95), Vector3.ZERO, false, 10)
-	_cyl_p(self, 0.02, 2.6, 2.4, Vector3(zx + 5.2, 5.2, -1.6), _mat(Color("#4a7a40"), 0.95), Vector3.ZERO, false, 12)
-	for fx in [-4.0, -1.0, 2.0]:
-		_cyl_p(self, 0.05, 0.06, 1.1, Vector3(zx + fx, 0.55, 1.6), _mat(Color("#8a7a5a"), 0.9), Vector3.ZERO, false, 8)
-	_box(Vector3(9.0, 0.06, 0.06), Vector3(zx - 1.0, 0.95, 1.6), _mat(Color("#8a7a5a"), 0.9), false)
-	# daylight
-	_omni(Vector3(zx, 9.0, 2.0), Color("#dbe8ff"), 1.5, 26.0, 1.0)
-	_floor_glow(Vector3(zx, 0, -2.0), Vector2(14.0, 8.0), Color(1.0, 0.94, 0.78, 0.16))
+		_cyl_p(self, 0.075, 0.095, 4.9, Vector3(px, 2.45, line_z), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
+		_box(Vector3(0.62, 0.08, 0.08), Vector3(px, 4.86, line_z), _mat(Color("#6b4a33"), 0.9), false)
+	_segment(Vector3(lx0, 4.80, line_z), Vector3(lx1, 4.80, line_z), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
+	# the smoking trousers (hero object), plus shirt and sheet
+	var tr2 := _trousers_3d(lx0 + 1.35, 4.74, line_z + 0.06, 1.45)
+	fx_vis.append({"items": [{"n": tr2}], "t0": 0.0, "t1": 999.0, "speed": 1.0, "phase": 0.0})
+	var smoke2 := _halo_fx(Vector3(lx0 + 1.35, 5.0, line_z + 0.10), Vector2(1.6, 2.2), Color("#e8ecf2"), 0.0, "pulse", 1.1, 0.0)
+	fx_vis.append({"items": [{"m": smoke2, "b": 0.26}], "t0": 10.0, "t1": 13.4, "speed": 1.6, "phase": 0.2})
+	_cloth_panel(lx0 + 2.55, 4.74, line_z + 0.06, 1.15, 0.95, Color("#c9b09a"))
+	_cloth_panel(lx1 - 1.15, 4.74, line_z + 0.06, 1.45, 1.9, Color("#eceae0"))
+	_cloth_panel(lx1 - 2.45, 4.74, line_z + 0.06, 0.85, 0.7, Color("#8fa8b8"))
+	for gx in [lx0 + 1.35, lx0 + 2.55, lx1 - 1.15, lx1 - 2.45]:
+		_box(Vector3(0.05, 0.18, 0.05), Vector3(gx, 4.72, line_z + 0.02), _mat(Color("#c9b48a"), 0.8), false)
+	# laundry tub, basket, chopping block, bucket
+	_cyl_p(self, 0.55, 0.46, 0.62, Vector3(zx - 2.9, 0.32, 0.6), _mat(Color("#8a8a92"), 0.55), Vector3.ZERO, true, 18)
+	_box(Vector3(1.15, 0.62, 1.1), Vector3(zx + 1.4, 0.31, 0.5), _mat(Color("#9a7a4a"), 0.9), true)
+	_cyl_p(self, 0.58, 0.58, 0.72, Vector3(zx + 2.9, 0.36, 0.9), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, true, 14)
+	_cyl_p(self, 0.30, 0.24, 0.62, Vector3(zx - 1.2, 0.31, 1.4), _mat(Color("#9a9aa2"), 0.6), Vector3.ZERO, true, 16)
+	# fence across the middle distance + tree
+	for fx in range(-12, 13, 2):
+		_cyl_p(self, 0.045, 0.055, 1.05, Vector3(zx + float(fx), 0.52, -3.4), _mat(Color("#8a7a5a"), 0.9), Vector3.ZERO, false, 6)
+	_box(Vector3(26.0, 0.05, 0.05), Vector3(zx, 0.88, -3.4), _mat(Color("#8a7a5a"), 0.9), false)
+	_box(Vector3(26.0, 0.05, 0.05), Vector3(zx, 0.58, -3.4), _mat(Color("#8a7a5a"), 0.9), false)
+	_cyl_p(self, 0.18, 0.30, 5.2, Vector3(zx + 4.9, 2.6, -2.6), _mat(Color("#5a4030"), 0.95), Vector3.ZERO, false, 10)
+	_cyl_p(self, 0.02, 3.0, 2.8, Vector3(zx + 4.9, 5.8, -2.6), _mat(Color("#4a7a40"), 0.95), Vector3.ZERO, false, 12)
+	_cyl_p(self, 0.02, 2.2, 2.2, Vector3(zx + 3.6, 5.4, -2.9), _mat(Color("#447038"), 0.95), Vector3.ZERO, false, 12)
+	# morning light
+	_omni(Vector3(zx - 2.0, 9.5, 6.0), Color("#fff0d2"), 1.7, 34.0, 0.9)
+	_omni(Vector3(zx + 3.0, 3.0, -1.0), Color("#fff4dc"), 0.45, 12.0, 1.3)
+	_floor_glow(Vector3(zx, 0, 0.4), Vector2(18.0, 12.0), Color(1.0, 0.94, 0.74, 0.14))
 
 func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col: Color) -> MeshInstance3D:
 	var q := QuadMesh.new()
@@ -1700,51 +1781,52 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 	add_child(mi)
 	return mi
 
-# ---------------------------------------------------------------- zone 300: ragwort pasture (yellow flowers, cows)
+# ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
-	# wide pasture ground
-	_box(Vector3(34.0, 0.06, 30.0), Vector3(zx, -0.03, 3.0), _mat(Color("#7f8f50"), 0.95), false)
-	# rolling hills as flat planes behind, then the sky
-	_box(Vector3(40.0, 14.0, 0.4), Vector3(zx, 7.0, -14.0), _mat(Color("#9cc4d4"), 0.95), false)
-	for hh in [[-12.0, 3.6, 12.0, Color("#5f8a52")], [-4.0, 4.6, 14.0, Color("#6e9a5e")], [5.0, 4.0, 13.0, Color("#5f8a52")], [12.0, 4.8, 15.0, Color("#55804a")]]:
-		_cyl_p(self, 0.1, float(hh[2]), 4.4, Vector3(zx + float(hh[0]), 2.2, -11.5), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
-	# fence line across the pasture
-	for fx in range(-14, 15, 2):
-		_cyl_p(self, 0.045, 0.055, 1.0, Vector3(zx + float(fx), 0.5, -7.2), _mat(Color("#8a7a5a"), 0.9), Vector3.ZERO, false, 6)
-	_box(Vector3(28.0, 0.05, 0.05), Vector3(zx, 0.85, -7.2), _mat(Color("#8a7a5a"), 0.9), false)
-	# ---- ragwort field: MANY yellow flower clumps (the villain of the story)
-	var spots := []
-	for i in range(64):
+	_box(Vector3(52.0, 16.0, 0.4), Vector3(zx, 8.0, -18.0), _mat(Color("#a9cfd8"), 0.95), false)
+	for hh in [[-14.0, 3.2, 14.0, Color("#6a9460")], [-4.0, 4.4, 17.0, Color("#79a668")], [7.0, 3.8, 16.0, Color("#6a9460")], [15.0, 4.8, 18.0, Color("#5f8a54")]]:
+		_cyl_p(self, 0.1, float(hh[2]), 5.6, Vector3(zx + float(hh[0]), 2.8, -13.0), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
+	_box(Vector3(52.0, 0.06, 44.0), Vector3(zx, -0.03, 6.0), _mat(Color("#7f8f50"), 0.95), false)
+	# pasture mounds for depth
+	for m in [[-6.0, -6.5, 5.0], [5.5, -7.2, 4.2], [-1.5, -9.0, 5.6]]:
+		_cyl_p(self, 0.1, float(m[2]), 1.6, Vector3(zx + float(m[0]), 0.6, float(m[1])), _mat(Color("#71854a"), 0.95), Vector3.ZERO, false, 3)
+	# fence line
+	for fx in range(-15, 16, 2):
+		_cyl_p(self, 0.045, 0.055, 1.0, Vector3(zx + float(fx), 0.5, -4.4), _mat(Color("#8a7a5a"), 0.9), Vector3.ZERO, false, 6)
+	_box(Vector3(30.0, 0.05, 0.05), Vector3(zx, 0.86, -4.4), _mat(Color("#8a7a5a"), 0.9), false)
+	# ---- ragwort: dense clumps, big ones close to camera (foreground), smaller behind
+	var k := 0
+	for i in range(150):
 		var gx := -13.0 + fmod(float(i) * 5.17, 26.0)
-		var gz := -3.2 + fmod(float(i) * 3.71, 9.4)
-		spots.append([gx, gz])
-	for s in spots:
-		_ragwort(zx + float(s[0]), 0.0, float(s[1]), 0.85 + 0.35 * absf(sin(float(s[0]) * 1.7 + float(s[1]) * 2.3)))
-	# a few big foreground clumps near the camera lane
-	for s in [[-1.6, 1.4], [1.2, 2.0], [-3.4, 0.6]]:
-		_ragwort(zx + float(s[0]), 0.0, float(s[1]), 1.45)
-	# ---- cows grazing (2)
-	_cow_3d(zx - 4.6, 0.9, 0.6)
-	_cow_3d(zx + 5.4, 0.9, 0.2)
-	# farmhouse far left, tiny
-	_box(Vector3(5.0, 3.4, 4.0), Vector3(zx - 12.0, 1.7, -6.0), _mat(Color("#c9b490"), 0.95), true)
-	_box(Vector3(5.6, 0.4, 4.6), Vector3(zx - 12.0, 3.6, -6.0), _mat(Color("#6b4a33"), 0.9), true)
-	# sunlight, haze + drifting motes
-	_omni(Vector3(zx, 10.0, 4.0), Color("#fff0cc"), 1.6, 34.0, 1.0)
-	_floor_glow(Vector3(zx, 0, 0.0), Vector2(20.0, 14.0), Color(1.0, 0.92, 0.60, 0.14))
+		var gz := -3.6 + fmod(float(i) * 3.71, 9.2)
+		var sc := 0.8 + 0.45 * absf(sin(float(i) * 1.13))
+		_ragwort(zx + gx, 0.0, gz, sc)
+		k += 1
+	for s in [[-3.4, 1.9, 1.9], [-1.2, 2.6, 2.2], [1.4, 2.2, 1.7], [3.6, 1.6, 1.5], [-4.6, 1.0, 1.4]]:
+		_ragwort(zx + float(s[0]), 0.0, float(s[1]), float(s[2]))
+	# cows grazing in the middle distance
+	_cow_3d(zx - 4.4, -1.4, 0.5)
+	_cow_3d(zx + 5.2, -2.2, 0.2)
+	_cow_3d(zx + 1.2, -3.0, -0.3)
+	# farmhouse far left
+	_box(Vector3(5.4, 3.6, 4.2), Vector3(zx - 12.5, 1.8, -7.6), _mat(Color("#d3bc96"), 0.95), true)
+	_box(Vector3(6.0, 0.34, 4.8), Vector3(zx - 12.5, 3.8, -7.6), _mat(Color("#6b4a33"), 0.92), true)
+	# low warm sun + haze
+	_omni(Vector3(zx - 4.0, 8.0, -12.0), Color("#ffd8a8"), 2.0, 34.0, 0.9)
+	_omni(Vector3(zx + 3.0, 2.4, 3.0), Color("#fff0d0"), 0.55, 16.0, 1.4)
+	_floor_glow(Vector3(zx, 0, 0.6), Vector2(26.0, 16.0), Color(1.0, 0.92, 0.58, 0.13))
 
 func _ragwort(abs_x: float, y: float, cz: float, sc: float) -> void:
-	var m := _mat(Color("#e8b21e"), 0.8, Color("#c98a10"), 0.10)
 	var sm := _mat(Color("#5a8a3a"), 0.9)
-	# stem
-	_cyl_p(self, 0.012 * sc, 0.014 * sc, 0.66 * sc, Vector3(abs_x, y + 0.33 * sc, cz), sm, Vector3.ZERO, false, 5)
-	# five-petal head (flat disc + tiny centre)
-	_disc(abs_x, y + 0.72 * sc, cz, 0.20 * sc, Color("#f2c020"), Color("#f2c020"), 0.05, 12)
-	_cyl_p(self, 0.06 * sc, 0.06 * sc, 0.05 * sc, Vector3(abs_x, y + 0.76 * sc, cz), _mat(Color("#a8700c"), 0.8), Vector3.ZERO, false, 8)
-	# couple of leaves
-	_box(Vector3(0.26 * sc, 0.02, 0.10 * sc), Vector3(abs_x + 0.12 * sc, y + 0.30 * sc, cz), sm, false, Vector3(0, 0, 0.5))
-	_box(Vector3(0.22 * sc, 0.02, 0.09 * sc), Vector3(abs_x - 0.11 * sc, y + 0.20 * sc, cz), sm, false, Vector3(0, 0, -0.5))
+	_cyl_p(self, 0.014 * sc, 0.016 * sc, 0.78 * sc, Vector3(abs_x, y + 0.39 * sc, cz), sm, Vector3.ZERO, false, 5)
+	# flat-topped yellow head: a disc of florets (ragwort, not a daisy)
+	_disc(abs_x, y + 0.84 * sc, cz, 0.26 * sc, Color("#e8b21e"), Color("#f2c020"), 0.06, 14)
+	_cyl_p(self, 0.10 * sc, 0.10 * sc, 0.05 * sc, Vector3(abs_x, y + 0.88 * sc, cz), _mat(Color("#f7d040"), 0.8), Vector3.ZERO, false, 12)
+	for a in [0.0, 1.05, 2.1, 3.14, 4.19, 5.24]:
+		_box(Vector3(0.16 * sc, 0.04 * sc, 0.12 * sc), Vector3(abs_x + cos(a) * 0.20 * sc, y + 0.80 * sc, cz + sin(a) * 0.16 * sc), _mat(Color("#f2c020"), 0.85), false)
+	_box(Vector3(0.30 * sc, 0.02, 0.12 * sc), Vector3(abs_x + 0.14 * sc, y + 0.34 * sc, cz), sm, false, Vector3(0, 0, 0.5))
+	_box(Vector3(0.24 * sc, 0.02, 0.10 * sc), Vector3(abs_x - 0.12 * sc, y + 0.22 * sc, cz), sm, false, Vector3(0, 0, -0.5))
 
 func _cow_3d(abs_x: float, cz: float, yaw: float) -> void:
 	var piv := Node3D.new()
@@ -1753,173 +1835,165 @@ func _cow_3d(abs_x: float, cz: float, yaw: float) -> void:
 	add_child(piv)
 	var body := _mat(Color("#f2ece0"), 0.85)
 	var dark := _mat(Color("#3a3230"), 0.85)
-	_box_p(piv, Vector3(1.9, 1.05, 0.85), Vector3(0, 1.25, 0), body, true)
-	_box_p(piv, Vector3(0.62, 0.62, 0.62), Vector3(1.05, 1.5, 0), body, true)
-	_box_p(piv, Vector3(0.42, 0.32, 0.34), Vector3(1.42, 1.32, 0), _mat(Color("#e0b8b8"), 0.8), false)
-	for lx in [-0.7, 0.7]:
-		for lz in [-0.28, 0.28]:
-			_cyl_p(piv, 0.09, 0.09, 1.2, Vector3(lx, 0.6, lz), dark, Vector3.ZERO, true, 8)
-	_box_p(piv, Vector3(0.5, 0.25, 0.16), Vector3(-1.0, 1.5, 0), dark, false)
-	for hx in [0.85, 1.0]:
-		_cyl_p(piv, 0.03, 0.03, 0.22, Vector3(hx, 1.85, 0.2), _mat(Color("#e8e2d4"), 0.8), Vector3(0, 0, 0.3), false, 6)
-	# patches
-	for p in [[-0.45, 1.35], [0.25, 1.10], [0.62, 1.45], [-0.9, 1.5]]:
-		_box_p(piv, Vector3(0.5, 0.38, 0.02), Vector3(float(p[0]), float(p[1]), 0.44), dark, false)
-	_floor_glow(Vector3(abs_x, 0, cz), Vector2(2.4, 1.6), Color(0.1, 0.1, 0.05, 0.22))
+	_box_p(piv, Vector3(2.1, 1.15, 0.95), Vector3(0, 1.32, 0), body, true)
+	_box_p(piv, Vector3(0.68, 0.68, 0.68), Vector3(1.16, 1.58, 0), body, true)
+	_box_p(piv, Vector3(0.46, 0.34, 0.38), Vector3(1.56, 1.38, 0), _mat(Color("#e0b8b8"), 0.8), false)
+	for lx in [-0.78, 0.78]:
+		for lz in [-0.30, 0.30]:
+			_cyl_p(piv, 0.10, 0.10, 1.25, Vector3(lx, 0.62, lz), dark, Vector3.ZERO, true, 8)
+	_box_p(piv, Vector3(0.56, 0.28, 0.18), Vector3(-1.12, 1.56, 0), dark, false)
+	for hx in [0.94, 1.10]:
+		_cyl_p(piv, 0.03, 0.03, 0.24, Vector3(hx, 1.96, 0.22), _mat(Color("#e8e2d4"), 0.8), Vector3(0, 0, 0.3), false, 6)
+	for p in [[-0.5, 1.40], [0.3, 1.15], [0.72, 1.50], [-0.95, 1.55]]:
+		_box_p(piv, Vector3(0.56, 0.42, 0.02), Vector3(float(p[0]), float(p[1]), 0.49), dark, false)
+	_floor_glow(Vector3(abs_x, 0, cz), Vector2(2.6, 1.8), Color(0.1, 0.1, 0.05, 0.20))
 
-# ---------------------------------------------------------------- zone 330: cowshed / dairy interior
+# ---------------------------------------------------------------- zone 330: cowshed dairy
 func _build_zone_330() -> void:
 	var zx := 330.0
-	var PZ := -4.38
-	_box(Vector3(16.0, 0.06, 16.0), Vector3(zx, -0.03, -0.6), _mat(Color("#8a6e48"), 0.95), false)
-	_wall_shell(zx, Color("#b9a487"), Color("#7a6248"), Color("#4e3a2a"))
-	# hay bales along the wall
-	for hb in [[-5.4, 0.55], [-4.0, 0.55], [-4.0, 1.65], [4.2, 0.55], [5.6, 0.55]]:
-		_box(Vector3(1.3, 1.05, 1.1), Vector3(zx + float(hb[0]), float(hb[1]), -3.7), _mat(Color("#c9b06a"), 0.95), true)
-		_box(Vector3(1.34, 0.09, 1.14), Vector3(zx + float(hb[0]), float(hb[1]) + 0.42, -3.7), _mat(Color("#a88a50"), 0.95), false)
-	# wooden beams
-	_box(Vector3(16.0, 0.28, 0.28), Vector3(zx, 6.5, -4.5), _mat(Color("#5a4230"), 0.95), false)
-	for px in [-5.5, 0.0, 5.5]:
-		_box(Vector3(0.26, 6.0, 0.30), Vector3(zx + px, 3.1, -4.55), _mat(Color("#5a4230"), 0.95), false)
-	# dairy counter: wood + the milk churn row + pails
-	_counter(zx + 0.4, -2.9, 5.2, 1.2, 1.25, Color("#8a6a44"), Color("#c9b48a"))
-	for c in [[-1.5, 0.62], [-0.4, 0.8], [0.8, 0.55], [1.9, 0.72]]:
-		_churn(zx + float(c[0]), 1.30, -2.9, float(c[1]))
-	# separator machine on the right
-	_box(Vector3(1.1, 1.5, 0.9), Vector3(zx + 4.6, 1.7, -2.6), _mat(Color("#5f6f64"), 0.6, Color(0, 0, 0), 0.0, 0.3), true)
-	_cyl_p(self, 0.34, 0.34, 0.5, Vector3(zx + 4.6, 2.6, -2.6), _mat(Color("#c9c2b2"), 0.4), Vector3.ZERO, true, 18)
-	_halo_fx(Vector3(zx + 4.6, 2.72, -2.55), Vector2(1.0, 1.0), Color("#ffd8a0"), 0.20, "pulse", 1.6, 0.6)
-	# milk can + stool near the front
-	_churn(zx - 3.0, 0.0, -1.6, 1.0)
-	_box(Vector3(0.6, 0.1, 0.5), Vector3(zx + 2.2, 0.5, -1.8), _mat(Color("#8a6a44"), 0.95), true)
+	_room(zx, Color("#c2ab88"), Color("#6d5539"), Color("#4a3826"), Color("#8f7450"), Color("#7a6040"))
+	for px in [-4.2, 0.0, 4.2]:
+		_box(Vector3(0.24, ROOM_H, 0.26), Vector3(zx + px, ROOM_H * 0.5, ROOM_ZB + 0.14), _mat(Color("#5a4230"), 0.95), false)
+	_box(Vector3(ROOM_HX * 2.0, 0.22, 0.26), Vector3(zx, 5.1, ROOM_ZB + 0.14), _mat(Color("#5a4230"), 0.95), false)
+	# hay bales stacked (left) + loft opening
+	for hb in [[-4.35, 0.55], [-3.05, 0.55], [-3.05, 1.65], [-4.35, 1.65], [3.95, 0.55]]:
+		_box(Vector3(1.24, 1.04, 1.15), Vector3(zx + float(hb[0]), float(hb[1]), -3.55), _mat(Color("#c9b06a"), 0.95), true)
+		_box(Vector3(1.28, 0.09, 1.19), Vector3(zx + float(hb[0]), float(hb[1]) + 0.42, -3.55), _mat(Color("#a88a50"), 0.95), false)
+	# the long dairy counter with the churn row
+	_counter(zx + 0.5, -2.75, 6.0, 1.3, 1.22, Color("#8a6a44"), Color("#cbb894"))
+	for c in [[-2.1, 0.66], [-1.1, 0.86], [-0.1, 0.6], [1.0, 0.78], [2.1, 0.66]]:
+		_churn(zx + float(c[0]), 1.24, -2.75, float(c[1]))
+	# separator + milk cans on the floor
+	_box(Vector3(1.2, 1.55, 0.95), Vector3(zx + 4.15, 1.72, -2.9), _mat(Color("#5f6f64"), 0.55, Color(0, 0, 0), 0.0, 0.35), true)
+	_cyl_p(self, 0.38, 0.38, 0.52, Vector3(zx + 4.15, 2.62, -2.9), _mat(Color("#c9c2b2"), 0.4), Vector3.ZERO, true, 18)
+	_halo_fx(Vector3(zx + 4.15, 2.76, -2.86), Vector2(1.2, 1.2), Color("#ffd8a0"), 0.22, "pulse", 1.5, 0.6)
+	_churn(zx - 3.1, 0.0, -1.7, 1.05)
+	_churn(zx - 2.2, 0.0, -1.5, 0.9)
+	# stool + pail foreground
+	_box(Vector3(0.62, 0.10, 0.52), Vector3(zx + 2.1, 0.52, -1.5), _mat(Color("#8a6a44"), 0.95), true)
 	for lx in [-0.22, 0.22]:
-		_cyl_p(self, 0.04, 0.04, 0.5, Vector3(zx + 2.2 + lx, 0.25, -1.8), _mat(Color("#6b5236"), 0.9), Vector3.ZERO, false, 6)
-	# hanging bulbs + warm pools
-	_pendant(zx - 2.0, 5.6, -2.0, Color("#ffd8a0"), 0.24, 0.9)
-	_pendant(zx + 2.6, 5.6, -2.2, Color("#ffd8a0"), 0.24, 0.9)
-	_omni(Vector3(zx, 5.0, -2.4), Color("#ffdcae"), 1.3, 14.0, 1.25)
-	_floor_glow(Vector3(zx, 0, -2.0), Vector2(10.0, 6.0), Color(1.0, 0.80, 0.50, 0.20))
-	# window with daylight on the left
-	_panel(zx - 5.6, 3.9, 1.8, 2.0, Color("#0d1b2a"), Color("#6a5236"), -4.56, 0.07)
-	_box(Vector3(1.56, 1.76, 0.05), Vector3(zx - 5.6, 3.9, -4.47), _mat(Color("#a8c8d8"), 0.2, Color("#b8e0f0"), 0.6), false)
-	# cobwebs / dust motes feel
-	_halo_fx(Vector3(zx, 4.2, -3.6), Vector2(6.0, 2.4), Color("#ffe8c0"), 0.06, "pulse", 0.9, 0.2)
+		_cyl_p(self, 0.04, 0.04, 0.52, Vector3(zx + 2.1 + lx, 0.26, -1.5), _mat(Color("#6b5236"), 0.9), Vector3.ZERO, false, 6)
+	_cyl_p(self, 0.26, 0.22, 0.34, Vector3(zx + 3.1, 0.17, -1.15), _mat(Color("#b8c4cc"), 0.45, Color(0, 0, 0), 0.0, 0.35), Vector3.ZERO, true, 16)
+	# window with daylight + a high dusty beam of light
+	_window(zx, zx - 3.9, 4.05, 1.5, 1.8, Color("#6a5236"), Color("#cfe4ea"), Color("#7a6248"))
+	_lamp_ceiling(zx, zx - 1.6, -1.9, Color("#ffd8a0"), 0.26)
+	_lamp_ceiling(zx, zx + 2.5, -2.1, Color("#ffd8a0"), 0.26)
+	_omni(Vector3(zx, 4.9, -2.2), Color("#ffdcae"), 1.4, 14.0, 1.2)
+	_halo_fx(Vector3(zx - 1.2, 4.4, -3.4), Vector2(5.4, 2.2), Color("#ffe8c0"), 0.07, "pulse", 0.8, 0.2)
+	_floor_glow(Vector3(zx, 0, -1.8), Vector2(11.0, 7.0), Color(1.0, 0.80, 0.50, 0.18))
 
 func _churn(abs_x: float, base_y: float, cz: float, sc: float) -> void:
-	var m := _mat(Color("#b8c4cc"), 0.45, Color(0, 0, 0), 0.0, 0.35, 0.6)
-	_cyl_p(self, 0.30 * sc, 0.34 * sc, 0.78 * sc, Vector3(abs_x, base_y + 0.39 * sc, cz), m, Vector3.ZERO, true, 18)
-	_cyl_p(self, 0.32 * sc, 0.30 * sc, 0.12 * sc, Vector3(abs_x, base_y + 0.84 * sc, cz), _mat(Color("#8a9aa2"), 0.5), Vector3.ZERO, true, 18)
-	_cyl_p(self, 0.06 * sc, 0.06 * sc, 0.10 * sc, Vector3(abs_x, base_y + 0.95 * sc, cz), _mat(Color("#6b7a82"), 0.5), Vector3.ZERO, false, 8)
-	_box(Vector3(0.34 * sc, 0.03, 0.03), Vector3(abs_x, base_y + 0.62 * sc, cz + 0.30 * sc), _mat(Color("#8a9aa2"), 0.5), false)
+	_cyl_p(self, 0.32 * sc, 0.36 * sc, 0.82 * sc, Vector3(abs_x, base_y + 0.41 * sc, cz), _mat(Color("#b8c4cc"), 0.4, Color(0, 0, 0), 0.0, 0.4, 0.65), Vector3.ZERO, true, 18)
+	_cyl_p(self, 0.34 * sc, 0.32 * sc, 0.13 * sc, Vector3(abs_x, base_y + 0.88 * sc, cz), _mat(Color("#8a9aa2"), 0.45, Color(0, 0, 0), 0.0, 0.3), Vector3.ZERO, true, 18)
+	_cyl_p(self, 0.06 * sc, 0.06 * sc, 0.11 * sc, Vector3(abs_x, base_y + 1.0 * sc, cz), _mat(Color("#6b7a82"), 0.5), Vector3.ZERO, false, 8)
+	_box(Vector3(0.36 * sc, 0.03, 0.03), Vector3(abs_x, base_y + 0.64 * sc, cz + 0.32 * sc), _mat(Color("#8a9aa2"), 0.5), false)
 
-# ---------------------------------------------------------------- zone 360: government office (the "we have a solution" room)
+# ---------------------------------------------------------------- zone 360: government office
 func _build_zone_360() -> void:
 	var zx := 360.0
-	var PZ := -4.38
-	_tile_floor(zx, Color("#c2c4b4"), Color("#8a8c76"), Color("#aaac9c"), 10, 10, 0.30, 0.7)
-	_wall_shell(zx, Color("#d8dccb"), Color("#a8ae94"), Color("#5f6650"))
-	# panelled wainscot
-	_box(Vector3(16.0, 1.5, 0.06), Vector3(zx, 0.75, -4.60), _mat(Color("#7a6a50"), 0.9), false)
-	for px in range(-7, 8, 2):
-		_box(Vector3(0.06, 1.4, 0.04), Vector3(zx + float(px), 0.75, -4.56), _mat(Color("#5f523c"), 0.9), false)
-	# sign: agriculture department
-	_panel(zx, 5.45, 5.2, 0.86, Color("#2f3a2e"), Color("#c9a24a"))
-	_label("LANDWIRTSCHAFT", Vector3(zx, 5.55, PZ), Color(1.04, 0.98, 0.80), 46, 0.0040, 5, Color("#12180e"))
-	_label("ABTEILUNG UNKRAUTBEKÄMPFUNG · 1936", Vector3(zx, 5.20, PZ), Color(0.80, 0.80, 0.62), 17, 0.0031)
-	# a big chart: ragwort before/after + a sprayer diagram
-	_panel(zx - 3.9, 3.5, 2.6, 2.6, Color("#efe8d2"), Color("#8a7654"))
-	_label("RAGWORT", Vector3(zx - 3.9, 4.50, PZ), Color(0.14, 0.12, 0.10), 30, 0.0036)
-	_ragwort(zx - 4.4, 2.3, -4.32, 0.85)
-	_ragwort(zx - 3.9, 2.9, -4.32, 1.0)
-	_ragwort(zx - 3.3, 2.2, -4.32, 0.75)
-	_label("VORHER · NACHHER", Vector3(zx - 3.9, 2.18, PZ), Color(0.34, 0.30, 0.22), 16, 0.0030)
-	# second panel: the "solution" can
-	_panel(zx + 3.9, 3.55, 2.4, 2.5, Color("#dbe3d0"), Color("#4f6a3a"))
-	_label("DIE LÖSUNG", Vector3(zx + 3.9, 4.58, PZ), Color(0.12, 0.24, 0.10), 30, 0.0036)
-	_box(Vector3(0.62, 1.0, 0.10), Vector3(zx + 3.9, 3.55, -4.34), _mat(Color("#4f8a4a"), 0.6), false)
-	_box(Vector3(0.5, 0.18, 0.12), Vector3(zx + 3.9, 4.12, -4.34), _mat(Color("#3a6a38"), 0.6), false)
-	_label("CHLORAT", Vector3(zx + 3.9, 3.55, -4.28), Color(0.94, 0.94, 0.84), 20, 0.0032, 2, Color("#0c1c0a"))
-	_label("SPRITZEN · 100% WIRKSAM", Vector3(zx + 3.9, 2.72, PZ), Color(0.22, 0.30, 0.16), 15, 0.0030)
-	# the clerk's desk (long counter) + map table
-	_counter(zx, -2.6, 6.6, 1.4, 1.25, Color("#7a6a50"), Color("#c9b48a"))
-	_box(Vector3(1.9, 0.09, 1.0), Vector3(zx + 3.4, 1.28, -2.4), _mat(Color("#8a7a5a"), 0.8), false)
-	# papers + ledgers on the counter
-	for p in [[-2.4, 0.1], [-1.7, -0.05], [2.1, 0.06]]:
-		_box(Vector3(0.5, 0.03, 0.66), Vector3(zx + float(p[0]), 1.30, -2.6 + float(p[1])), _mat(Color("#f2ecdc"), 0.9), false)
-	# tall cabinets behind
-	for cx in [-6.4, 6.4]:
-		_cabinet(zx + cx, -3.9, 1.7, 3.0, 0.9, Color("#7a6a50"))
-	# lamps + daylight
-	_box(Vector3(4.2, 0.10, 0.40), Vector3(zx, 6.4, -1.6), _mat(Color("#f0f4e8"), 0.4, Color("#e8f0d8"), 1.2), false)
-	_halo_fx(Vector3(zx, 6.3, -1.5), Vector2(4.6, 1.4), Color("#e8f4dc"), 0.18, "pulse", 1.1, 0.2)
-	_omni(Vector3(zx, 5.4, -0.8), Color("#eef4e4"), 1.4, 14.0, 1.2)
-	_floor_glow(Vector3(zx, 0, -1.8), Vector2(10.0, 6.0), Color(1.0, 0.96, 0.78, 0.18))
+	var PZ := ROOM_ZB + 0.06
+	_room(zx, Color("#d3d8c4"), Color("#7d8468"), Color("#4f5540"), Color("#b8bca8"), Color("#a2a690"))
+	# wainscot panels
+	_box(Vector3(ROOM_HX * 2.0, 1.5, 0.05), Vector3(zx, 0.78, PZ), _mat(Color("#7a6a50"), 0.9), false)
+	for px in range(-5, 6, 1):
+		_box(Vector3(0.05, 1.36, 0.03), Vector3(zx + float(px), 0.78, PZ + 0.03), _mat(Color("#5f523c"), 0.9), false)
+	# the big department sign
+	_panel(zx, 5.30, 5.6, 0.92, Color("#2f3a2e"), Color("#c9a24a"))
+	_label("LANDWIRTSCHAFT", Vector3(zx, 5.42, PZ), Color(1.04, 0.98, 0.80), 46, 0.0040, 5, Color("#12180e"))
+	_label("ABTEILUNG UNKRAUTBEKÄMPFUNG · 1936", Vector3(zx, 5.06, PZ), Color(0.84, 0.84, 0.64), 17, 0.0031)
+	# chart 1: ragwort + chart 2: the "solution" can
+	_panel(zx - 3.6, 3.35, 2.5, 2.5, Color("#efe8d2"), Color("#8a7654"))
+	_label("RAGWORT", Vector3(zx - 3.6, 4.34, PZ), Color(0.14, 0.12, 0.10), 28, 0.0036)
+	_ragwort(zx - 4.05, 2.55, ROOM_ZB + 0.12, 0.8)
+	_ragwort(zx - 3.6, 2.95, ROOM_ZB + 0.12, 0.95)
+	_ragwort(zx - 3.15, 2.5, ROOM_ZB + 0.12, 0.72)
+	_label("VORHER", Vector3(zx - 3.6, 2.30, PZ), Color(0.34, 0.30, 0.22), 15, 0.0030)
+	_panel(zx + 3.6, 3.35, 2.4, 2.5, Color("#dbe3d0"), Color("#4f6a3a"))
+	_label("DIE LÖSUNG", Vector3(zx + 3.6, 4.36, PZ), Color(0.12, 0.24, 0.10), 28, 0.0036)
+	_box(Vector3(0.66, 1.05, 0.10), Vector3(zx + 3.6, 3.35, ROOM_ZB + 0.14), _mat(Color("#4f8a4a"), 0.6), false)
+	_box(Vector3(0.52, 0.18, 0.12), Vector3(zx + 3.6, 3.95, ROOM_ZB + 0.14), _mat(Color("#3a6a38"), 0.6), false)
+	_label("CHLORAT", Vector3(zx + 3.6, 3.35, ROOM_ZB + 0.20), Color(0.94, 0.94, 0.84), 19, 0.0032, 2, Color("#0c1c0a"))
+	_label("SPRITZEN · 100%", Vector3(zx + 3.6, 2.60, PZ), Color(0.22, 0.30, 0.16), 14, 0.0030)
+	# the long counter the clerk stands behind
+	_counter(zx, -2.55, 7.2, 1.5, 1.22, Color("#7a6a50"), Color("#cbb894"))
+	_box(Vector3(2.4, 0.07, 1.1), Vector3(zx + 3.6, 1.26, -2.35), _mat(Color("#8a7a5a"), 0.8), false)
+	for p in [[-2.6, 0.08], [-1.9, -0.04], [1.4, 0.05], [2.2, -0.03]]:
+		_box(Vector3(0.56, 0.03, 0.72), Vector3(zx + float(p[0]), 1.28, -2.55 + float(p[1])), _mat(Color("#f4eedc"), 0.9), false)
+	# filing cabinets behind at the edges + a map board
+	_cabinet(zx - 4.85, -3.85, 1.5, 3.1, 0.85, Color("#7a6a50"))
+	_cabinet(zx + 4.85, -3.85, 1.5, 3.1, 0.85, Color("#7a6a50"))
+	_box(Vector3(0.10, 0.10, 0.06), Vector3(zx - 1.2, 2.2, PZ), _mat(Color("#2a2018"), 0.7), false)
+	# fluorescent ceiling strip
+	_box(Vector3(4.6, 0.10, 0.38), Vector3(zx, ROOM_H - 0.28, -1.9), _mat(Color("#f4fae8"), 0.4, Color("#eef8dc"), 1.4), false)
+	_halo_fx(Vector3(zx, ROOM_H - 0.40, -1.9), Vector2(5.0, 1.5), Color("#f0fadc"), 0.16, "pulse", 1.0, 0.2)
+	_omni(Vector3(zx, 5.2, -1.2), Color("#f0f6e4"), 1.6, 15.0, 1.15)
+	_floor_glow(Vector3(zx, 0, -1.9), Vector2(11.0, 7.0), Color(1.0, 0.98, 0.82, 0.16))
 
-# ---------------------------------------------------------------- zone 390: sprayed field at dawn (sprayer machine)
+# ---------------------------------------------------------------- zone 390: sprayed field at dawn
 func _build_zone_390() -> void:
 	var zx := 390.0
-	# field rows receding
-	_box(Vector3(40.0, 0.06, 34.0), Vector3(zx, -0.03, 4.0), _mat(Color("#6f7f48"), 0.95), false)
-	_box(Vector3(46.0, 16.0, 0.4), Vector3(zx, 8.0, -15.0), _mat(Color("#c8d8dc"), 0.95), false)
-	for row in range(9):
-		var rz := -8.0 + float(row) * 1.9
-		_box(Vector3(34.0, 0.05, 0.7), Vector3(zx, 0.02, rz), _mat(Color("#5f7040"), 0.95), false)
-	# mist drift bands (additive quads)
-	for i in range(7):
-		_halo_fx(Vector3(zx - 8.0 + float(i) * 2.6, 1.1 + float(i % 3) * 0.4, -2.0 + float(i % 4) * 1.4), Vector2(5.0, 2.2), Color("#cfe8f0"), 0.10, "pulse", 0.7 + float(i) * 0.05, float(i))
-	# ---- the sprayer rig: tank + boom + nozzles + wheels
-	var rig_x := zx + 1.6
-	_box(Vector3(3.6, 1.7, 1.9), Vector3(rig_x, 1.9, -1.0), _mat(Color("#5f6a4a"), 0.7, Color(0, 0, 0), 0.0, 0.3), true)
-	_cyl_p(self, 0.85, 0.85, 2.4, Vector3(rig_x, 2.9, -1.0), _mat(Color("#7a8460"), 0.6, Color(0, 0, 0), 0.0, 0.3), Vector3.ZERO, true, 18)
-	_box(Vector3(3.8, 0.12, 2.0), Vector3(rig_x, 4.16, -1.0), _mat(Color("#3f4a36"), 0.7), false)
-	# boom arms
-	_box(Vector3(11.0, 0.14, 0.14), Vector3(rig_x, 1.5, 0.9), _mat(Color("#8a8a92"), 0.6), false)
-	for bx in range(-5, 6):
-		_cyl_p(self, 0.05, 0.05, 0.5, Vector3(rig_x + float(bx), 1.22, 0.9), _mat(Color("#c9c2b2"), 0.6), Vector3.ZERO, false, 6)
-		_halo_fx(Vector3(rig_x + float(bx), 0.95, 0.9), Vector2(1.1, 1.4), Color("#d8ecf4"), 0.12, "pulse", 1.4, float(bx))
+	_box(Vector3(56.0, 16.0, 0.4), Vector3(zx, 8.0, -18.0), _mat(Color("#c6d8de"), 0.95), false)
+	for hh in [[-15.0, 3.4, 15.0, Color("#5f8a5a")], [-4.0, 4.6, 18.0, Color("#6b9a64")], [8.0, 4.0, 17.0, Color("#5f8a5a")], [17.0, 5.0, 19.0, Color("#568050")]]:
+		_cyl_p(self, 0.1, float(hh[2]), 6.0, Vector3(zx + float(hh[0]), 3.0, -13.5), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
+	_box(Vector3(56.0, 0.06, 46.0), Vector3(zx, -0.03, 6.0), _mat(Color("#6f7f48"), 0.95), false)
+	# crop rows receding into the dawn
+	for row in range(12):
+		var rz := -6.5 + float(row) * 1.75
+		_box(Vector3(40.0, 0.05, 0.62), Vector3(zx, 0.02, rz), _mat(Color("#5f7040"), 0.95), false)
+	# ---- the sprayer rig, closer and bigger
+	var rig_x := zx + 1.4
+	_box(Vector3(4.2, 1.9, 2.2), Vector3(rig_x, 2.15, -1.4), _mat(Color("#5f6a4a"), 0.65, Color(0, 0, 0), 0.0, 0.3), true)
+	_cyl_p(self, 0.95, 0.95, 2.7, Vector3(rig_x, 3.2, -1.4), _mat(Color("#7a8460"), 0.55, Color(0, 0, 0), 0.0, 0.35), Vector3.ZERO, true, 20)
+	_box(Vector3(4.4, 0.14, 2.3), Vector3(rig_x, 4.60, -1.4), _mat(Color("#3f4a36"), 0.7), false)
+	_box(Vector3(13.0, 0.16, 0.16), Vector3(rig_x, 1.62, 1.0), _mat(Color("#8a8a92"), 0.6), false)
+	for bx in range(-6, 7):
+		_cyl_p(self, 0.055, 0.055, 0.56, Vector3(rig_x + float(bx), 1.32, 1.0), _mat(Color("#c9c2b2"), 0.6), Vector3.ZERO, false, 6)
+		_halo_fx(Vector3(rig_x + float(bx), 1.0, 1.0), Vector2(1.2, 1.6), Color("#e0f0f6"), 0.14, "pulse", 1.3, float(bx))
+	# mist plumes drifting right, additive
+	for i in range(9):
+		_halo_fx(Vector3(rig_x - 7.0 + float(i) * 1.9, 1.25 + float(i % 3) * 0.35, 1.4 + float(i % 2) * 0.8), Vector2(4.4, 2.4), Color("#d8ecf4"), 0.09, "pulse", 0.75 + float(i) * 0.05, float(i))
 	# wheels
-	for wl in [-1.5, 1.5]:
-		_cyl_p(self, 0.62, 0.62, 0.34, Vector3(rig_x + wl, 0.62, -1.0), _mat(Color("#2a2a2e"), 0.9), Vector3(0, 0, PI * 0.5), true, 16)
-	# a driver seat + steering wheel silhouette
-	_box(Vector3(0.7, 0.7, 0.6), Vector3(rig_x, 2.9, 0.2), _mat(Color("#3a3a2e"), 0.9), true)
-	_cyl_p(self, 0.28, 0.28, 0.06, Vector3(rig_x, 3.4, 0.5), _mat(Color("#1e1e22"), 0.8), Vector3(1.2, 0, 0), false, 14)
-	# dawn light from behind + wet ground sheen
-	_omni(Vector3(zx - 6.0, 5.5, -12.0), Color("#ffb070"), 1.8, 30.0, 1.0)
-	_omni(Vector3(zx + 4.0, 6.0, 2.0), Color("#cfe4f0"), 1.0, 20.0, 1.2)
-	_floor_glow(Vector3(zx, 0, 1.0), Vector2(24.0, 14.0), Color(1.0, 0.72, 0.46, 0.14))
+	for wl in [-1.8, 1.8]:
+		_cyl_p(self, 0.72, 0.72, 0.38, Vector3(rig_x + wl, 0.72, -1.4), _mat(Color("#26262a"), 0.9), Vector3(0, 0, PI * 0.5), true, 18)
+	# driver platform + silhouette
+	_box(Vector3(0.9, 0.9, 0.8), Vector3(rig_x, 3.1, 0.1), _mat(Color("#3a3a2e"), 0.9), true)
+	_cyl_p(self, 0.32, 0.32, 0.07, Vector3(rig_x, 3.62, 0.45), _mat(Color("#1e1e22"), 0.8), Vector3(1.2, 0, 0), false, 16)
+	# dawn sun behind the hills + haze
+	_omni(Vector3(zx - 7.0, 6.0, -13.0), Color("#ffb070"), 2.2, 36.0, 0.9)
+	_omni(Vector3(zx + 3.0, 6.0, 3.0), Color("#cfe4f0"), 0.9, 22.0, 1.2)
+	_halo_fx(Vector3(zx - 8.0, 6.4, -12.5), Vector2(9.0, 6.0), Color("#ffc890"), 0.18, "pulse", 0.5, 0.4)
+	_floor_glow(Vector3(zx, 0, 1.0), Vector2(28.0, 16.0), Color(1.0, 0.72, 0.46, 0.14))
 
-# ---------------------------------------------------------------- zone 420: village store / packing line (the ending)
+# ---------------------------------------------------------------- zone 420: village store
 func _build_zone_420() -> void:
 	var zx := 420.0
-	var PZ := -4.38
-	_tile_floor(zx, Color("#c9c0a2"), Color("#8a8064"), Color("#b0a686"), 9, 9, 0.45, 0.55)
-	_wall_shell(zx, Color("#d8cfb0"), Color("#9a8a6a"), Color("#5a4a36"))
-	# storefront sign
-	_panel(zx, 5.45, 5.4, 0.9, Color("#4a3a2a"), Color("#c9a24a"))
-	_label("SATTEL & SÄCKEL", Vector3(zx, 5.56, PZ), Color(1.06, 0.94, 0.72), 44, 0.0040, 5, Color("#1a1208"))
-	_label("LANDHANDEL · SEIT 1912", Vector3(zx, 5.20, PZ), Color(0.84, 0.76, 0.58), 17, 0.0031)
-	# shelves of goods + sacks
-	for sy in [4.2, 3.1, 2.0]:
-		_box(Vector3(6.6, 0.08, 0.5), Vector3(zx - 3.6, sy, -4.1), _mat(Color("#8a6a44"), 0.85), true)
-		for i in range(7):
-			var gx := zx - 6.4 + float(i) * 0.9
-			_box(Vector3(0.42, 0.34, 0.34), Vector3(gx, sy + 0.22, -4.05), _mat(Color(["#c9a24a", "#8a5a34", "#5f7a4a", "#b8403a"][i % 4]), 0.8), false)
-			_box(Vector3(0.30, 0.10, 0.02), Vector3(gx, sy + 0.26, -3.87), _mat(Color("#f2ecdc"), 0.9), false)
-	# sacks stacked (grain)
-	for s in [[3.4, 0.55, 0.0], [4.5, 0.55, 0.2], [3.9, 1.5, 0.1], [5.4, 0.5, -0.3]]:
-		_box(Vector3(0.95, 0.9, 0.8), Vector3(zx + float(s[0]), float(s[1]), -3.6 + float(s[2])), _mat(Color("#c9b48a"), 0.95), true)
-		_box(Vector3(0.4, 0.04, 0.02), Vector3(zx + float(s[0]), float(s[1]) + 0.2, -3.18 + float(s[2])), _mat(Color("#7a5a34"), 0.9), false)
-	# counter where the farmer buys
-	_counter(zx - 1.0, -2.6, 5.4, 1.3, 1.25, Color("#7a5a3c"), Color("#c9b48a"))
-	_cyl_p(self, 0.20, 0.24, 0.5, Vector3(zx - 2.4, 1.50, -2.5), _mat(Color("#c9a24a"), 0.5, Color(0, 0, 0), 0.0, 0.4), Vector3.ZERO, true, 16)
-	# warm ceiling lamps
-	_pendant(zx - 3.4, 5.9, -1.8, Color("#ffd8a0"), 0.24, 0.95)
-	_pendant(zx + 2.6, 5.9, -1.9, Color("#ffd8a0"), 0.24, 0.95)
-	_omni(Vector3(zx - 0.5, 5.2, -1.6), Color("#ffdcae"), 1.3, 14.0, 1.2)
-	# window with the yellow flowers showing outside (the last shot callback)
-	_panel(zx + 5.6, 3.9, 1.9, 2.1, Color("#0d1b2a"), Color("#6a5236"), -4.56, 0.07)
-	_box(Vector3(1.66, 1.86, 0.05), Vector3(zx + 5.6, 3.9, -4.47), _mat(Color("#cfe4b0"), 0.2, Color("#d8f0b0"), 0.6), false)
-	_ragwort(zx + 5.5, 3.2, -4.45, 0.55)
-	_ragwort(zx + 5.9, 3.3, -4.45, 0.45)
-	_floor_glow(Vector3(zx, 0, -1.6), Vector2(12.0, 7.0), Color(1.0, 0.80, 0.52, 0.20))
-	_floor_glow(Vector3(zx + 5.4, 0, -3.4), Vector2(2.6, 3.0), Color(0.80, 0.94, 0.50, 0.16))
+	var PZ := ROOM_ZB + 0.06
+	_room(zx, Color("#d8c9a2"), Color("#8a6a44"), Color("#4a3826"), Color("#b09a72"), Color("#9a865e"))
+	# timber storefront + counter sign
+	_panel(zx, 5.30, 5.8, 0.94, Color("#4a3a2a"), Color("#c9a24a"))
+	_label("SATTEL & SÄCKEL", Vector3(zx, 5.42, PZ), Color(1.06, 0.94, 0.72), 44, 0.0040, 5, Color("#1a1208"))
+	_label("LANDHANDEL · SEIT 1912", Vector3(zx, 5.04, PZ), Color(0.86, 0.78, 0.58), 17, 0.0031)
+	# shelves on both sides, packed with goods
+	for sy in [4.30, 3.20, 2.10]:
+		_shelf_row(zx, zx - 3.55, sy, 3.4, Color("#7a5a3c"), [Color("#c9a24a"), Color("#8a5a34"), Color("#5f7a4a"), Color("#b8403a"), Color("#7a8a9a")])
+		_shelf_row(zx, zx + 3.55, sy, 3.4, Color("#7a5a3c"), [Color("#8a5a34"), Color("#c9a24a"), Color("#b8403a"), Color("#5f7a4a"), Color("#9a8a5a")])
+	# grain sacks stacked on the floor
+	for s in [[2.35, 0.55, -0.35], [3.35, 0.55, 0.15], [2.85, 1.50, -0.10], [4.30, 0.50, -0.55]]:
+		_box(Vector3(1.0, 0.94, 0.86), Vector3(zx + float(s[0]), float(s[1]), -3.55 + float(s[2])), _mat(Color("#c9b48a"), 0.95), true)
+		_box(Vector3(0.44, 0.04, 0.02), Vector3(zx + float(s[0]), float(s[1]) + 0.22, -3.10 + float(s[2])), _mat(Color("#7a5a34"), 0.9), false)
+	# the long shop counter
+	_counter(zx - 0.7, -2.45, 5.6, 1.35, 1.2, Color("#7a5a3c"), Color("#cbb894"))
+	_cyl_p(self, 0.22, 0.26, 0.52, Vector3(zx - 2.1, 1.46, -2.35), _mat(Color("#c9a24a"), 0.45, Color(0, 0, 0), 0.0, 0.45), Vector3.ZERO, true, 16)
+	_box(Vector3(0.9, 0.06, 0.7), Vector3(zx + 0.2, 1.24, -2.40), _mat(Color("#8a6a44"), 0.8), false)
+	# a scale + a jar row on the counter
+	_box(Vector3(0.52, 0.10, 0.42), Vector3(zx + 0.2, 1.32, -2.40), _mat(Color("#5f6f64"), 0.6, Color(0, 0, 0), 0.0, 0.35), false)
+	_disc(zx + 0.2, 1.42, -2.40, 0.20, Color("#d9d2c0"), Color(0, 0, 0), 0.0, 20)
+	# the window with ragwort outside (the ending callback)
+	_window(zx, zx + 4.35, 3.85, 1.7, 1.95, Color("#6a5236"), Color("#dbeeb4"), Color("#8a6a44"))
+	_ragwort(zx + 4.15, 3.15, ROOM_ZB + 0.16, 0.62)
+	_ragwort(zx + 4.60, 3.20, ROOM_ZB + 0.16, 0.5)
+	_lamp_ceiling(zx, zx - 2.6, -1.7, Color("#ffd8a0"), 0.28)
+	_lamp_ceiling(zx, zx + 2.4, -1.9, Color("#ffd8a0"), 0.28)
+	_omni(Vector3(zx - 0.4, 5.0, -1.5), Color("#ffdcae"), 1.5, 15.0, 1.15)
+	_floor_glow(Vector3(zx, 0, -1.6), Vector2(13.0, 8.0), Color(1.0, 0.80, 0.52, 0.18))
+	_floor_glow(Vector3(zx + 4.0, 0, -3.0), Vector2(3.0, 3.4), Color(0.80, 0.94, 0.50, 0.14))

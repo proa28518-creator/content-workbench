@@ -374,6 +374,7 @@ func _build_zone_240() -> void:
 func _build_zone_270() -> void:
 	var zx := 270.0
 	# sky wall + rolling hills + clouds + sun
+	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#7fb0cc"), 0.95), false)
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"))
 	_sun(zx + 11.0, 13.5, -23.4, 1.15, Color("#fff4d0"), Color("#fff0c8"), 0.45)
 	_cloud(zx - 12.0, 12.0, -22.0, 5.0)
@@ -526,6 +527,7 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 # ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
+	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#7fb0cc"), 0.95), false)
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"))
 	_sun(zx - 3.0, 13.0, -23.4, 1.3, Color("#fff6d8"), Color("#fff2c8"), 0.5)
 	_cloud(zx - 14.0, 12.4, -22.4, 5.2)
@@ -800,9 +802,10 @@ func _build_zone_360() -> void:
 
 # ---------------------------------------------------------------- zones 390 / 450: the sprayed field (morning / dusk)
 func _build_field(zx: float, dusk: bool) -> void:
-	var sky_hi := Color("#b4d6e2") if not dusk else Color("#3d3f6e")
-	var sky_mid := Color("#c8e0e2") if not dusk else Color("#b85a4a")
-	var sky_lo := Color("#dbeadb") if not dusk else Color("#ffb060")
+	var sky_hi := Color("#6fa6c4") if not dusk else Color("#383a66")
+	var sky_mid := Color("#a6cfda") if not dusk else Color("#b85a4a")
+	var sky_lo := Color("#d6e8d8") if not dusk else Color("#ffb060")
+	_box(Vector3(96.0, 80.0, 0.4), Vector3(zx, 38.0, -27.2), _mat(sky_hi.darkened(0.08), 0.95), false)
 	_sky_wall(zx, 74.0, 28.0, 12.5, -26.0, sky_hi, sky_mid, sky_lo)
 	var hill_far := Color("#5f8a5a") if not dusk else Color("#4a4a5a")
 	var hill_mid := Color("#6b9a64") if not dusk else Color("#3f5a4c")
@@ -914,9 +917,9 @@ func _build_zone_420() -> void:
 		_cyl_p(self, 0.07, 0.07, 0.06, Vector3(zx + jx, 4.70, ROOM_ZB + 0.42), _mat(Color("#8a5a34"), 0.7), Vector3.ZERO, false, 10)
 	# the window (right of centre, at 422.35) with the ragwort still flowering outside
 	_window(zx, zx + 2.35, 3.78, 1.55, 1.85, Color("#6a5236"), Color("#dbeeb4"), Color("#8a6a44"))
-	_ragwort(zx + 2.15, 3.12, ROOM_ZB + 0.18, 0.72)
-	_ragwort(zx + 2.60, 3.18, ROOM_ZB + 0.18, 0.60)
-	_ragwort(zx + 2.42, 2.86, ROOM_ZB + 0.18, 0.52)
+	_ragwort(zx + 2.08, 2.86, ROOM_ZB + 0.18, 0.46)
+	_ragwort(zx + 2.62, 2.87, ROOM_ZB + 0.18, 0.40)
+	_ragwort(zx + 2.36, 2.85, ROOM_ZB + 0.18, 0.34)
 	_halo_fx(Vector3(zx + 2.35, 3.75, ROOM_ZB + 0.22), Vector2(2.4, 2.4), Color("#f2f2b0"), 0.16, "pulse", 0.8, 0.4)
 	# grain sacks stacked on the floor (left corner + under the window)
 	for s in [[-3.55, 0.50, 0.0, 0.95], [-2.75, 0.48, 0.15, 0.9], [-3.15, 1.38, 0.05, 0.9], [2.55, 0.50, 0.05, 1.0], [3.2, 0.48, -0.15, 0.9]]:

@@ -1,0 +1,61 @@
+{
+ "head": {},
+ "face": {
+  "eyeSize": 1.06,
+  "browThick": 0.95,
+  "mouthSize": 1.02
+ },
+ "hair": {
+  "style": "buzz",
+  "colour": "#2a2224",
+  "seed": 6
+ },
+ "facialHair": {
+  "kind": "none"
+ },
+ "hat": {
+  "kind": "ballcap",
+  "crown": "#4f6a3a",
+  "bill": "#33482a"
+ },
+ "limbs": {
+  "legLen": 1.3,
+  "armLen": 1.0,
+  "width": 0.06,
+  "handR": 0.06
+ },
+ "hide": [],
+ "_doc": "PANTS HD-2D: the government sprayer. Young, dark buzz hair, olive ballcap, goggles pushed up on the brim, white shirt under dark-green spray overalls with a chest strap and a big rubber-glove pocket.",
+ "torso": {
+  "body": {
+   "build": "medium",
+   "W": 0.8,
+   "H": 0.96
+  },
+  "outfit": {
+   "trousers": "#3c4f33",
+   "layers": [
+    {
+     "t": "shirt",
+     "color": "#eae4d4",
+     "collar": "round"
+    },
+    {
+     "t": "suspenders",
+     "color": "#2f3d28",
+     "x": 0.36,
+     "dash": "#1f2a1a"
+    },
+    {
+     "t": "pocket",
+     "x": -0.42,
+     "y": 0.2,
+     "w": 0.22,
+     "h": 0.24,
+     "color": "#4f6a3a",
+     "flap": true
+    }
+   ]
+  }
+ }
+}

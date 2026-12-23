@@ -1,0 +1,73 @@
+{
+ "head": {},
+ "face": {
+  "eyeSize": 0.98,
+  "browThick": 1.08,
+  "mouthSize": 0.96
+ },
+ "hair": {
+  "style": "side_part",
+  "colour": "#2e2622",
+  "seed": 4,
+  "part": -1
+ },
+ "facialHair": {
+  "kind": "none"
+ },
+ "hat": {
+  "kind": "none"
+ },
+ "limbs": {
+  "legLen": 1.36,
+  "armLen": 0.94,
+  "width": 0.055,
+  "handR": 0.058
+ },
+ "hide": [],
+ "_doc": "PANTS HD-2D: the government clerk. Neat dark side-part hair, thin round spectacles, clean-shaven; a beige civil-service suit with a white shirt, brown thin tie, brass buttons, matching waistcoat.",
+ "glasses": {
+  "kind": "round",
+  "colour": "#6b4a33",
+  "size": 1.1,
+  "eyes": [
+   0.23,
+   0.04
+  ]
+ },
+ "torso": {
+  "body": {
+   "build": "slim",
+   "W": 0.74,
+   "H": 0.98
+  },
+  "outfit": {
+   "trousers": "#4a4238",
+   "layers": [
+    {
+     "t": "shirt",
+     "color": "#f2ece0",
+     "collar": "point"
+    },
+    {
+     "t": "vest",
+     "color": "#c9b48a"
+    },
+    {
+     "t": "jacket",
+     "color": "#b9a276",
+     "tip": 0.5,
+     "openW": 0.28,
+     "lapels": true,
+     "buttons": 3,
+     "buttonColor": "#8a6a34",
+     "buttonGap": 0.09
+    },
+    {
+     "t": "tie",
+     "color": "#6b4a33",
+     "knot": "small"
+    }
+   ]
+  }
+ }
+}

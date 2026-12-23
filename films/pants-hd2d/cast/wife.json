@@ -1,0 +1,76 @@
+{
+ "head": {},
+ "face": {
+  "eyeSize": 1.06,
+  "browThick": 1.0,
+  "mouthSize": 1.04
+ },
+ "hair": {
+  "style": "short",
+  "colour": "#3a2b2a",
+  "seed": 18
+ },
+ "facialHair": {
+  "kind": "none"
+ },
+ "hat": {
+  "kind": "headscarf",
+  "crown": "#245a56",
+  "dots": true,
+  "dotColour": "#eadfc0"
+ },
+ "limbs": {
+  "legLen": 1.14,
+  "armLen": 0.9,
+  "width": 0.056,
+  "handR": 0.06
+ },
+ "hide": [],
+ "_doc": "PANTS HD-2D: Richard's wife. Deep-teal headscarf with tiny cream dots over dark hair, warm smile; a rust-red house dress with a cream apron, rolled sleeves, brown boots (no skirt layers needed).",
+ "id": "greta",
+ "torso": {
+  "body": {
+   "build": "curvy",
+   "W": 0.86,
+   "H": 0.92
+  },
+  "outfit": {
+   "trousers": "#4a3a30",
+   "layers": [
+    {
+     "t": "shirt",
+     "color": "#f3ead6",
+     "collar": "round",
+     "placket": true
+    },
+    {
+     "t": "jacket",
+     "color": "#b05534",
+     "tip": 0.3,
+     "openW": 0.5,
+     "lapels": false,
+     "buttons": 3,
+     "buttonColor": "#e9d49a",
+     "buttonGap": 0.085,
+     "welts": true
+    },
+    {
+     "t": "buttons",
+     "n": 2,
+     "from": 0.28,
+     "to": 0.2,
+     "x": 0.0,
+     "r": 0.018,
+     "color": "#e9d49a"
+    }
+   ],
+   "skirt": {
+    "color": "#8a4a34",
+    "length": "ankle",
+    "shape": "aline",
+    "flare": 1.2,
+    "pleats": 0
+   }
+  }
+ }
+}

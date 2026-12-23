@@ -1,0 +1,64 @@
+{
+ "head": {},
+ "face": {
+  "eyeSize": 1.04,
+  "browThick": 1.0,
+  "mouthSize": 1.0
+ },
+ "hair": {
+  "style": "side_part",
+  "colour": "#a0602e",
+  "seed": 9,
+  "part": 1
+ },
+ "facialHair": {
+  "kind": "stubble",
+  "colour": "#7a5a40",
+  "scale": 1.0
+ },
+ "hat": {
+  "kind": "flatcap",
+  "crown": "#6b4a33",
+  "band": "#3a2a22"
+ },
+ "limbs": {
+  "legLen": 1.24,
+  "armLen": 0.98,
+  "width": 0.064,
+  "handR": 0.064
+ },
+ "hide": [],
+ "_doc": "PANTS HD-2D: the neighbour farmer. Younger, ginger side-part hair, brown flat cap, grey stubble, mustard work shirt under dark-green bib overalls, rolled sleeves.",
+ "torso": {
+  "body": {
+   "build": "broad",
+   "W": 0.94,
+   "H": 0.98
+  },
+  "outfit": {
+   "trousers": "#2f3d2c",
+   "layers": [
+    {
+     "t": "shirt",
+     "color": "#c9a24a",
+     "collar": "round"
+    },
+    {
+     "t": "suspenders",
+     "color": "#3f4a36",
+     "x": 0.34,
+     "dash": "#283020"
+    },
+    {
+     "t": "pocket",
+     "x": 0.45,
+     "y": 0.5,
+     "w": 0.2,
+     "h": 0.1,
+     "color": "#c9a24a",
+     "flap": true
+    }
+   ]
+  }
+ }
+}

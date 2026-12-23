@@ -1,0 +1,182 @@
+name: "HD-2D Quick Preview (pants) — one still per shot"
+
+# Fast look at chosen moments without rendering the whole film (about 2-3 minutes):
+#   shots: '5' or '1,13,27'  (1-based shot numbers; time = middle of the shot in films/<film>/camera.json)
+#   times: '12.5,44.0'       (optional exact seconds; when given, shots is ignored)
+# Output: out/preview/<label>.jpg (plate + transparent characters + captions) and out/preview/sheet.jpg
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: 'Film folder under films/ (film.json, camera.json, cast/, optional hats/)'
+        default: 'pants-hd2d'
+        required: true
+      shots:
+        description: 'Shot numbers (1-based), comma separated'
+        default: '5'
+        required: false
+      times:
+        description: 'Exact seconds, comma separated (overrides shots)'
+        default: ''
+        required: false
+      voice_wav:
+        description: 'Voice file (repo relative)'
+        default: 'films/pants-hd2d/voice/vo_trimmed.wav'
+        required: false
+      voice_words:
+        description: 'Word timings file (repo relative)'
+        default: 'films/pants-hd2d/voice/words.json'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 + software OpenGL + Xvfb + ffmpeg + DejaVu font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils ffmpeg fonts-dejavu-core
+          URL=https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            rm -f godot.zip
+            if curl -fL --connect-timeout 20 --max-time 240 --retry 2 -o godot.zip "$URL" && unzip -tq godot.zip > /dev/null 2>&1; then ok=1; break; fi
+            echo "godot download attempt $i failed, retrying..."; sleep 5
+          done
+          test "$ok" = 1
+          unzip -q -o godot.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          chmod +x godot
+          ./godot --version
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf godot-pants/DejaVuSans-Bold.ttf
+          cp "films/${{ inputs.film }}/camera.json" godot-pants/camera.json
+
+      - name: Get the fleet engine (cartoon engine clone)
+        run: |
+          git clone --depth 1 https://github.com/proa28518-creator/creatorize-pbr-studio.git fleet
+          cd fleet && npm ci
+
+      - name: Stage film, cast, hat, voice words and HD-2D host inside the fleet
+        run: |
+          mkdir -p out/prev fleet/cast fleet/voice
+          cp "films/${{ inputs.film }}/film.json" fleet/film.json
+          cp "films/${{ inputs.film }}/camera.json" fleet/camera.json
+          cp "films/${{ inputs.film }}/cast/"*.json fleet/cast/
+          if ls "films/${{ inputs.film }}/hats/"*.js > /dev/null 2>&1; then cp "films/${{ inputs.film }}/hats/"*.js fleet/cartoon/engine/hats/; fi
+          cp "${{ inputs.voice_wav }}" fleet/voice/vo_trimmed.wav
+          cp "${{ inputs.voice_words }}" fleet/voice/words.json
+          rm -rf fleet/hd2d && cp -r hd2d fleet/hd2d
+
+      - name: Patch the engine stage for a transparent character layer
+        working-directory: fleet
+        run: node hd2d/patch_stage.mjs
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Resolve preview times (shot midpoints or exact seconds)
+        env:
+          FILM: ${{ inputs.film }}
+          SHOTS: ${{ inputs.shots }}
+          TIMES: ${{ inputs.times }}
+        run: |
+          mkdir -p out/prev
+          python3 - <<'PY' > out/times.txt
+          import json, os
+          times = [x.strip() for x in os.environ['TIMES'].split(',') if x.strip()]
+          film = os.environ['FILM']
+          if times:
+              for i, t in enumerate(times):
+                  print('t%02d_%s %.6f' % (i + 1, t.replace('.', 'p'), float(t)))
+          else:
+              cam = json.load(open('films/%s/camera.json' % film))
+              shots = [int(x) for x in os.environ['SHOTS'].split(',') if x.strip()]
+              for n in shots:
+                  s = cam['shots'][n - 1]
+                  print('shot_%02d %.6f' % (n, (s['t0'] + s['t1']) / 2.0))
+          PY
+          cat out/times.txt
+
+      - name: Render Godot plate stills (software OpenGL)
+        timeout-minutes: 20
+        run: |
+          while read name t; do
+            d="out/prev/g_$name"; mkdir -p "$d"
+            TEST_START="$t" TEST_FPS=30 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+              xvfb-run -a -s "-screen 0 1280x1024x24" \
+              ./godot --path godot-pants --rendering-driver opengl3 \
+                --resolution 1080x1920 \
+                --write-movie "$PWD/$d/plate.png" \
+                --fixed-fps 30 --quit-after 2 > "out/prev/g_$name.log" 2>&1 || true
+            f=$(ls "$d"/plate*.png 2>/dev/null | head -1)
+            if [ -n "$f" ]; then cp "$f" "out/prev/plate_$name.png"; echo "plate $name at t=$t ok"; else echo "::warning::Godot produced no frame for $name"; tail -20 "out/prev/g_$name.log"; fi
+          done < out/times.txt
+
+      - name: Render transparent character + caption stills (cartoon engine)
+        timeout-minutes: 15
+        working-directory: fleet
+        env:
+          CZ_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          CHROME=$(find "$HOME/.cache/ms-playwright" -name "chrome" -o -name "chrome-headless-shell" 2>/dev/null | head -n 1)
+          if [ -z "$CHROME" ]; then CHROME="$CZ_BROWSER"; fi
+          echo "Chrome: $CHROME"
+          T=$(awk '{print $2}' ../out/times.txt | paste -sd, -)
+          echo "stills at: $T"
+          CZ_BROWSER="$CHROME" node hd2d/render_shard.mjs --film=film.json --out=../out/prevchars --stills="$T" > ../out/chars_preview.log 2>&1 || { tail -60 ../out/chars_preview.log; exit 1; }
+          tail -8 ../out/chars_preview.log
+
+      - name: Composite stills and build contact sheet
+        run: |
+          i=0
+          while read name t; do
+            i=$((i + 1))
+            if [ -f "out/prev/plate_$name.png" ] && [ -f "out/prevchars/still_$i.png" ]; then
+              ffmpeg -y -i "out/prev/plate_$name.png" -i "out/prevchars/still_$i.png" \
+                -filter_complex "[0:v][1:v]overlay=format=auto,format=yuv420p" -frames:v 1 -q:v 2 "out/prev/$name.jpg" > /dev/null 2>&1
+              echo "preview $name (t=$t) ok"
+            else
+              echo "::warning::missing layer for $name (plate=$([ -f out/prev/plate_$name.png ] && echo yes || echo no) chars=$([ -f out/prevchars/still_$i.png ] && echo yes || echo no))"
+              [ -f "out/prev/plate_$name.png" ] && cp "out/prev/plate_$name.png" "out/prev/$name.jpg"
+            fi
+          done < out/times.txt
+          ls -la out/prev/*.jpg 2>/dev/null || true
+          rm -rf out/tile && mkdir -p out/tile
+          python3 - <<'PY'
+          import glob, shutil, os
+          files = sorted(glob.glob('out/prev/*.jpg'))
+          files = [f for f in files if not os.path.basename(f).startswith('sheet')]
+          if files:
+              pad = (6 - len(files) % 6) % 6
+              seq = files + [files[-1]] * pad
+              for i, f in enumerate(seq):
+                  shutil.copy(f, 'out/tile/p_%02d.jpg' % (i + 1))
+              print('tile frames:', len(seq), 'sheets:', max(1, len(seq) // 6))
+          PY
+          M=$(ls out/tile/*.jpg 2>/dev/null | wc -l)
+          if [ "$M" -ge 1 ]; then
+            G=0
+            for g in $(seq 1 6 "$M"); do
+              G=$((G + 1))
+              ffmpeg -y -framerate 1 -start_number "$g" -i out/tile/p_%02d.jpg -vf "scale=360:640,tile=3x2" -frames:v 1 -q:v 2 "out/prev/sheet_$G.jpg" > /dev/null 2>&1 || true
+            done
+            ls -la out/prev/sheet_*.jpg 2>/dev/null || true
+          fi
+          rm -rf out/tile
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd2d-preview
+          path: |
+            out/prev/*.jpg
+            out/times.txt
+            out/chars_preview.log
+            out/prev/g_*.log
+          retention-days: 7

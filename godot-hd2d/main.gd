@@ -1174,10 +1174,10 @@ func _build_zone_30() -> void:
 	var PZ := -4.38
 	_tile_floor(zx, Color("#c9b68f"), Color("#8a7452"), Color("#b39c74"), 8, 8, 0.48, 0.5)
 	_wall_shell(zx, Color("#d8c9a8"), Color("#8a6a4e"), Color("#5a3f30"))
-	# top wall sign
-	_panel(zx, 5.22, 5.8, 0.96, Color("#2f4a3a"), Color("#c9a24a"))
-	_label("3 COUNTRIES", Vector3(zx, 5.36, PZ), Color(1.12, 1.02, 0.80), 62, 0.0040, 6, Color("#18241c"))
-	_label("GEMEINSAME ERMITTLUNG · 1993 — 2009", Vector3(zx, 4.96, PZ), Color(0.86, 0.78, 0.58), 24, 0.0031)
+	# top wall sign (compact plaque right of centre so it stays whole in every framing)
+	_panel(31.25, 5.26, 2.3, 0.82, Color("#2f4a3a"), Color("#c9a24a"))
+	_label("3 COUNTRIES", Vector3(31.25, 5.38, PZ), Color(1.12, 1.02, 0.80), 38, 0.0040, 5, Color("#18241c"))
+	_label("GEMEINSAME ERMITTLUNG · 1993 — 2009", Vector3(31.25, 5.06, PZ), Color(0.86, 0.78, 0.58), 13, 0.0031)
 	# floor glows
 	_floor_glow(Vector3(zx - 1.2, 0, -1.2), Vector2(5.0, 6.0), Color(1.0, 0.76, 0.44, 0.26))
 	_floor_glow(Vector3(zx + 2.4, 0, -2.0), Vector2(3.4, 4.2), Color(0.30, 0.86, 0.86, 0.10))
@@ -1685,31 +1685,31 @@ func _build_zone_180() -> void:
 	var PZ := -4.38
 	_tile_floor(zx, Color("#c9e2e4"), Color("#7aa0a8"), Color("#b0d0d4"), 8, 8, 0.28, 0.8)
 	_wall_shell(zx, Color("#cfe3e8"), Color("#8fb3bd"), Color("#4a7280"))
-	_panel(zx, 5.35, 5.8, 0.94, Color("#1c4a5a"), Color("#62d6e6"))
-	_label("STERIL-LABOR", Vector3(zx, 5.47, PZ), Color(0.84, 1.06, 1.12), 62, 0.0040, 6, Color("#08242c"))
-	_label("DNA-FREIE ZONE · PROBE 40 · STERIL", Vector3(zx, 5.07, PZ), Color(0.68, 0.90, 0.94), 23, 0.0031)
+	_panel(181.0, 5.36, 4.2, 0.88, Color("#1c4a5a"), Color("#62d6e6"))
+	_label("STERIL-LABOR", Vector3(181.0, 5.47, PZ), Color(0.84, 1.06, 1.12), 50, 0.0040, 5, Color("#08242c"))
+	_label("DNA-FREIE ZONE · PROBE 40 · STERIL", Vector3(181.0, 5.09, PZ), Color(0.68, 0.90, 0.94), 18, 0.0031)
 	_floor_glow(Vector3(180.4, 0, -1.4), Vector2(6.2, 6.4), Color(0.46, 0.88, 1.0, 0.24))
 	_floor_glow(Vector3(181.4, 0, -2.0), Vector2(3.8, 3.6), Color(1.0, 0.48, 0.76, 0.16))
 	_floor_glow(Vector3(180.2, 0, -0.4), Vector2(5.0, 4.4), Color(0.62, 0.50, 1.0, 0.20))
 	_floor_glow(Vector3(180.5, 0, -3.4), Vector2(4.6, 2.6), Color(0.36, 0.96, 0.74, 0.14))
-	# ---- poster: BAUMWOLLE-TUPFER
-	_panel(180.5, 3.12, 4.4, 3.0, Color("#0d3440"), Color("#4fd6c8"))
-	_label("BAUMWOLLE-TUPFER", Vector3(180.5, 4.34, PZ), Color(0.86, 1.02, 1.04), 42, 0.0038, 4, Color("#062228"))
-	_label("WATTETRÄGER · 100% STERIL", Vector3(180.5, 4.02, PZ), Color(0.62, 0.86, 0.88), 20, 0.0030)
+	# ---- poster: BAUMWOLLE-TUPFER (compact, sits inside every framing; swab tip stays clear of the headline)
+	_panel(180.05, 3.12, 3.8, 3.0, Color("#0d3440"), Color("#4fd6c8"))
+	_label("BAUMWOLLE-TUPFER", Vector3(180.0, 4.30, PZ), Color(0.86, 1.02, 1.04), 35, 0.0038, 4, Color("#062228"))
+	_label("WATTETRÄGER · 100% STERIL", Vector3(180.0, 3.99, PZ), Color(0.62, 0.86, 0.88), 18, 0.0030)
 	# swab drawing on the left of the poster
-	_box(Vector3(0.07, 1.20, 0.04), Vector3(179.05, 2.67, -4.30), _mat(Color("#e9e4d4"), 0.5), false)
-	_box(Vector3(0.22, 0.44, 0.05), Vector3(179.05, 3.46, -4.28), _mat(Color("#fff6e6"), 0.45, Color("#dff6ff"), 0.55), false)
-	_halo_fx(Vector3(179.05, 3.46, -4.24), Vector2(0.8, 0.8), Color("#6ff4ff"), 0.34, "pulse", 1.9, 0.4)
+	_box(Vector3(0.07, 1.15, 0.04), Vector3(178.66, 2.66, -4.30), _mat(Color("#e9e4d4"), 0.5), false)
+	_box(Vector3(0.21, 0.42, 0.05), Vector3(178.66, 3.43, -4.28), _mat(Color("#fff6e6"), 0.45, Color("#dff6ff"), 0.55), false)
+	_halo_fx(Vector3(178.66, 3.43, -4.24), Vector2(0.74, 0.74), Color("#6ff4ff"), 0.34, "pulse", 1.9, 0.4)
 	for bi in range(4):
-		_box(Vector3(1.55 - float(bi % 2) * 0.4, 0.055, 0.02), Vector3(181.1, 3.32 - float(bi) * 0.16, -4.30), _mat(Color("#7fb2b8"), 0.8), false)
-	var yq := _label_node("DNA BLEIBT!", Vector3(181.3, 2.52, -4.29), Color(1.28, 1.12, 0.40), 36, 0.0038, 5, Color("#2a2008"))
+		_box(Vector3(1.30 - float(bi % 2) * 0.35, 0.055, 0.02), Vector3(180.70, 3.32 - float(bi) * 0.16, -4.30), _mat(Color("#7fb2b8"), 0.8), false)
+	var yq := _label_node("DNA BLEIBT!", Vector3(181.15, 2.42, -4.29), Color(1.28, 1.12, 0.40), 30, 0.0038, 5, Color("#2a2008"))
 	yq.rotation.z = deg_to_rad(-4.0)
 	add_child(yq)
-	_label("100% STERIL · DNA · ?", Vector3(180.5, 2.02, PZ), Color(0.86, 1.04, 1.0), 26, 0.0034, 3, Color("#062228"))
-	# green STERILE badge
-	_box(Vector3(1.02, 0.34, 0.04), Vector3(182.0, 3.80, -4.31), _mat(Color("#2f9a5a"), 0.5, Color("#2f9a5a"), 0.6), false)
-	_label("STERILE", Vector3(182.0, 3.80, -4.27), Color(0.96, 1.06, 0.98), 26, 0.0032, 3, Color("#0c2a18"))
-	_halo_fx(Vector3(180.5, 3.1, -4.25), Vector2(4.6, 3.2), Color("#4fe09a"), 0.20, "pulse", 1.6, 0.2)
+	_label("100% STERIL · DNA · ?", Vector3(180.72, 2.02, PZ), Color(0.86, 1.04, 1.0), 21, 0.0032, 3, Color("#062228"))
+	# green STERILE badge (top-left of the poster)
+	_box(Vector3(0.86, 0.30, 0.04), Vector3(178.68, 4.30, -4.31), _mat(Color("#2f9a5a"), 0.5, Color("#2f9a5a"), 0.6), false)
+	_label("STERILE", Vector3(178.68, 4.30, -4.27), Color(0.96, 1.06, 0.98), 20, 0.0031, 3, Color("#0c2a18"))
+	_halo_fx(Vector3(180.05, 3.1, -4.25), Vector2(3.9, 3.1), Color("#4fe09a"), 0.20, "pulse", 1.6, 0.2)
 	# ---- hero giant swab tilted across the lab
 	var swab := Node3D.new()
 	swab.position = Vector3(180.35, 2.85, -3.65)
@@ -1796,27 +1796,28 @@ func _build_zone_210() -> void:
 	var PZ := -4.38
 	_tile_floor(zx, Color("#d1deca"), Color("#80967e"), Color("#b8ccb4"), 8, 8, 0.46, 0.52)
 	_wall_shell(zx, Color("#cfe0cf"), Color("#8fa392"), Color("#4f6458"))
-	_panel(zx, 5.5, 5.8, 0.94, Color("#1c5548"), Color("#e8c15a"))
-	_label("SWAB PACKING", Vector3(zx, 5.62, PZ), Color(1.10, 1.02, 0.78), 62, 0.0040, 6, Color("#0c241c"))
-	_label("WERK 3 · STERILE FERTIGUNG · DNA-FREI", Vector3(zx, 5.22, PZ), Color(0.86, 0.88, 0.64), 23, 0.0031)
+	_panel(211.18, 5.35, 2.0, 0.74, Color("#1c5548"), Color("#e8c15a"))
+	_label("SWAB PACKING", Vector3(211.18, 5.43, PZ), Color(1.10, 1.02, 0.78), 34, 0.0040, 5, Color("#0c241c"))
+	_label("WERK 3 · STERILE FERTIGUNG · DNA-FREI", Vector3(211.18, 5.14, PZ), Color(0.86, 0.88, 0.64), 11, 0.0031)
 	_floor_glow(Vector3(210.8, 0, -1.0), Vector2(7.4, 6.0), Color(1.0, 0.82, 0.52, 0.26))
 	_floor_glow(Vector3(213.1, 0, -1.8), Vector2(3.6, 4.0), Color(1.0, 0.86, 0.56, 0.18))
 	_floor_glow(Vector3(211.4, 0, 0.2), Vector2(4.0, 4.0), Color(0.48, 0.86, 1.0, 0.12))
-	# ---- packing poster
-	_panel(213.1, 3.25, 3.7, 3.4, Color("#f0ead6"), Color("#2f8a6e"), -4.56, 0.055)
+	# ---- packing poster (compact column under the header plaque, stays whole in every shot 22-27)
+	var CX := 211.18
+	_panel(CX, 3.25, 2.3, 3.3, Color("#f0ead6"), Color("#2f8a6e"), -4.56, 0.055)
 	var PPZ := -4.40
-	_label("SWAB PACKING", Vector3(213.1, 4.64, PPZ), Color(0.10, 0.34, 0.28), 46, 0.0039)
-	_box(Vector3(2.9, 0.045, 0.02), Vector3(213.1, 4.34, -4.42), _mat(Color("#2f8a6e"), 0.7), false)
+	_label("SWAB PACKING", Vector3(CX, 4.60, PPZ), Color(0.10, 0.34, 0.28), 34, 0.0039)
+	_box(Vector3(1.9, 0.045, 0.02), Vector3(CX, 4.30, -4.42), _mat(Color("#2f8a6e"), 0.7), false)
 	var st_cols := [Color("#dcebdc"), Color("#cfe6e6"), Color("#f2e3bd")]
 	var st_txt := ["1\nTUPFER", "2\nVERPACKEN", "3\nVERSAND"]
 	for si in range(3):
-		var sx: float = 212.05 + float(si) * 1.05
-		_box(Vector3(0.96, 0.96, 0.035), Vector3(sx, 3.74, -4.42), _mat(st_cols[si], 0.75), false)
-		_label(st_txt[si], Vector3(sx, 3.74, -4.39), Color(0.10, 0.26, 0.22), 24, 0.0030)
-	_label("100% STERIL", Vector3(213.1, 2.86, PPZ), Color(0.12, 0.54, 0.36), 52, 0.0039)
-	_label("JEDE TÜTE · JEDER TUPFER", Vector3(213.1, 2.40, PPZ), Color(0.16, 0.28, 0.24), 26, 0.0032)
-	_label("DNA-FREI GARANTIERT", Vector3(213.1, 2.10, PPZ), Color(0.30, 0.40, 0.34), 21, 0.0030)
-	_halo_fx(Vector3(213.1, 3.2, -4.44), Vector2(4.0, 3.7), Color("#ffe2a0"), 0.16, "pulse", 1.5, 0.5)
+		var sx: float = 210.63 + float(si) * 0.55
+		_box(Vector3(0.49, 0.86, 0.035), Vector3(sx, 3.66, -4.42), _mat(st_cols[si], 0.75), false)
+		_label(st_txt[si], Vector3(sx, 3.66, -4.39), Color(0.10, 0.26, 0.22), 14, 0.0030)
+	_label("100% STERIL", Vector3(CX, 2.86, PPZ), Color(0.12, 0.54, 0.36), 36, 0.0039)
+	_label("JEDE TÜTE · JEDER TUPFER", Vector3(CX, 2.44, PPZ), Color(0.16, 0.28, 0.24), 17, 0.0032)
+	_label("DNA-FREI GARANTIERT", Vector3(CX, 2.16, PPZ), Color(0.30, 0.40, 0.34), 14, 0.0030)
+	_halo_fx(Vector3(CX, 3.2, -4.44), Vector2(2.6, 3.4), Color("#ffe2a0"), 0.16, "pulse", 1.5, 0.5)
 	# ---- conveyor
 	_counter(211.4, -1.7, 8.6, 1.6, 1.05, Color("#5f7d78"), Color("#9fb3ad"))
 	_box(Vector3(7.6, 0.14, 1.42), Vector3(211.0, 1.13, -1.7), _mat(Color("#2f3a3c"), 0.65), true)
@@ -1872,7 +1873,7 @@ func _build_zone_210() -> void:
 	_box(Vector3(1.1, 0.7, 0.7), Vector3(218.8, 3.05, -2.6), _mat(Color("#d2a66a"), 0.85), true)
 	_counter(216.0, -2.6, 2.6, 1.3, 1.2, Color("#6d8a7e"), Color("#c9d6cc"))
 	# ---- overhead industrial lamps (warm pools)
-	for lx in [209.4, 212.4]:
+	for lx in [209.2, 213.0]:
 		_cyl_p(self, 0.028, 0.028, 2.75, Vector3(lx, 6.95, -1.3), _mat(Color("#141a18"), 0.6), Vector3.ZERO, false, 8)
 		_cyl_p(self, 0.16, 0.52, 0.36, Vector3(lx, 5.45, -1.3), _mat(Color("#284a42"), 0.55, Color(0, 0, 0), 0.0, 0.3, 0.6), Vector3.ZERO, false, 18)
 		_sphere_p(self, 0.14, Vector3(lx, 5.26, -1.3), _mat(Color("#ffe0a0"), 0.25, Color("#ffe0a0"), 3.2), Vector3.ONE, false)

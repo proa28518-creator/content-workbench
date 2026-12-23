@@ -304,11 +304,11 @@ SHOTS = [
                A('wife_house', 0.55, 1.0, -20, face=('wide', 'up', 'frown'), clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
     # L22: macro on the cloth
     dict(line=22, w=(109, 111), zone=240,
-         cam=dict(tx=238.85, ty=2.0, fov=30, cy=2.4, hw=0.85, za=-2.0, k0=K(dscale=1.12), k1=K(dscale=0.92), shake=0.3),
+         cam=dict(tx=238.85, ty=1.62, fov=30, cy=2.05, hw=0.88, za=-2.0, k0=K(dscale=1.12), k1=K(dscale=0.92), shake=0.3),
          cast=[]),
     # ---------------- L23: المادة دي بتدي أكسجين للنار
     dict(line=23, w=(112, 114), zone=240,
-         cam=dict(tx=238.85, ty=2.5, fov=30, cy=2.6, hw=1.0, za=-2.0, k0=K(tdy=-0.45, dscale=1.04), k1=K(tdy=0.7, dscale=1.0)),
+         cam=dict(tx=238.85, ty=1.95, fov=30, cy=2.15, hw=1.02, za=-2.0, k0=K(tdy=-0.4, dscale=1.04), k1=K(tdy=0.55, dscale=1.0)),
          cast=[]),
     dict(line=23, w=(115, 116), zone=240,
          cam=dict(tx=239.6, ty=2.7, fov=33, cy=3.0, hw=1.6, za=0.8, k0=K(dscale=1.1), k1=K(dscale=1.0)),
@@ -316,7 +316,7 @@ SHOTS = [
                A('wife_house', 0.5, 0.85, -18, face=WF, clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
     # ---------------- L24: يعني البنطلون بقى كبريت
     dict(line=24, w=(117, 120), zone=240,
-         cam=dict(tx=238.85, ty=2.05, fov=31, cy=2.5, hw=0.95, za=-2.0, k0=K(dscale=1.15), k1=K(dscale=0.88)),
+         cam=dict(tx=238.85, ty=1.62, fov=31, cy=2.05, hw=0.96, za=-2.0, k0=K(dscale=1.15), k1=K(dscale=0.88)),
          cast=[]),
     # ---------------- L25: مستني شرارة
     dict(line=25, w=(121, 122), zone=240,

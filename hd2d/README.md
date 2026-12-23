@@ -199,3 +199,15 @@ unzip -q -o a.zip -d out/runN
 | `.github/workflows/hd2d-preview.yml` | **معاينة سريعة**: `shots: 5` أو `shots: 1,13,27` أو `times: 12.5,44.0` → يرندر لقطة (لوحة Godot + شخصيات + كابشن) لكل وقت في 2–3 دقائق بدون الفيلم كله. |
 | `hd2d/STYLE.md` | **دليل الستايل البصري**: الألوان والإضاءة لكل منطقة، الخطوط وأحجامها، تصميم الشخصيات، الكابشن، وقائمة QA قبل التسليم. |
 | `Cartoon Studio/My Cartoons/الشبح - HD-2D/` | أرشيف الفيلم النهائي + ستوري بورد اللقطات لفتحه من التطبيق. |
+
+### 9.1 اختبار القالب (Regression test)
+فيلم اختبار صغير جاهز داخل الريبو: `films/hd2d-template-test/` (3 لقطات · 5.8 ث · 174 إطار · منطقتا الحارة وDNA-LABOR)
+لتجربة أي تعديل على القالب بسرعة قبل فيلم كامل:
+
+```
+gh workflow run hd2d-film.yml \
+  -f film=hd2d-template-test -f total_frames=174 -f out_name=hd2d_template_test \
+  -f plate_per_shard=59 -f plate_shards=3 -f chars_shards=4
+```
+
+آخر تشغيل تحقق: **success** — 174 إطار، 27 ميجا؟ لا: ~7.6 MB، 3 مفاتيح لقطات، وأوراق مراجعة بدون مربعات سودا.

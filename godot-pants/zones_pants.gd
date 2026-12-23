@@ -616,6 +616,9 @@ func _build_zone_300() -> void:
 	for s in [[-0.5, 2.0, 1.35], [-0.86, 2.22, 1.1], [-0.2, 1.78, 1.05], [-1.6, 1.5, 1.5], [1.1, 1.6, 1.6], [2.4, 1.2, 1.3], [-2.6, 1.0, 1.2], [0.4, 0.5, 1.2]]:
 		_ragwort(zx + float(s[0]), 0.0, float(s[1]), float(s[2]), g2)
 	_fx_node(g2, 51.55, 999.0)
+	# trousers left behind in the grass after the farmer runs off (49.9 - 51.7 s)
+	var tr_left := _folded_trousers(zx - 0.35, 0.02, 2.1, 0.78, 0.35)
+	_fx_node(tr_left, 49.88, 51.7)
 	# fire on farmer_a at 7.3 s (set at x 300.85, z 0.5): flames around his legs + glow behind + smoke puffs above
 	var firegrp := Node3D.new()
 	add_child(firegrp)
@@ -711,15 +714,15 @@ func _build_zone_330() -> void:
 	_halo_fx(Vector3(zx + 4.15, 2.76, -2.86), Vector2(1.2, 1.2), Color("#ffd8a0"), 0.22, "pulse", 1.5, 0.6)
 	_churn(zx - 3.1, 0.0, -1.7, 1.05)
 	_churn(zx - 2.2, 0.0, -1.5, 0.9)
-	_churn(zx + 3.4, 0.0, -0.75, 0.95)
+	_churn(zx + 4.15, 0.0, -0.55, 0.95)
 	# ---- cow in the stall (left, at 328.3)
-	_cow_3d(zx - 1.12, -1.05, 0.42)
-	for px in [-3.25, -0.35]:
+	_cow_3d(zx + 2.1, -1.3, 3.30)
+	for px in [0.95, 3.30]:
 		_box(Vector3(0.16, 1.6, 0.16), Vector3(zx + px, 0.80, -2.35), _mat(Color("#6b4a33"), 0.9), true)
-	_box(Vector3(3.1, 0.11, 0.09), Vector3(zx - 1.8, 1.25, -2.35), _mat(Color("#7a5636"), 0.9), false)
-	_box(Vector3(3.1, 0.09, 0.08), Vector3(zx - 1.8, 0.78, -2.35), _mat(Color("#7a5636"), 0.9), false)
-	_box(Vector3(1.5, 0.32, 0.85), Vector3(zx - 1.9, 0.16, -2.8), _mat(Color("#c9b06a"), 0.95), true)
-	_box(Vector3(1.1, 0.22, 0.8), Vector3(zx - 0.45, 0.11, -1.7), _mat(Color("#c9b06a"), 0.95), true)
+	_box(Vector3(2.7, 0.11, 0.09), Vector3(zx + 2.12, 1.25, -2.35), _mat(Color("#7a5636"), 0.9), false)
+	_box(Vector3(2.7, 0.09, 0.08), Vector3(zx + 2.12, 0.78, -2.35), _mat(Color("#7a5636"), 0.9), false)
+	_box(Vector3(1.5, 0.32, 0.85), Vector3(zx + 3.3, 0.16, -2.95), _mat(Color("#c9b06a"), 0.95), true)
+	_box(Vector3(1.1, 0.22, 0.8), Vector3(zx + 1.15, 0.11, -2.6), _mat(Color("#c9b06a"), 0.95), true)
 	_cyl_p(self, 0.26, 0.30, 0.34, Vector3(zx - 3.5, 0.17, -1.2), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, true, 14)
 	# strings of onions / garlic + lantern hanging from the beam
 	for hx in [2.9, 3.2, -0.6]:

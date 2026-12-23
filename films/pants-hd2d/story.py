@@ -187,7 +187,7 @@ SHOTS = [
                A('wife_house', 0.7, 0.82, -24, face=SIDE, clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6), clip('head_turn', 0.40, {'yaw': -30}, out=6)])]),
     # ---------------- L8: الشمس؟ ولا عين وصابتهم؟
     dict(line=8, w=(43, 44), zone=300,
-         cam=dict(tx=299.8, ty=7.6, fov=46, cy=0.9, hw=2.6, za=0.5, k0=K(tdy=0.9), k1=K(tdy=-0.9), shake=0.4),
+         cam=dict(tx=299.2, ty=4.4, fov=44, cy=0.85, hw=3.0, za=0.5, k0=K(tdy=0.75, dscale=1.02), k1=K(tdy=-0.75, dscale=1.0), shake=0.4),
          cast=[]),
     dict(line=8, w=(45, 46), zone=300,
          cam=dict(tx=299.5, ty=2.9, fov=33, cy=3.05, hw=1.55, za=0.55, k0=K(dscale=1.1), k1=K(dscale=1.0), shake=1.2),
@@ -299,7 +299,7 @@ SHOTS = [
                  clips=[clip('hand_to_temple', 0.05, {'side': 'R', 'hold': 16, 'down': True}, out=4)])]),
     # ---------------- L22: وتسيب وراها مادة مستخبية جوه خيوط القماش
     dict(line=22, w=(105, 108), zone=240,
-         cam=dict(tx=239.2, ty=2.2, fov=34, cy=2.8, hw=2.0, za=-0.6, k0=K(dx=-0.45, dscale=1.04), k1=K(dx=0.45, dscale=1.0)),
+         cam=dict(tx=239.15, ty=2.2, fov=34, cy=2.8, hw=2.2, za=-0.6, k0=K(dx=-0.45, dscale=1.04), k1=K(dx=0.45, dscale=1.0)),
          cast=[A('richard_house', -0.2, 0.9, 15, face=WORRY, clips=[clip('lean_over', 0.1, {'deg': 18}, hold=0.5, out=6)]),
                A('wife_house', 0.55, 1.0, -20, face=('wide', 'up', 'frown'), clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
     # L22: macro on the cloth
@@ -390,9 +390,9 @@ SHOTS = [
          cam=dict(tx=299.5, ty=0.86, fov=29, cy=0.95, hw=0.74, za=2.0, k0=K(dscale=1.12), k1=K(dscale=0.9)),
          cast=[]),
     dict(line=34, w=(156, 157), zone=300,
-         cam=dict(tx=300.0, ty=2.3, fov=41, cy=2.6, hw=3.3, za=0.5, k0=K(dscale=0.8, tdy=-0.5), k1=K(dscale=1.15, tdy=0.3)),
-         cast=[A('richard_past', 0.9, -0.2, 8, face=('open', 'up', 'smile'), clips=[clip('akimbo', 0.2, {'side': 'both'}, out=6)]),
-               A('neighbour_past', 1.9, 0.0, -10, face=('open', 'up', 'smile'), clips=[clip('akimbo', 0.3, {'side': 'both'}, out=6)])]),
+         cam=dict(tx=300.15, ty=2.35, fov=40, cy=2.5, hw=2.55, za=0.5, k0=K(dscale=0.86, tdy=-0.35), k1=K(dscale=1.08, tdy=0.25)),
+         cast=[A('richard_past', -0.38, -0.1, 8, face=('open', 'up', 'smile'), clips=[clip('akimbo', 0.2, {'side': 'both'}, out=6)]),
+               A('neighbour_past', 0.55, 0.05, -10, face=('open', 'up', 'smile'), clips=[clip('akimbo', 0.3, {'side': 'both'}, out=6)])]),
 ]
 
 

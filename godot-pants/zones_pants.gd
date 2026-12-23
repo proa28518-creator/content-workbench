@@ -352,6 +352,9 @@ func _build_zone_240() -> void:
 	fx_vis.append({"items": [{"m": boom1, "b": 1.0}], "t0": 49.14, "t1": 49.62, "speed": 8.0, "phase": 0.3})
 	var boom2 := _halo_fx(Vector3(zx - 0.95, 2.1, -1.4), Vector2(9.5, 9.5), Color("#ff9a3c"), 0.0, "static", 1.0, 0.0)
 	fx_vis.append({"items": [{"m": boom2, "b": 0.72}], "t0": 49.14, "t1": 49.85, "speed": 6.0, "phase": 0.9})
+	_puffs([[zx - 1.25, 1.85, -1.35, 2.6, 2.8], [zx - 0.65, 1.95, -1.30, 2.8, 3.0], [zx - 1.05, 2.65, -1.25, 2.4, 2.5], [zx - 0.75, 1.25, -1.20, 2.2, 2.3]], Color("#ffb24a"), 0.92, 49.14, 49.80)
+	_puffs([[zx - 1.15, 1.75, -1.30, 1.8, 1.9], [zx - 0.85, 2.20, -1.25, 1.7, 1.8], [zx - 1.0, 1.05, -1.20, 1.6, 1.5]], Color("#ffe890"), 0.90, 49.14, 49.70)
+	_puffs([[zx - 1.0, 3.1, -1.2, 2.0, 2.0], [zx - 0.6, 3.7, -1.2, 2.4, 2.2], [zx - 1.2, 4.2, -1.2, 2.0, 2.0]], Color("#8a8a8c"), 0.55, 49.35, 50.5)
 	var boom3 := _halo_fx(Vector3(zx - 0.7, 2.6, -1.2), Vector2(6.0, 5.0), Color("#c8c2ba"), 0.0, "static", 1.0, 0.0)
 	fx_vis.append({"items": [{"m": boom3, "b": 0.5}], "t0": 49.24, "t1": 50.35, "speed": 3.2, "phase": 0.2})
 	var bits := Node3D.new()
@@ -648,12 +651,12 @@ func _ragwort(abs_x: float, y: float, cz: float, sc: float, parent: Node = null)
 	par.add_child(piv)
 	var sm := _mat(Color("#5a8a3a"), 0.9)
 	_cyl_p(piv, 0.014 * sc, 0.016 * sc, 0.78 * sc, Vector3(abs_x, y + 0.39 * sc, cz), sm, Vector3.ZERO, false, 5)
-	_cyl_p(piv, 0.26 * sc, 0.26 * sc, 0.024, Vector3(abs_x, y + 0.84 * sc, cz), _mat(Color("#e8b21e"), 0.7, Color("#f2c020"), 0.06), Vector3(PI * 0.5, 0, 0), false, 14)
-	_cyl_p(piv, 0.10 * sc, 0.10 * sc, 0.05 * sc, Vector3(abs_x, y + 0.88 * sc, cz), _mat(Color("#f7d040"), 0.8), Vector3.ZERO, false, 12)
-	for a in [0.0, 1.05, 2.1, 3.14, 4.19, 5.24]:
-		_box_p(piv, Vector3(0.16 * sc, 0.04 * sc, 0.12 * sc), Vector3(abs_x + cos(a) * 0.20 * sc, y + 0.80 * sc, cz + sin(a) * 0.16 * sc), _mat(Color("#f2c020"), 0.85), false)
-	_box_p(piv, Vector3(0.30 * sc, 0.02, 0.12 * sc), Vector3(abs_x + 0.14 * sc, y + 0.34 * sc, cz), sm, false, Vector3(0, 0, 0.5))
-	_box_p(piv, Vector3(0.24 * sc, 0.02, 0.10 * sc), Vector3(abs_x - 0.12 * sc, y + 0.22 * sc, cz), sm, false, Vector3(0, 0, -0.5))
+	_cyl_p(piv, 0.30 * sc, 0.30 * sc, 0.024, Vector3(abs_x, y + 0.84 * sc, cz), _mat(Color("#e8b21e"), 0.7, Color("#f2c020"), 0.06), Vector3(PI * 0.5, 0, 0), false, 16)
+	for a in [0.0, 0.9, 1.8, 2.7, 3.6, 4.5, 5.4]:
+		_sphere_p(piv, 0.085 * sc, Vector3(abs_x + cos(a) * 0.19 * sc, y + 0.82 * sc, cz + sin(a) * 0.15 * sc), _mat(Color("#f7c62a"), 0.8), Vector3(1.0, 0.45, 1.0), false)
+	_sphere_p(piv, 0.07 * sc, Vector3(abs_x, y + 0.90 * sc, cz), _mat(Color("#ffe070"), 0.8), Vector3(1.0, 0.5, 1.0), false)
+	_box_p(piv, Vector3(0.26 * sc, 0.02, 0.09 * sc), Vector3(abs_x + 0.13 * sc, y + 0.34 * sc, cz), sm, false, Vector3(0, 0, 0.6))
+	_box_p(piv, Vector3(0.20 * sc, 0.02, 0.08 * sc), Vector3(abs_x - 0.11 * sc, y + 0.22 * sc, cz), sm, false, Vector3(0, 0, -0.6))
 	return piv
 
 func _cow_3d(abs_x: float, cz: float, yaw: float) -> void:
@@ -898,9 +901,21 @@ func _build_field(zx: float, dusk: bool) -> void:
 	for bx in range(-4, 5):
 		_cyl_p(self, 0.05, 0.05, 0.46, Vector3(rig_x - 4.4 + (float(bx) + 4.0) * 1.1, 1.0, -0.2), _mat(Color("#c9c2b2"), 0.6), Vector3.ZERO, false, 6)
 		_halo_fx(Vector3(rig_x - 4.4 + (float(bx) + 4.0) * 1.1, 0.78, -0.15), Vector2(1.3, 1.7), Color("#e0f0f6") if not dusk else Color("#ffe2c0"), 0.13, "pulse", 1.25, float(bx))
-	# mist sheets drifting downwind (additive halos)
+	# visible mist puffs falling from the boom (white-blue puffs, stronger than the old faint sheets)
+	_puffs([[rig_x - 4.2, 0.80, -0.1, 1.5, 1.6], [rig_x - 3.2, 0.78, -0.1, 1.7, 1.8], [rig_x - 2.2, 0.78, -0.1, 1.8, 1.9], [rig_x - 1.2, 0.80, -0.1, 1.9, 2.0], [rig_x - 0.2, 0.80, -0.1, 1.9, 2.0], [rig_x + 0.8, 0.80, -0.1, 1.8, 1.9], [rig_x + 1.8, 0.80, -0.1, 1.7, 1.8], [rig_x + 2.8, 0.80, -0.1, 1.5, 1.6]], Color("#f2fbff") if not dusk else Color("#ffe8c8"), 0.62, 0.0, 999.0)
+	_puffs([[rig_x - 3.6, 0.45, 0.1, 1.5, 1.3], [rig_x - 1.8, 0.45, 0.1, 1.6, 1.4], [rig_x + 0.0, 0.45, 0.1, 1.6, 1.4], [rig_x + 1.8, 0.45, 0.1, 1.5, 1.3]], Color("#ffffff") if not dusk else Color("#fff0d8"), 0.50, 0.0, 999.0)
 	for i in range(9):
 		_halo_fx(Vector3(rig_x - 6.0 + float(i) * 1.7, 0.95 + float(i % 3) * 0.28, 0.5 + float(i % 2) * 0.7), Vector2(4.2, 2.2), Color("#d8ecf4") if not dusk else Color("#ffe8cc"), 0.085, "pulse", 0.72 + float(i) * 0.05, float(i))
+	# the sprayed trousers on a wooden rack (visible for shot 34 only: 36.45 - 37.65 s)
+	var rack := Node3D.new()
+	add_child(rack)
+	_box_p(rack, Vector3(0.10, 2.7, 0.10), Vector3(zx - 0.55, 1.35, -0.95), _mat(Color("#6b4a33"), 0.9), true)
+	_box_p(rack, Vector3(0.10, 2.7, 0.10), Vector3(zx + 0.75, 1.35, -0.95), _mat(Color("#6b4a33"), 0.9), true)
+	_box_p(rack, Vector3(1.38, 0.08, 0.08), Vector3(zx + 0.10, 2.66, -0.95), _mat(Color("#6b4a33"), 0.9), false)
+	var tr_rack := _trousers_3d(zx + 0.05, 2.60, -0.88, 0.95)
+	rack.add_child(tr_rack)
+	_fx_node(rack, 36.45, 37.65)
+	_puffs([[zx + 0.05, 2.05, -0.80, 1.5, 1.6], [zx + 0.05, 2.65, -0.80, 1.35, 1.45], [zx + 0.05, 3.20, -0.80, 1.1, 1.2]], Color("#ffffff") if not dusk else Color("#ffe8cc"), 0.55, 36.45, 37.65)
 	# small farmhouse + fence at the edges
 	_box(Vector3(3.4, 2.7, 3.0), Vector3(zx - 10.0, 1.35, -9.6), _mat(Color("#c9b490") if not dusk else Color("#5a4a4a"), 0.95), true)
 	_box(Vector3(3.9, 0.28, 3.4), Vector3(zx - 10.0, 2.85, -9.6), _mat(Color("#5a4030") if not dusk else Color("#302a32"), 0.95), true)
@@ -978,11 +993,11 @@ func _build_zone_420() -> void:
 	_cyl_p(self, 0.025, 0.03, 1.35, Vector3(zx + 4.72, 0.68, -1.7), _mat(Color("#8a6a44"), 0.9), Vector3(0, 0, 0.16), false, 8)
 	_box(Vector3(0.44, 0.20, 0.10), Vector3(zx + 4.85, 0.06, -1.7), _mat(Color("#c9a24a"), 0.9), false)
 	# hanging scales + strings of goods from the ceiling beam
-	_box(Vector3(0.95, 0.05, 0.07), Vector3(zx - 0.6, 4.95, -2.2), _mat(Color("#5a4a30"), 0.85), false)
-	_segment(Vector3(zx - 1.0, 4.93, -2.2), Vector3(zx - 1.0, 4.55, -2.2), 0.012, _mat(Color("#8a8a92"), 0.6), false)
-	_cyl_p(self, 0.19, 0.0, 0.10, Vector3(zx - 1.0, 4.50, -2.2), _mat(Color("#b8b2a2"), 0.5, Color(0, 0, 0), 0.0, 0.5), Vector3.ZERO, false, 14)
-	_segment(Vector3(zx - 0.2, 4.93, -2.2), Vector3(zx - 0.2, 4.58, -2.2), 0.012, _mat(Color("#8a8a92"), 0.6), false)
-	_disc(zx - 0.2, 4.54, -2.2, 0.17, Color("#b8b2a2"), Color(0, 0, 0), 0.0, 16)
+	_box(Vector3(0.95, 0.05, 0.07), Vector3(zx - 3.55, 4.95, -2.2), _mat(Color("#5a4a30"), 0.85), false)
+	_segment(Vector3(zx - 3.95, 4.93, -2.2), Vector3(zx - 3.95, 4.55, -2.2), 0.012, _mat(Color("#8a8a92"), 0.6), false)
+	_cyl_p(self, 0.19, 0.0, 0.10, Vector3(zx - 3.95, 4.50, -2.2), _mat(Color("#b8b2a2"), 0.5, Color(0, 0, 0), 0.0, 0.5), Vector3.ZERO, false, 14)
+	_segment(Vector3(zx - 3.15, 4.93, -2.2), Vector3(zx - 3.15, 4.58, -2.2), 0.012, _mat(Color("#8a8a92"), 0.6), false)
+	_disc(zx - 3.15, 4.54, -2.2, 0.17, Color("#b8b2a2"), Color(0, 0, 0), 0.0, 16)
 	for hx in [1.6, 1.95, 3.4]:
 		_cyl_p(self, 0.012, 0.012, 0.45, Vector3(zx + hx, 4.90, -2.5), _mat(Color("#5a4a30"), 0.9), Vector3.ZERO, false, 5)
 		for k in 3:

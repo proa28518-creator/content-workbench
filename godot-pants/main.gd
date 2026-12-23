@@ -1722,6 +1722,18 @@ func _specks(abs_x: float, y: float, cz: float, n: int, spread: float, col: Colo
 		items.append({"m": m, "b": a})
 	fx_vis.append({"items": items, "t0": t0, "t1": t1, "speed": 4.2, "phase": 0.3})
 
+func _puffs(pts: Array, col: Color, a: float, t0: float, t1: float) -> void:
+	var items := []
+	for i in pts.size():
+		var q: Array = pts[i]
+		var m := _halo_fx(Vector3(float(q[0]), float(q[1]), float(q[2])), Vector2(float(q[3]), float(q[4])), col, 0.0, "static", 1.0, 0.0)
+		items.append({"m": m, "b": a * (0.82 + 0.08 * float(i % 3))})
+	fx_vis.append({"items": items, "t0": t0, "t1": t1, "speed": 2.4, "phase": 0.3})
+
+func _flame(abs_x: float, base_y: float, cz: float, sc: float, parent: Node) -> void:
+	_cyl_p(parent, 0.03 * sc, 0.24 * sc, 0.95 * sc, Vector3(abs_x, base_y + 0.46 * sc, cz), _mat(Color("#ff6a1e"), 0.5, Color("#ff7a22"), 2.2), Vector3.ZERO, false, 10)
+	_cyl_p(parent, 0.02 * sc, 0.15 * sc, 0.62 * sc, Vector3(abs_x, base_y + 0.36 * sc, cz + 0.04), _mat(Color("#ffd24a"), 0.5, Color("#ffdf70"), 2.6), Vector3.ZERO, false, 8)
+
 func _fx_node(node: Node3D, t0: float, t1: float) -> void:
 	fx_vis.append({"items": [{"n": node}], "t0": t0, "t1": t1, "speed": 1.0, "phase": 0.0})
 
@@ -1981,15 +1993,10 @@ func _build_zone_270() -> void:
 	_cloth_panel(zx + 2.35, 3.26, line_z + 0.12, 0.85, 1.15, Color("#b8403a"))
 	for gx in [-2.1, -1.05, -0.15, 1.0, 2.35]:
 		_box(Vector3(0.05, 0.18, 0.05), Vector3(zx + gx, 3.24, line_z + 0.08), _mat(Color("#c9b48a"), 0.8), false)
-	var smoke2 := _halo_fx(Vector3(zx - 2.1, 2.95, line_z + 0.16), Vector2(2.2, 2.9), Color("#dfe4ee"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": smoke2, "b": 0.62}], "t0": 10.38, "t1": 13.45, "speed": 1.6, "phase": 0.2})
-	var smoke2b := _halo_fx(Vector3(zx - 1.72, 3.55, line_z + 0.16), Vector2(1.7, 2.1), Color("#e8ecf4"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": smoke2b, "b": 0.42}], "t0": 10.55, "t1": 13.45, "speed": 2.4, "phase": 0.9})
-	# steam when the spray water dries off (37.65 - 39.5): bigger and brighter than the smoke
-	var steam1 := _halo_fx(Vector3(zx - 2.1, 2.85, line_z + 0.18), Vector2(2.0, 2.6), Color("#f4f8fc"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": steam1, "b": 0.62}], "t0": 37.65, "t1": 39.55, "speed": 2.0, "phase": 0.5})
-	var steam2 := _halo_fx(Vector3(zx - 1.8, 3.35, line_z + 0.18), Vector2(1.5, 1.9), Color("#f4fbff"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": steam2, "b": 0.46}], "t0": 37.75, "t1": 39.55, "speed": 2.6, "phase": 1.2})
+	_puffs([[zx - 2.05, 2.85, line_z + 0.14, 1.25, 1.35], [zx - 2.22, 3.40, line_z + 0.14, 1.35, 1.45], [zx - 1.92, 3.95, line_z + 0.14, 1.15, 1.25], [zx - 2.12, 4.50, line_z + 0.14, 0.95, 1.05], [zx - 1.85, 5.00, line_z + 0.14, 0.75, 0.85]], Color("#c2c8d2"), 0.72, 10.38, 13.45)
+	# steam when the spray water dries off (37.65 - 39.5): brighter white puffs
+	_puffs([[zx - 2.05, 2.95, line_z + 0.14, 1.35, 1.45], [zx - 2.26, 3.55, line_z + 0.14, 1.30, 1.40], [zx - 1.88, 4.15, line_z + 0.14, 1.15, 1.25], [zx - 2.10, 4.72, line_z + 0.14, 0.95, 1.05], [zx - 1.88, 5.25, line_z + 0.14, 0.78, 0.88]], Color("#ffffff"), 0.80, 37.65, 39.55)
+	_puffs([[zx - 2.05, 2.65, line_z + 0.14, 1.1, 1.0], [zx - 1.82, 3.15, line_z + 0.14, 0.9, 0.95]], Color("#fff0d0"), 0.55, 37.70, 39.55)
 	# laundry tub, basket, chopping block + axe, bucket, barrel, wheelbarrow
 	_cyl_p(self, 0.55, 0.46, 0.62, Vector3(zx - 2.9, 0.32, 0.6), _mat(Color("#8a8a92"), 0.55), Vector3.ZERO, true, 18)
 	_cyl_p(self, 0.50, 0.50, 0.05, Vector3(zx - 2.9, 0.56, 0.6), _mat(Color("#c9d8e0"), 0.2, Color(0, 0, 0), 0.0, 0.2), Vector3.ZERO, false, 18)
@@ -2144,17 +2151,18 @@ func _build_zone_300() -> void:
 	for s in [[-0.5, 2.0, 1.35], [-0.86, 2.22, 1.1], [-0.2, 1.78, 1.05], [-1.6, 1.5, 1.5], [1.1, 1.6, 1.6], [2.4, 1.2, 1.3], [-2.6, 1.0, 1.2], [0.4, 0.5, 1.2]]:
 		_ragwort(zx + float(s[0]), 0.0, float(s[1]), float(s[2]), g2)
 	_fx_node(g2, 51.55, 999.0)
-	# fire on farmer_a at 7.3 s (set at x 300.85, z 0.5): big glow behind him + flames either side + smoke above
-	var fire0 := _halo_fx(Vector3(300.85, 1.75, 0.30), Vector2(4.6, 5.0), Color("#ff8a34"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fire0, "b": 0.55}], "t0": 7.05, "t1": 8.55, "speed": 6.0, "phase": 0.2})
-	var fire1 := _halo_fx(Vector3(301.45, 1.35, 0.30), Vector2(1.8, 2.4), Color("#ff7a2a"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fire1, "b": 0.95}], "t0": 7.05, "t1": 8.55, "speed": 7.5, "phase": 0.2})
-	var fire2 := _halo_fx(Vector3(300.25, 1.05, 0.30), Vector2(1.6, 2.0), Color("#ffd070"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fire2, "b": 0.90}], "t0": 7.05, "t1": 8.55, "speed": 9.0, "phase": 1.1})
-	var fire3 := _halo_fx(Vector3(301.15, 2.55, 0.30), Vector2(1.4, 1.8), Color("#ffe890"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fire3, "b": 0.80}], "t0": 7.10, "t1": 8.55, "speed": 10.0, "phase": 0.6})
-	var fsmoke := _halo_fx(Vector3(300.85, 3.55, 0.25), Vector2(2.8, 2.8), Color("#d8d2ca"), 0.0, "static", 1.0, 0.0)
-	fx_vis.append({"items": [{"m": fsmoke, "b": 0.50}], "t0": 7.15, "t1": 8.75, "speed": 3.0, "phase": 0.5})
+	# fire on farmer_a at 7.3 s (set at x 300.85, z 0.5): flames around his legs + glow behind + smoke puffs above
+	var firegrp := Node3D.new()
+	add_child(firegrp)
+	_flame(301.50, 0.10, 0.30, 1.05, firegrp)
+	_flame(301.28, 0.10, 0.36, 0.80, firegrp)
+	_flame(300.24, 0.10, 0.30, 0.95, firegrp)
+	_flame(300.10, 0.10, 0.22, 0.65, firegrp)
+	_flame(301.72, 0.10, 0.18, 0.60, firegrp)
+	_fx_node(firegrp, 7.05, 8.58)
+	var fire0 := _halo_fx(Vector3(300.85, 1.75, 0.30), Vector2(3.8, 4.2), Color("#ff8a34"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": fire0, "b": 0.42}], "t0": 7.05, "t1": 8.55, "speed": 6.0, "phase": 0.2})
+	_puffs([[300.85, 3.45, 0.30, 1.25, 1.25], [300.65, 4.05, 0.30, 1.40, 1.40], [300.95, 4.65, 0.30, 1.15, 1.20], [300.70, 5.25, 0.30, 0.9, 0.95]], Color("#c8ccd4"), 0.72, 7.15, 8.75)
 	# cows grazing in the middle distance
 	_cow_3d(zx - 4.4, -1.4, 0.5)
 	_cow_3d(zx + 5.2, -2.2, 0.2)
@@ -2239,13 +2247,13 @@ func _build_zone_330() -> void:
 	_churn(zx - 2.2, 0.0, -1.5, 0.9)
 	_churn(zx + 3.4, 0.0, -0.75, 0.95)
 	# ---- cow in the stall (left, at 328.3)
-	_cow_3d(zx - 1.45, -1.05, 0.42)
+	_cow_3d(zx - 1.12, -1.05, 0.42)
 	for px in [-3.25, -0.35]:
 		_box(Vector3(0.16, 1.6, 0.16), Vector3(zx + px, 0.80, -2.35), _mat(Color("#6b4a33"), 0.9), true)
 	_box(Vector3(3.1, 0.11, 0.09), Vector3(zx - 1.8, 1.25, -2.35), _mat(Color("#7a5636"), 0.9), false)
 	_box(Vector3(3.1, 0.09, 0.08), Vector3(zx - 1.8, 0.78, -2.35), _mat(Color("#7a5636"), 0.9), false)
 	_box(Vector3(1.5, 0.32, 0.85), Vector3(zx - 1.9, 0.16, -2.8), _mat(Color("#c9b06a"), 0.95), true)
-	_box(Vector3(1.1, 0.22, 0.8), Vector3(zx - 0.75, 0.11, -1.6), _mat(Color("#c9b06a"), 0.95), true)
+	_box(Vector3(1.1, 0.22, 0.8), Vector3(zx - 0.45, 0.11, -1.7), _mat(Color("#c9b06a"), 0.95), true)
 	_cyl_p(self, 0.26, 0.30, 0.34, Vector3(zx - 3.5, 0.17, -1.2), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, true, 14)
 	# strings of onions / garlic + lantern hanging from the beam
 	for hx in [2.9, 3.2, -0.6]:

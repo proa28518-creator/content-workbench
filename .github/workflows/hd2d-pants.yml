@@ -266,8 +266,8 @@ jobs:
           # plate and character layer sheets (every 110th frame; tile size follows the frame count)
           read PCOL PROW PN < <(python3 -c "import math;n=max(1,math.ceil($TOTAL/110));c=min(5,n);r=math.ceil(n/c);print(c,r,n)")
           echo "layer sheets: $PN frames, ${PCOL}x${PROW}"
-          ffmpeg -y -framerate "$FPS" -i out/plate/plate%08d.png -vf "select='not(mod(n,110))',scale=216:384,tile=${PCOL}x${PROW}" -frames:v 1 -q:v 3 out/sheets/plate.jpg
-          ffmpeg -y -framerate "$FPS" -i out/chars/f_%05d.png -vf "select='not(mod(n,110))',scale=216:384,tile=${PCOL}x${PROW}" -frames:v 1 -q:v 3 out/sheets/chars.jpg
+          ffmpeg -y -framerate "$FPS" -i out/plate/plate%08d.png -vf "select='not(mod(n,110))',scale=216:384,tile=${PCOL}x${PROW}" -frames:v 1 -q:v 3 -update 1 out/sheets/plate.jpg
+          ffmpeg -y -framerate "$FPS" -i out/chars/f_%05d.png -vf "select='not(mod(n,110))',scale=216:384,tile=${PCOL}x${PROW}" -frames:v 1 -q:v 3 -update 1 out/sheets/chars.jpg
 
           # one key frame per shot (mid-shot time from film camera.json)
           python3 - <<'PY' > out/key_times.txt
@@ -277,8 +277,17 @@ jobs:
               print(i + 1, round((s['t0'] + s['t1']) / 2, 3), round(s['t0'], 3), round(s['t1'], 3))
           PY
           while read n mid t0 t1; do
-            ffmpeg -y -ss "$mid" -i "out/$OUT_NAME.mp4" -frames:v 1 -q:v 2 "out/keys/shot_$(printf %02d "$n").jpg" > /dev/null 2>&1 || echo "key $n failed"
+            out="out/keys/shot_$(printf %02d "$n").jpg"
+            ffmpeg -y -ss "$mid" -i "out/$OUT_NAME.mp4" -frames:v 1 -q:v 2 "$out" > /dev/null 2>&1 || \
+            ffmpeg -y -ss "$mid" -i "out/$OUT_NAME.mp4" -frames:v 1 -q:v 2 "$out" > /dev/null 2>&1 || echo "key $n failed"
           done < out/key_times.txt
+          # keep the key set complete for the QA sheets (a missing key falls back to its neighbour shot)
+          N=$(wc -l < out/key_times.txt)
+          for n in $(seq 1 "$N"); do
+            f="out/keys/shot_$(printf %02d "$n").jpg"
+            [ -s "$f" ] && continue
+            for m in $(seq "$n" -1 1) ; do g="out/keys/shot_$(printf %02d "$m").jpg"; if [ -s "$g" ]; then cp "$g" "$f"; echo "key $n filled from $m"; break; fi; done
+          done
           echo "keys: $(ls out/keys | wc -l)"
 
           # per-shot QA sheets: groups of 6 (3 x 2); pad the last group so the tile is always complete

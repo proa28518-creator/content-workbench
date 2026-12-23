@@ -205,8 +205,8 @@ SHOTS = [
                  clips=[clip('lean_over', 0.08, {'deg': 24}, hold=0.45, out=6)])]),
     # ---------------- L10: بس الزهرة دي كانت بتسمم البقر
     dict(line=10, w=(54, 56), zone=330,
-         cam=dict(tx=330.95, ty=2.05, fov=36, cy=2.75, hw=2.3, za=0.5, k0=K(dscale=1.08), k1=K(dscale=1.0)),
-         cast=[A('richard_dairy', 0.35, 0.35, 28, face=('wide', 'worried', 'o'), clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
+         cam=dict(tx=329.55, ty=2.05, fov=36, cy=2.75, hw=2.45, za=0.5, k0=K(dscale=1.08), k1=K(dscale=1.0)),
+         cast=[A('richard_dairy', 0.9, 0.35, -28, face=('wide', 'worried', 'o'), clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
     # L10: worried two-shot
     dict(line=10, w=(57, 59), zone=330,
          cam=dict(tx=329.9, ty=2.9, fov=34, cy=3.05, hw=1.75, za=0.6, k0=K(dscale=1.12), k1=K(dscale=1.0)),
@@ -226,8 +226,8 @@ SHOTS = [
                  clips=[clip('shock_pop', 0.10, {'body': True, 'eyes': 'wide'}, out=4), clip('akimbo', 0.16, {'side': 'both'}, out=6)])]),
     # ---------------- L13: ما هو أكل عيشهم كله من اللبن
     dict(line=13, w=(66, 69), zone=330,
-         cam=dict(tx=329.95, ty=1.6, fov=32, cy=1.5, hw=1.75, za=-1.5, k0=K(dx=-0.55, dscale=1.04), k1=K(dx=0.45, dscale=1.0)),
-         cast=[A('richard_dairy', 1.4, -1.25, -15, face=('sad', 'worried', 'flat'), clips=[clip('akimbo', 0.1, {'side': 'both'}, out=6)])]),
+         cam=dict(tx=330.6, ty=1.6, fov=32, cy=1.5, hw=1.7, za=-1.5, k0=K(dx=-0.45, dscale=1.04), k1=K(dx=0.35, dscale=1.0)),
+         cast=[A('richard_dairy', 1.4, -1.25, -20, face=('sad', 'worried', 'flat'), clips=[clip('akimbo', 0.1, {'side': 'both'}, out=6)])]),
     # L13: the churns mean everything
     dict(line=13, w=(70, 72), zone=330,
          cam=dict(tx=330.05, ty=2.7, fov=33, cy=3.0, hw=1.55, za=0.45, k0=K(dscale=1.12), k1=K(dscale=1.0)),

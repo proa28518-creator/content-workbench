@@ -2261,13 +2261,12 @@ func _build_zone_330() -> void:
 	_churn(zx - 2.2, 0.0, -1.5, 0.9)
 	_churn(zx + 4.15, 0.0, -0.55, 0.95)
 	# ---- cow in the stall (left, at 328.3)
-	_cow_3d(zx + 2.1, -1.3, 3.30)
-	for px in [0.95, 3.30]:
-		_box(Vector3(0.16, 1.6, 0.16), Vector3(zx + px, 0.80, -2.35), _mat(Color("#6b4a33"), 0.9), true)
-	_box(Vector3(2.7, 0.11, 0.09), Vector3(zx + 2.12, 1.25, -2.35), _mat(Color("#7a5636"), 0.9), false)
-	_box(Vector3(2.7, 0.09, 0.08), Vector3(zx + 2.12, 0.78, -2.35), _mat(Color("#7a5636"), 0.9), false)
-	_box(Vector3(1.5, 0.32, 0.85), Vector3(zx + 3.3, 0.16, -2.95), _mat(Color("#c9b06a"), 0.95), true)
-	_box(Vector3(1.1, 0.22, 0.8), Vector3(zx + 1.15, 0.11, -2.6), _mat(Color("#c9b06a"), 0.95), true)
+	_cow_3d(zx - 2.4, -1.4, 0.42)
+	for px in [-3.65, -1.15]:
+		_box(Vector3(0.16, 1.6, 0.16), Vector3(zx + px, 0.80, -2.15), _mat(Color("#6b4a33"), 0.9), true)
+	_box(Vector3(2.6, 0.11, 0.09), Vector3(zx - 2.4, 1.25, -2.15), _mat(Color("#7a5636"), 0.9), false)
+	_box(Vector3(2.6, 0.09, 0.08), Vector3(zx - 2.4, 0.78, -2.15), _mat(Color("#7a5636"), 0.9), false)
+	_box(Vector3(1.5, 0.32, 0.85), Vector3(zx - 3.6, 0.16, -2.85), _mat(Color("#c9b06a"), 0.95), true)
 	_cyl_p(self, 0.26, 0.30, 0.34, Vector3(zx - 3.5, 0.17, -1.2), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, true, 14)
 	# strings of onions / garlic + lantern hanging from the beam
 	for hx in [2.9, 3.2, -0.6]:

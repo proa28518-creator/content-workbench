@@ -102,6 +102,28 @@ func _fence(zx: float, x0: float, x1: float, cz: float, h: float, col: Color, st
 	_box(Vector3(x1 - x0 + 0.2, 0.06, 0.06), Vector3(zx + (x0 + x1) * 0.5, h * 0.80, cz), _mat(col, 0.92), false)
 	_box(Vector3(x1 - x0 + 0.2, 0.06, 0.06), Vector3(zx + (x0 + x1) * 0.5, h * 0.48, cz), _mat(col, 0.92), false)
 
+func _sky_wall(abs_x: float, w: float, h: float, cy: float, cz: float, c_top: Color, c_mid: Color, c_bot: Color) -> void:
+	var n := 48
+	var img := Image.create(4, n, false, Image.FORMAT_RGB8)
+	for y in n:
+		var u := float(y) / float(n - 1)
+		var c: Color = c_top.lerp(c_mid, u * 2.0) if u < 0.5 else c_mid.lerp(c_bot, (u - 0.5) * 2.0)
+		for x in 4:
+			img.set_pixel(x, y, c)
+	var tex := ImageTexture.create_from_image(img)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
+	var mi := MeshInstance3D.new()
+	var q := QuadMesh.new()
+	q.size = Vector2(w, h)
+	q.material = m
+	mi.mesh = q
+	mi.position = Vector3(abs_x, cy, cz)
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+
 func _cloud(abs_x: float, y: float, cz: float, w: float, col: Color = Color("#ffffff")) -> void:
 	for i in 5:
 		var ox := (float(i) - 2.0) * w * 0.20
@@ -312,13 +334,15 @@ func _build_zone_240() -> void:
 	fx_vis.append({"items": [{"m": boom2, "b": 0.72}], "t0": 49.14, "t1": 49.85, "speed": 6.0, "phase": 0.9})
 	var boom3 := _halo_fx(Vector3(zx - 0.7, 2.6, -1.2), Vector2(6.0, 5.0), Color("#c8c2ba"), 0.0, "static", 1.0, 0.0)
 	fx_vis.append({"items": [{"m": boom3, "b": 0.5}], "t0": 49.24, "t1": 50.35, "speed": 3.2, "phase": 0.2})
-	var bits := []
+	var bits := Node3D.new()
+	add_child(bits)
 	for bi in 9:
 		var ang := float(bi) * 0.7
 		var bx := zx - 1.0 + cos(ang) * (0.5 + 0.25 * float(bi % 4))
 		var by := 1.4 + 0.35 * float(bi % 5)
 		var bz := -1.8 + sin(ang) * 0.5
-		_box(Vector3(0.20, 0.12, 0.10), Vector3(bx, by, bz), _mat(Color("#3f5aa8") if bi % 2 == 0 else Color("#2c3f78"), 0.9), false, Vector3(ang, ang * 1.3, ang * 0.7))
+		_box_p(bits, Vector3(0.20, 0.12, 0.10), Vector3(bx, by, bz), _mat(Color("#3f5aa8") if bi % 2 == 0 else Color("#2c3f78"), 0.9), false, Vector3(ang, ang * 1.3, ang * 0.7))
+	_fx_node(bits, 49.14, 50.05)
 	# ---- rug (centre-right), side lamp moved to the table, extra props
 	_box(Vector3(4.8, 0.03, 3.4), Vector3(zx + 0.8, 0.015, -1.45), _mat(Color("#7c2a28"), 0.95), false)
 	_box(Vector3(4.2, 0.035, 2.8), Vector3(zx + 0.8, 0.02, -1.45), _mat(Color("#b08a3a"), 0.95), false)
@@ -350,9 +374,8 @@ func _build_zone_240() -> void:
 func _build_zone_270() -> void:
 	var zx := 270.0
 	# sky wall + rolling hills + clouds + sun
-	_box(Vector3(60.0, 22.0, 0.4), Vector3(zx, 11.0, -24.0), _mat(Color("#a8ccd8"), 0.95), false)
-	_box(Vector3(60.0, 5.0, 0.4), Vector3(zx, 2.5, -23.6), _mat(Color("#d2e4e4"), 0.95), false)
-	_sun(zx + 11.0, 13.5, -23.0, 1.15, Color("#fff4d0"), Color("#fff0c8"), 0.45)
+	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"))
+	_sun(zx + 11.0, 13.5, -23.4, 1.15, Color("#fff4d0"), Color("#fff0c8"), 0.45)
 	_cloud(zx - 12.0, 12.0, -22.0, 5.0)
 	_cloud(zx - 2.0, 14.2, -22.5, 6.0)
 	_cloud(zx + 9.0, 12.6, -22.2, 4.4)
@@ -503,10 +526,8 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 # ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
-	_box(Vector3(52.0, 16.0, 0.4), Vector3(zx, 8.0, -18.0), _mat(Color("#a9cfd8"), 0.95), false)
-	_box(Vector3(60.0, 22.0, 0.4), Vector3(zx, 11.0, -24.0), _mat(Color("#a8ccd8"), 0.95), false)
-	_box(Vector3(60.0, 5.0, 0.4), Vector3(zx, 2.5, -23.6), _mat(Color("#d4e6e4"), 0.95), false)
-	_sun(zx - 3.0, 13.0, -23.0, 1.3, Color("#fff6d8"), Color("#fff2c8"), 0.5)
+	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"))
+	_sun(zx - 3.0, 13.0, -23.4, 1.3, Color("#fff6d8"), Color("#fff2c8"), 0.5)
 	_cloud(zx - 14.0, 12.4, -22.4, 5.2)
 	_cloud(zx - 4.0, 14.6, -22.8, 6.4)
 	_cloud(zx + 7.0, 12.8, -22.4, 4.6)
@@ -782,9 +803,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	var sky_hi := Color("#b4d6e2") if not dusk else Color("#3d3f6e")
 	var sky_mid := Color("#c8e0e2") if not dusk else Color("#b85a4a")
 	var sky_lo := Color("#dbeadb") if not dusk else Color("#ffb060")
-	_box(Vector3(64.0, 24.0, 0.4), Vector3(zx, 12.0, -26.0), _mat(sky_hi, 0.95), false)
-	_box(Vector3(60.0, 9.0, 0.4), Vector3(zx, 8.0, -25.4), _mat(sky_mid, 0.95), false)
-	_box(Vector3(60.0, 4.0, 0.4), Vector3(zx, 2.6, -24.8), _mat(sky_lo, 0.95), false)
+	_sky_wall(zx, 74.0, 28.0, 12.5, -26.0, sky_hi, sky_mid, sky_lo)
 	var hill_far := Color("#5f8a5a") if not dusk else Color("#4a4a5a")
 	var hill_mid := Color("#6b9a64") if not dusk else Color("#3f5a4c")
 	var hill_near := Color("#6f9664") if not dusk else Color("#39553f")
@@ -824,7 +843,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 			_box(Vector3(0.045, sh * (0.8 + 0.15 * float(b)), 0.045), Vector3(sxp + cos(ang) * 0.07, sh * 0.42, szp + sin(ang) * 0.07), _mat(scol if (i + b) % 2 == 0 else scol.lightened(0.12), 0.95), false, Vector3(0.1 * sin(ang), 0, 0.1 * cos(ang)))
 		_box(Vector3(0.06, 0.18, 0.06), Vector3(sxp, sh * 0.86, szp), _mat(Color("#d8c060") if not dusk else Color("#b89a52"), 0.9), false)
 	# a patch of ragwort in the crop (the flowers the spray will hit)
-	for rs in [[-0.55, 0.9, 1.0], [-0.3, 1.4, 0.9], [-0.85, 1.6, 1.05], [0.15, 1.0, 0.85], [-1.15, 1.1, 0.9], [0.45, 1.6, 0.8], [-0.65, 2.0, 0.95], [0.05, 2.2, 0.8]]:
+	for rs in [[-1.55, 0.9, 1.0], [-1.25, 1.4, 0.9], [-1.9, 1.6, 1.05], [-0.95, 1.05, 0.85], [-2.2, 1.1, 0.9], [-1.35, 1.9, 0.95], [-1.75, 2.2, 0.85], [-1.0, 1.7, 0.8]]:
 		_ragwort(zx + float(rs[0]), 0.0, float(rs[1]), float(rs[2]))
 	# ---- the sprayer cart: timber chassis, copper tank, boom, wheels
 	var rig_x := zx + 1.6

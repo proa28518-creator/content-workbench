@@ -110,9 +110,9 @@ SIDE = ('half', 'up', 'flat')
 SHOTS = [
     # ---------------- L1: بنطلون انفجر جوه البيت
     dict(line=1, w=(0, 1), zone=240,
-         cam=dict(tx=240.0, ty=2.8, fov=36, cy=3.0, hw=2.3, za=0.6, k0=K(dscale=1.14, df=1.5), k1=K(dscale=1.0)),
-         cast=[A('richard_house', -0.6, 0.6, 8, face=WF, clips=[clip('shock_pop', 0.28, {'body': True, 'eyes': 'wide'}, out=4), clip('react', 0.40, {'kind': 'recoil', 'hold': 14}, out=6)]),
-               A('wife_house', 0.45, 0.8, -10, face=WF, clips=[clip('shock_pop', 0.32, {'body': True, 'eyes': 'wide'}, out=4), clip('react', 0.46, {'kind': 'recoil', 'hold': 14}, out=6)])]),
+         cam=dict(tx=240.05, ty=2.8, fov=36, cy=3.0, hw=2.35, za=0.6, k0=K(dscale=1.14, df=1.5), k1=K(dscale=1.0)),
+         cast=[A('richard_house', -0.62, 0.6, 8, face=WF, clips=[clip('shock_pop', 0.28, {'body': True, 'eyes': 'wide'}, out=4), clip('react', 0.40, {'kind': 'recoil', 'hold': 14}, out=6)]),
+               A('wife_house', 0.12, 0.8, -10, face=WF, clips=[clip('shock_pop', 0.32, {'body': True, 'eyes': 'wide'}, out=4), clip('react', 0.46, {'kind': 'recoil', 'hold': 14}, out=6)])]),
     # L1: انفجر جوه البيت - insert on the trousers + flash
     dict(line=1, w=(2, 3), zone=240,
          cam=dict(tx=240.65, ty=3.35, fov=33, cy=2.8, hw=1.55, za=-4.3, k0=K(dscale=1.10), k1=K(dscale=0.92, roll=-1.5), shake=1.2),
@@ -301,7 +301,7 @@ SHOTS = [
     dict(line=22, w=(105, 108), zone=240,
          cam=dict(tx=239.2, ty=2.2, fov=34, cy=2.8, hw=2.0, za=-0.6, k0=K(dx=-0.45, dscale=1.04), k1=K(dx=0.45, dscale=1.0)),
          cast=[A('richard_house', -0.2, 0.9, 15, face=WORRY, clips=[clip('lean_over', 0.1, {'deg': 18}, hold=0.5, out=6)]),
-               A('wife_house', 0.75, 1.0, -20, face=('wide', 'up', 'frown'), clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
+               A('wife_house', 0.55, 1.0, -20, face=('wide', 'up', 'frown'), clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6)])]),
     # L22: macro on the cloth
     dict(line=22, w=(109, 111), zone=240,
          cam=dict(tx=238.85, ty=2.0, fov=30, cy=2.4, hw=0.85, za=-2.0, k0=K(dscale=1.12), k1=K(dscale=0.92), shake=0.3),

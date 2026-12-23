@@ -409,7 +409,7 @@ func _load_camera() -> void:
 	if f == null:
 		push_warning("camera.json not found next to the Godot project")
 		return
-	var data := JSON.parse_string(f.get_as_text())
+	var data = JSON.parse_string(f.get_as_text())
 	if typeof(data) == TYPE_DICTIONARY:
 		if data.has("shots"):
 			cam_shots = data["shots"]

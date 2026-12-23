@@ -103,11 +103,11 @@ func _fence(zx: float, x0: float, x1: float, cz: float, h: float, col: Color, st
 	_box(Vector3(x1 - x0 + 0.2, 0.06, 0.06), Vector3(zx + (x0 + x1) * 0.5, h * 0.48, cz), _mat(col, 0.92), false)
 
 func _sky_wall(abs_x: float, w: float, h: float, cy: float, cz: float, c_top: Color, c_mid: Color, c_bot: Color) -> void:
-	var n := 48
+	var n := 128
 	var img := Image.create(4, n, false, Image.FORMAT_RGB8)
 	for y in n:
 		var u := float(y) / float(n - 1)
-		var c: Color = c_top.lerp(c_mid, u * 2.0) if u < 0.5 else c_mid.lerp(c_bot, (u - 0.5) * 2.0)
+		var c: Color = c_top.lerp(c_mid, smoothstep(0.0, 0.5, u)) if u < 0.5 else c_mid.lerp(c_bot, smoothstep(0.0, 1.0, (u - 0.5) * 2.0))
 		for x in 4:
 			img.set_pixel(x, y, c)
 	var tex := ImageTexture.create_from_image(img)
@@ -386,7 +386,7 @@ func _build_zone_240() -> void:
 func _build_zone_270() -> void:
 	var zx := 270.0
 	# sky wall + rolling hills + clouds + sun
-	_sky_wall(zx, 90.0, 80.0, 38.0, -25.2, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
+	_sky_wall(zx, 90.0, 90.0, 42.0, -24.08, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"))
 	_cloud(zx - 7.0, 19.0, -23.0, 7.0)
 	_cloud(zx + 8.0, 21.5, -23.2, 6.0)
@@ -538,7 +538,7 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 # ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
-	_sky_wall(zx, 90.0, 80.0, 38.0, -25.2, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
+	_sky_wall(zx, 90.0, 90.0, 42.0, -24.08, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"))
 	_cloud(zx - 6.0, 19.5, -23.0, 7.2)
 	_cloud(zx + 7.0, 22.0, -23.2, 6.2)
@@ -825,7 +825,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	var sky_hi := Color("#6fa6c4") if not dusk else Color("#383a66")
 	var sky_mid := Color("#a6cfda") if not dusk else Color("#b85a4a")
 	var sky_lo := Color("#d6e8d8") if not dusk else Color("#ffb060")
-	_sky_wall(zx, 96.0, 80.0, 38.0, -27.2, sky_hi, sky_hi, sky_hi)
+	_sky_wall(zx, 96.0, 90.0, 42.0, -26.08, sky_hi, sky_hi, sky_hi)
 	_sky_wall(zx, 74.0, 28.0, 12.5, -26.0, sky_hi, sky_mid, sky_lo)
 	var hill_far := Color("#5f8a5a") if not dusk else Color("#4a4a5a")
 	var hill_mid := Color("#6b9a64") if not dusk else Color("#3f5a4c")

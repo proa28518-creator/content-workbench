@@ -243,12 +243,12 @@ SHOTS = [
                  clips=[clip('talk_hands', 0.08, {'dur': 0.8, 'side': 'R'}, out=6), clip('point', 0.42, {'side': 'L', 'dir': [-0.5, 0.3, 0.2]}, hold=0.4, out=6)])]),
     # L14: dismissive wave
     dict(line=14, w=(76, 77), zone=360,
-         cam=dict(tx=360.0, ty=2.9, fov=32, cy=3.0, hw=1.05, za=-3.15, k0=K(dscale=1.15), k1=K(dscale=0.98), shake=0.5),
+         cam=dict(tx=360.0, ty=2.9, fov=32, cy=3.0, hw=1.28, za=-3.15, k0=K(dscale=1.15), k1=K(dscale=0.98), shake=0.5),
          cast=[A('clerk_office', 0.0, -3.15, 0, face=('smug', 'up', 'smile'),
                  clips=[clip('wave', 0.05, {'side': 'R', 'hold': 2, 'down': True}, out=6), clip('shrug', 0.38, {'hold': 6}, out=6)])]),
     # ---------------- L15: عندنا الحل
     dict(line=15, w=(78, 79), zone=360,
-         cam=dict(tx=360.0, ty=2.8, fov=32, cy=2.5, hw=1.15, za=-3.15, k0=K(dscale=1.1), k1=K(dscale=0.95)),
+         cam=dict(tx=360.0, ty=2.8, fov=32, cy=2.5, hw=1.35, za=-3.15, k0=K(dscale=1.1), k1=K(dscale=0.95)),
          cast=[A('clerk_office', 0.0, -3.15, 0, face=('smug', 'up', 'smile'),
                  clips=[clip('raise_prop', 0.05, {'side': 'R', 'to': 'up', 'frames': 6}, hold=0.45, out=6), clip('talk_hands', 0.40, {'dur': 0.5, 'side': 'L'}, out=6)])]),
     # ---------------- L16: رشوا المبيد ده

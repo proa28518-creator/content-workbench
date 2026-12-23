@@ -1666,7 +1666,7 @@ func _build_zone_240() -> void:
 	_box(Vector3(3.5, 0.045, 2.2), Vector3(zx + 0.9, 0.025, -1.5), _mat(Color("#6e2624"), 0.95), false)
 	# ---- framed family photo + clock (upper wall, fills the top of frame)
 	_panel(zx - 1.3, 4.88, 1.5, 1.1, Color("#3a2a1c"), Color("#c9a24a"), ROOM_ZB + 0.02, 0.045)
-	_label("FAMILIE", Vector3(zx - 1.3, 4.96, PZ), Color(0.92, 0.86, 0.70), 26, 0.0034, 3, Color("#1a1208"))
+	_label("FAMILIE", Vector3(zx - 1.3, 4.96, PZ + 0.16), Color(0.92, 0.86, 0.70), 26, 0.0034, 3, Color("#1a1208"))
 	_disc(zx + 4.15, 5.02, ROOM_ZB + 0.10, 0.62, Color("#c9a24a"), Color(0, 0, 0), 0.0, 36)
 	_disc(zx + 4.15, 5.02, ROOM_ZB + 0.15, 0.54, Color("#f2ead8"), Color(0, 0, 0), 0.0, 36)
 	_box(Vector3(0.05, 0.32, 0.02), Vector3(zx + 4.15, 5.14, ROOM_ZB + 0.19), _mat(Color("#1e1610"), 0.6), false)
@@ -1709,7 +1709,12 @@ func _build_zone_270() -> void:
 	# sky + rolling hills (big, layered)
 	_box(Vector3(46.0, 16.0, 0.4), Vector3(zx, 8.0, -17.0), _mat(Color("#a8ccd8"), 0.95), false)
 	for hh in [[-13.0, 3.0, 13.0, Color("#6f9a60")], [-5.0, 4.2, 16.0, Color("#7ba868")], [4.0, 3.6, 15.0, Color("#6f9a60")], [13.0, 4.6, 17.0, Color("#67945a")]]:
-		_cyl_p(self, 0.1, float(hh[2]), 5.4, Vector3(zx + float(hh[0]), 2.7, -12.5), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
+		_cyl_p(self, 0.1, float(hh[2]), 6.2, Vector3(zx + float(hh[0]), 3.1, -11.0), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
+	# a band of trees on the hill line so the horizon is never empty
+	for tx in range(-12, 13, 2):
+		var th := 2.4 + float((tx % 3 + 3) % 3) * 0.5
+		_cyl_p(self, 0.16, 0.5, th * 0.42, Vector3(zx + float(tx), th * 0.21, -8.6), _mat(Color("#5b4a30"), 0.95), Vector3.ZERO, false, 8)
+		_cyl_p(self, 0.02, th * 0.62, th * 0.62, Vector3(zx + float(tx), th * 0.42 + th * 0.30, -8.6), _mat(Color("#4e7a3e"), 0.95), Vector3.ZERO, false, 10)
 	# grass ground + dirt yard
 	_box(Vector3(48.0, 0.06, 40.0), Vector3(zx, -0.03, 4.0), _mat(Color("#7d8c4c"), 0.95), false)
 	var path := _tile_tex(Color("#8a6e48"), Color("#6b5236"), Color("#9c7e54"), 10, 10)
@@ -1915,21 +1920,21 @@ func _build_zone_360() -> void:
 		_box(Vector3(0.05, 1.36, 0.03), Vector3(zx + float(px), 0.78, PZ + 0.03), _mat(Color("#5f523c"), 0.9), false)
 	# the big department sign
 	_panel(zx, 4.62, 4.5, 0.80, Color("#2f3a2e"), Color("#c9a24a"))
-	_label("LANDWIRTSCHAFT", Vector3(zx, 4.72, PZ), Color(1.04, 0.98, 0.80), 40, 0.0034, 5, Color("#12180e"))
-	_label("ABTEILUNG UNKRAUTBEKÄMPFUNG · 1936", Vector3(zx, 4.36, PZ), Color(0.84, 0.84, 0.64), 15, 0.0027)
+	_label("LANDWIRTSCHAFT", Vector3(zx, 4.72, PZ + 0.16), Color(1.04, 0.98, 0.80), 40, 0.0034, 5, Color("#12180e"))
+	_label("ABTEILUNG UNKRAUTBEKÄMPFUNG · 1936", Vector3(zx, 4.36, PZ + 0.16), Color(0.84, 0.84, 0.64), 15, 0.0027)
 	# chart 1: ragwort + chart 2: the "solution" can
 	_panel(zx - 2.9, 3.20, 2.2, 2.2, Color("#efe8d2"), Color("#8a7654"))
-	_label("RAGWORT", Vector3(zx - 2.9, 4.04, PZ), Color(0.14, 0.12, 0.10), 24, 0.0032)
+	_label("RAGWORT", Vector3(zx - 2.9, 4.04, PZ + 0.16), Color(0.14, 0.12, 0.10), 24, 0.0032)
 	_ragwort(zx - 4.05, 2.55, ROOM_ZB + 0.12, 0.8)
 	_ragwort(zx - 3.6, 2.95, ROOM_ZB + 0.12, 0.95)
 	_ragwort(zx - 3.15, 2.5, ROOM_ZB + 0.12, 0.72)
-	_label("VORHER", Vector3(zx - 2.9, 2.35, PZ), Color(0.34, 0.30, 0.22), 14, 0.0027)
+	_label("VORHER", Vector3(zx - 2.9, 2.35, PZ + 0.16), Color(0.34, 0.30, 0.22), 14, 0.0027)
 	_panel(zx + 2.9, 3.20, 2.2, 2.2, Color("#dbe3d0"), Color("#4f6a3a"))
-	_label("DIE LÖSUNG", Vector3(zx + 2.9, 4.06, PZ), Color(0.12, 0.24, 0.10), 24, 0.0032)
+	_label("DIE LÖSUNG", Vector3(zx + 2.9, 4.06, PZ + 0.16), Color(0.12, 0.24, 0.10), 24, 0.0032)
 	_box(Vector3(0.66, 1.05, 0.10), Vector3(zx + 3.6, 3.35, ROOM_ZB + 0.14), _mat(Color("#4f8a4a"), 0.6), false)
 	_box(Vector3(0.52, 0.18, 0.12), Vector3(zx + 3.6, 3.95, ROOM_ZB + 0.14), _mat(Color("#3a6a38"), 0.6), false)
 	_label("CHLORAT", Vector3(zx + 3.6, 3.35, ROOM_ZB + 0.20), Color(0.94, 0.94, 0.84), 19, 0.0032, 2, Color("#0c1c0a"))
-	_label("SPRITZEN · 100%", Vector3(zx + 2.9, 2.45, PZ), Color(0.22, 0.30, 0.16), 14, 0.0027)
+	_label("SPRITZEN · 100%", Vector3(zx + 2.9, 2.45, PZ + 0.16), Color(0.22, 0.30, 0.16), 14, 0.0027)
 	# the long counter the clerk stands behind
 	_counter(zx, -2.55, 7.2, 1.5, 1.22, Color("#7a6a50"), Color("#cbb894"))
 	_box(Vector3(2.4, 0.07, 1.1), Vector3(zx + 3.6, 1.26, -2.35), _mat(Color("#8a7a5a"), 0.8), false)
@@ -1987,8 +1992,8 @@ func _build_zone_420() -> void:
 	_room(zx, Color("#d8c9a2"), Color("#8a6a44"), Color("#4a3826"), Color("#b09a72"), Color("#9a865e"))
 	# timber storefront + counter sign
 	_panel(zx, 5.30, 5.8, 0.94, Color("#4a3a2a"), Color("#c9a24a"))
-	_label("SATTEL & SÄCKEL", Vector3(zx, 5.42, PZ), Color(1.06, 0.94, 0.72), 44, 0.0040, 5, Color("#1a1208"))
-	_label("LANDHANDEL · SEIT 1912", Vector3(zx, 5.04, PZ), Color(0.86, 0.78, 0.58), 17, 0.0031)
+	_label("SATTEL & SÄCKEL", Vector3(zx, 4.74, PZ + 0.16), Color(1.06, 0.94, 0.72), 34, 0.0031, 5, Color("#1a1208"))
+	_label("LANDHANDEL · SEIT 1912", Vector3(zx, 4.42, PZ + 0.16), Color(0.86, 0.78, 0.58), 14, 0.0026)
 	# shelves on both sides, packed with goods
 	for sy in [4.30, 3.20, 2.10]:
 		_shelf_row(zx, zx - 3.55, sy, 3.4, Color("#7a5a3c"), [Color("#c9a24a"), Color("#8a5a34"), Color("#5f7a4a"), Color("#b8403a"), Color("#7a8a9a")])

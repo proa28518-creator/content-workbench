@@ -1,0 +1,112 @@
+{
+  "_doc": "HD-2D full film: the Engineer / lab director redesigned. Sleek dark espresso bun, plum cat-eye glasses, no cap; a crisp ivory lab coat with teal buttons over a deep-teal waistcoat, cream blouse, burgundy-and-gold tie, charcoal trousers, teal pocket square.",
+  "id": "engineer",
+  "face": {
+    "eyeSize": 1.04,
+    "browThick": 1.06,
+    "mouthSize": 0.96
+  },
+  "hair": {
+    "style": "bun",
+    "colour": "#2b2026",
+    "seed": 14,
+    "coverage": 1.04
+  },
+  "backHair": {
+    "colour": "#2b2026",
+    "back": 94,
+    "seed": 6
+  },
+  "glasses": {
+    "kind": "cateye",
+    "colour": "#8a2f52",
+    "size": 1.14,
+    "eyes": [
+      0.23,
+      0.04
+    ]
+  },
+  "hat": {
+    "kind": "none"
+  },
+  "torso": {
+    "body": {
+      "build": "curvy",
+      "W": 0.8,
+      "H": 0.94
+    },
+    "outfit": {
+      "color": "#eef2ee",
+      "trousers": "#252b3a",
+      "ink": "#3a2a33",
+      "rim": 1,
+      "layers": [
+        {
+          "t": "blouse",
+          "color": "#eef2ee",
+          "collar": "round",
+          "collarW": 0.4,
+          "collarColor": "#dce8e2",
+          "placket": true
+        },
+        {
+          "t": "vest",
+          "color": "#1f6a70",
+          "tip": 0.42,
+          "openW": 0.46,
+          "buttons": 3,
+          "buttonColor": "#e6c15c",
+          "buttonGap": 0.085,
+          "welts": false
+        },
+        {
+          "t": "coat",
+          "color": "#e9eee9",
+          "tip": 0.36,
+          "openW": 0.5,
+          "lapels": true,
+          "buttons": 2,
+          "buttonColor": "#2f8a84",
+          "buttonGap": 0.09,
+          "welts": true
+        },
+        {
+          "t": "tie",
+          "color": "#7c2f45",
+          "stripes": "#d9b45a"
+        },
+        {
+          "t": "pocket",
+          "x": 0.44,
+          "y": 0.635,
+          "w": 0.155,
+          "h": 0.05,
+          "color": "#1f6a70",
+          "flap": false
+        },
+        {
+          "t": "welt",
+          "x": 0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#cfd8d2"
+        },
+        {
+          "t": "welt",
+          "x": -0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#cfd8d2"
+        }
+      ]
+    }
+  },
+  "limbs": {
+    "legLen": 1.18,
+    "armLen": 0.93,
+    "width": 0.052,
+    "handR": 0.057
+  },
+  "props": [],
+  "hide": []
+}

@@ -1,0 +1,1928 @@
+{
+ "_doc": "الشبح (The Phantom of Heilbronn) — HD-2D full film: 8 Godot 4.8 sets + redesigned cast on the cartoon engine, 27 shots, 55.1 s, same voice and word captions. Cameras/zones/acts from films/phantom.",
+ "fps": 30,
+ "size": [
+  1080,
+  1920
+ ],
+ "duration": 5.8,
+ "endHold": false,
+ "tail": 0,
+ "language": "ar",
+ "drift": false,
+ "gaze": false,
+ "endFrame": 174,
+ "lowCams": false,
+ "cast": {
+  "inspector_a": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    -1,
+    0.8
+   ],
+   "ry": 8
+  },
+  "boss_a": {
+   "spec": "cast/boss_hd.json",
+   "at": [
+    0.95,
+    0.5
+   ],
+   "ry": -8
+  },
+  "boss_theft": {
+   "spec": "cast/boss_hd.json",
+   "at": [
+    27.95,
+    0.9
+   ],
+   "ry": 16
+  },
+  "inspector_map": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    29.5,
+    0.6
+   ],
+   "ry": -8
+  },
+  "boss_map": {
+   "spec": "cast/boss_hd.json",
+   "at": [
+    30.6,
+    0.8
+   ],
+   "ry": -10
+  },
+  "inspector_murder": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    32.2,
+    0.8
+   ],
+   "ry": -14
+  },
+  "engineer_dna": {
+   "spec": "cast/engineer_hd.json",
+   "at": [
+    59.25,
+    0.8
+   ],
+   "ry": 10
+  },
+  "inspector_dna": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    60.85,
+    0.5
+   ],
+   "ry": -8
+  },
+  "reporter_l": {
+   "spec": "cast/passenger_hd.json",
+   "at": [
+    88.9,
+    1.3
+   ],
+   "ry": -18
+  },
+  "boss_hq": {
+   "spec": "cast/boss_hd.json",
+   "at": [
+    90,
+    0.7
+   ],
+   "ry": 0
+  },
+  "reporter_r": {
+   "spec": "cast/townsperson_hd.json",
+   "at": [
+    91.1,
+    1.3
+   ],
+   "ry": 18
+  },
+  "inspector_reward": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    92.35,
+    0.6
+   ],
+   "ry": 12
+  },
+  "boss_reward": {
+   "spec": "cast/tycoon_hd.json",
+   "at": [
+    94.65,
+    0.9
+   ],
+   "ry": -6
+  },
+  "inspector_cctv": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    119.25,
+    0.8
+   ],
+   "ry": -8
+  },
+  "engineer_cctv": {
+   "spec": "cast/engineer_hd.json",
+   "at": [
+    120.55,
+    0.45
+   ],
+   "ry": 10
+  },
+  "applicant": {
+   "spec": "cast/applicant_hd.json",
+   "at": [
+    148.75,
+    0.95
+   ],
+   "ry": 16
+  },
+  "inspector_asylum": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    150.4,
+    0.5
+   ],
+   "ry": -8
+  },
+  "analyst": {
+   "spec": "cast/engineer_hd.json",
+   "at": [
+    150.65,
+    0.9
+   ],
+   "ry": -14
+  },
+  "inspector_match": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    153.05,
+    0.6
+   ],
+   "ry": 14
+  },
+  "engineer_swab": {
+   "spec": "cast/engineer_hd.json",
+   "at": [
+    179.75,
+    0.8
+   ],
+   "ry": 8
+  },
+  "inspector_swab": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    180.65,
+    0.5
+   ],
+   "ry": -8
+  },
+  "boss_factory": {
+   "spec": "cast/boss_hd.json",
+   "at": [
+    209.5,
+    0.8
+   ],
+   "ry": 10
+  },
+  "inspector_factory": {
+   "spec": "cast/inspector_hd.json",
+   "at": [
+    210.45,
+    0.55
+   ],
+   "ry": -6
+  },
+  "greta": {
+   "spec": "cast/greta_hd.json",
+   "at": [
+    212.1,
+    0.8
+   ],
+   "ry": -6
+  }
+ },
+ "voice": {
+  "file": "voice/vo_trimmed.wav",
+  "words": "voice/words.json",
+  "lines": [
+   {
+    "who": null,
+    "text": "الشرطة لقت نفس الست في أربعين مسرح جريمة."
+   },
+   {
+    "who": null,
+    "text": "ومحدش في الدنيا يعرف شكلها."
+   },
+   {
+    "who": null,
+    "text": "مرة في سرقة، ومرة في جريمة قتل."
+   },
+   {
+    "who": null,
+    "text": "وفي تلات دول مختلفة."
+   },
+   {
+    "who": null,
+    "text": "والدليل كان أقوى دليل عندهم: الحمض النووي."
+   },
+   {
+    "who": null,
+    "text": "يعني مفيش غلط... أو ده اللي كانوا فاكرينه."
+   },
+   {
+    "who": null,
+    "text": "سموها «الشبح»، وقلبوا عليها الدنيا."
+   },
+   {
+    "who": null,
+    "text": "وحطوا تلتمية ألف يورو للي يدل عليها."
+   },
+   {
+    "who": null,
+    "text": "آلاف الساعات من البحث والسهر."
+   },
+   {
+    "who": null,
+    "text": "والهانم ولا ظهرت في كاميرا."
+   },
+   {
+    "who": null,
+    "text": "لحد ما فحصوا بصمة على طلب لجوء بتاع راجل."
+   },
+   {
+    "who": null,
+    "text": "والتحليل قال: ده الحمض النووي بتاع الشبح!"
+   },
+   {
+    "who": null,
+    "text": "هي الست دي طلعت راجل؟"
+   },
+   {
+    "who": null,
+    "text": "ولا الغلط في حتة تانية خالص؟"
+   },
+   {
+    "who": null,
+    "text": "بصوا على الحاجة اللي اتكررت في كل مكان."
+   },
+   {
+    "who": null,
+    "text": "مش المجرمة... عصاية القطن اللي بياخدوا بيها العينة."
+   },
+   {
+    "who": null,
+    "text": "العصيان كانت متعقمة من الجراثيم."
+   },
+   {
+    "who": null,
+    "text": "بس التعقيم ما بيشيلش الحمض النووي."
+   },
+   {
+    "who": null,
+    "text": "والشبح طلعت ست بريئة شغالة في تعبئة العصيان."
+   },
+   {
+    "who": null,
+    "text": "كل جريمتها إنها كانت بتروح شغلها."
+   },
+   {
+    "who": null,
+    "text": "سنين بيدوّروا عليها، وهي اللي بتعبّيلهم العصاية."
+   },
+   {
+    "who": null,
+    "text": "عشان كده مع كل عصاية جديدة يفتحوها..."
+   }
+  ]
+ },
+ "acts": {
+  "inspector_a": {
+   "face": [
+    {
+     "t": 0,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 0.7,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 1.5,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 2.34,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 3.5,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 0,
+     "at": [
+      0.2,
+      2.4,
+      0
+     ]
+    },
+    {
+     "t": 2.34,
+     "at": [
+      2.6,
+      3.25,
+      -4.4
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "akimbo",
+     "t0": 0.5,
+     "params": {
+      "side": "L"
+     },
+     "in": 2
+    },
+    {
+     "name": "point",
+     "t0": 2.5,
+     "params": {
+      "side": "R",
+      "dir": [
+       0.7,
+       0.5,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 1.5,
+     "out": 6
+    }
+   ]
+  },
+  "boss_a": {
+   "face": [
+    {
+     "t": 0,
+     "eyes": "open",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 1.1,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 2.6,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 3.9,
+     "eyes": "half",
+     "brow": "worried",
+     "mouth": "smirk"
+    }
+   ],
+   "look": [
+    {
+     "t": 0,
+     "at": [
+      -1,
+      2.3,
+      0.4
+     ]
+    },
+    {
+     "t": 2.34,
+     "at": [
+      2.6,
+      3.25,
+      -4.4
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "akimbo",
+     "t0": 0.4,
+     "params": {
+      "side": "both"
+     },
+     "in": 2
+    },
+    {
+     "name": "point",
+     "t0": 2.7,
+     "params": {
+      "side": "R",
+      "dir": [
+       0.65,
+       0.55,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 1.2,
+     "out": 6
+    }
+   ]
+  },
+  "boss_theft": {
+   "face": [
+    {
+     "t": 4.56,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 4.95,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 5.2,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    }
+   ],
+   "look": [
+    {
+     "t": 4.56,
+     "at": [
+      27.35,
+      3,
+      -4.3
+     ]
+    },
+    {
+     "t": 5.05,
+     "at": [
+      27.6,
+      2.4,
+      9
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 4.6,
+     "params": {
+      "side": "R",
+      "dir": [
+       -0.6,
+       0.6,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 0.5,
+     "out": 6
+    }
+   ]
+  },
+  "inspector_murder": {
+   "face": [
+    {
+     "t": 5.34,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 5.8,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 6.2,
+     "eyes": "half",
+     "brow": "knit",
+     "mouth": "tight"
+    }
+   ],
+   "look": [
+    {
+     "t": 5.34,
+     "at": [
+      32.75,
+      3,
+      -4.3
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 5.45,
+     "params": {
+      "side": "R",
+      "dir": [
+       0.4,
+       0.6,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 0.8,
+     "out": 6
+    }
+   ]
+  },
+  "boss_map": {
+   "face": [
+    {
+     "t": 6.66,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 7.2,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 8.2,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 6.66,
+     "at": [
+      30.05,
+      3,
+      -4.3
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 6.75,
+     "params": {
+      "side": "L",
+      "dir": [
+       -0.45,
+       0.7,
+       0.1
+      ]
+     },
+     "in": 1,
+     "hold": 1.4,
+     "out": 6
+    }
+   ]
+  },
+  "inspector_map": {
+   "face": [
+    {
+     "t": 6.66,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 7.4,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 8.1,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 6.66,
+     "at": [
+      30.05,
+      3,
+      -4.3
+     ]
+    }
+   ]
+  },
+  "engineer_dna": {
+   "face": [
+    {
+     "t": 8.62,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 9.4,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 10.5,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 11.42,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 12.66,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 13.6,
+     "eyes": "half",
+     "brow": "worried",
+     "mouth": "tight"
+    }
+   ],
+   "look": [
+    {
+     "t": 8.62,
+     "at": [
+      60.2,
+      3.15,
+      -4.4
+     ]
+    },
+    {
+     "t": 11.42,
+     "at": [
+      59.45,
+      2.4,
+      9
+     ]
+    },
+    {
+     "t": 12.66,
+     "at": [
+      60.2,
+      3.15,
+      -4.4
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 9,
+     "params": {
+      "side": "L",
+      "dir": [
+       0.5,
+       0.6,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 1.4,
+     "out": 6
+    },
+    {
+     "name": "hand_to_temple",
+     "t0": 12.9,
+     "params": {
+      "side": "R",
+      "hold": 28,
+      "down": true
+     },
+     "in": 2
+    }
+   ]
+  },
+  "inspector_dna": {
+   "face": [
+    {
+     "t": 8.62,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 9.6,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smile"
+    },
+    {
+     "t": 10.9,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 12.7,
+     "eyes": "open",
+     "brow": "worried",
+     "mouth": "tight"
+    },
+    {
+     "t": 13.8,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 8.62,
+     "at": [
+      60.2,
+      3.15,
+      -4.4
+     ]
+    },
+    {
+     "t": 11,
+     "at": [
+      59.45,
+      2.4,
+      0.8
+     ]
+    }
+   ]
+  },
+  "boss_hq": {
+   "face": [
+    {
+     "t": 14.7,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 15.16,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 15.7,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 16.6,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    }
+   ],
+   "look": [
+    {
+     "t": 14.7,
+     "at": [
+      90.15,
+      3.4,
+      -4.4
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 15.1,
+     "params": {
+      "side": "R",
+      "dir": [
+       0.1,
+       0.8,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 1,
+     "out": 6
+    }
+   ]
+  },
+  "reporter_l": {
+   "face": [
+    {
+     "t": 14.7,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 15.6,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 16.6,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 14.7,
+     "at": [
+      90.15,
+      3.4,
+      -4.4
+     ]
+    }
+   ]
+  },
+  "reporter_r": {
+   "face": [
+    {
+     "t": 14.7,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 15.8,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    }
+   ],
+   "look": [
+    {
+     "t": 14.7,
+     "at": [
+      90.15,
+      3.4,
+      -4.4
+     ]
+    },
+    {
+     "t": 15.8,
+     "at": [
+      90,
+      2.4,
+      0.7
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 15.75,
+     "params": {
+      "side": "L",
+      "dir": [
+       -0.15,
+       0.75,
+       0.1
+      ]
+     },
+     "in": 1,
+     "hold": 1.1,
+     "out": 6
+    }
+   ]
+  },
+  "inspector_reward": {
+   "face": [
+    {
+     "t": 17.26,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 17.7,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 18.4,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 19.2,
+     "eyes": "arc",
+     "brow": "up",
+     "mouth": "crescent"
+    }
+   ],
+   "look": [
+    {
+     "t": 17.26,
+     "at": [
+      93.45,
+      3.45,
+      -4.4
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 17.6,
+     "params": {
+      "side": "L",
+      "dir": [
+       0.5,
+       0.55,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 1.3,
+     "out": 6
+    }
+   ]
+  },
+  "boss_reward": {
+   "face": [
+    {
+     "t": 17.26,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 18.4,
+     "eyes": "arc",
+     "brow": "up",
+     "mouth": "crescent"
+    },
+    {
+     "t": 19.5,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    }
+   ],
+   "look": [
+    {
+     "t": 17.26,
+     "at": [
+      93.45,
+      3.45,
+      -4.4
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "akimbo",
+     "t0": 17.5,
+     "params": {
+      "side": "both"
+     },
+     "in": 2
+    }
+   ]
+  },
+  "engineer_cctv": {
+   "face": [
+    {
+     "t": 20,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 20.9,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 21.94,
+     "eyes": "half",
+     "brow": "knit",
+     "mouth": "tight"
+    },
+    {
+     "t": 22.9,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 23.9,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    }
+   ],
+   "clips": [
+    {
+     "name": "hand_to_temple",
+     "t0": 20.2,
+     "params": {
+      "side": "R",
+      "hold": 26,
+      "down": true
+     },
+     "in": 2
+    }
+   ]
+  },
+  "inspector_cctv": {
+   "face": [
+    {
+     "t": 20,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "flat"
+    },
+    {
+     "t": 20.8,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 21.94,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 23.45,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 24.1,
+     "eyes": "half",
+     "brow": "worried",
+     "mouth": "flat"
+    }
+   ],
+   "look": [
+    {
+     "t": 21.94,
+     "at": [
+      120.92,
+      4,
+      -4.4
+     ]
+    },
+    {
+     "t": 23.45,
+     "at": [
+      120.55,
+      2.3,
+      0.45
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "shrug",
+     "t0": 23.45,
+     "params": {
+      "hold": 12
+     },
+     "in": 1
+    }
+   ]
+  },
+  "applicant": {
+   "face": [
+    {
+     "t": 24.46,
+     "eyes": "open",
+     "brow": "on",
+     "mouth": "rest"
+    },
+    {
+     "t": 25.3,
+     "eyes": "open",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 26.5,
+     "eyes": "half",
+     "brow": "worried",
+     "mouth": "tight"
+    },
+    {
+     "t": 30.32,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 30.9,
+     "eyes": "half",
+     "brow": "knit",
+     "mouth": "tight"
+    },
+    {
+     "t": 31.4,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 32,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "flat"
+    },
+    {
+     "t": 32.8,
+     "eyes": "open",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ],
+   "clips": [
+    {
+     "name": "shrug",
+     "t0": 30.95,
+     "params": {
+      "hold": 12
+     },
+     "in": 1
+    }
+   ]
+  },
+  "inspector_asylum": {
+   "face": [
+    {
+     "t": 24.46,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 25.4,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 26.4,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 24.46,
+     "at": [
+      148.9,
+      3.1,
+      -4.4
+     ]
+    },
+    {
+     "t": 25.6,
+     "at": [
+      148.75,
+      2.3,
+      0.95
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 25.1,
+     "params": {
+      "side": "R",
+      "dir": [
+       -0.55,
+       0.6,
+       0.1
+      ]
+     },
+     "in": 1,
+     "hold": 0.9,
+     "out": 6
+    }
+   ]
+  },
+  "analyst": {
+   "face": [
+    {
+     "t": 26.88,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 27.68,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 29.4,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 30.05,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 26.88,
+     "at": [
+      151.85,
+      3.2,
+      -4.4
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 27.6,
+     "params": {
+      "side": "L",
+      "dir": [
+       0.5,
+       0.55,
+       0.15
+      ]
+     },
+     "in": 1,
+     "hold": 1.5,
+     "out": 6
+    }
+   ]
+  },
+  "inspector_match": {
+   "face": [
+    {
+     "t": 26.88,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 28,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 29,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 29.9,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    }
+   ],
+   "look": [
+    {
+     "t": 26.88,
+     "at": [
+      151.85,
+      3.2,
+      -4.4
+     ]
+    },
+    {
+     "t": 29.8,
+     "at": [
+      150.65,
+      2.3,
+      0.9
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "shock_pop",
+     "t0": 30.02,
+     "params": {
+      "body": true,
+      "eyes": "wide"
+     },
+     "in": 1
+    }
+   ]
+  },
+  "engineer_swab": {
+   "face": [
+    {
+     "t": 35.86,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 36.4,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "flat"
+    },
+    {
+     "t": 37,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 38,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 40,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    }
+   ],
+   "look": [
+    {
+     "t": 35.86,
+     "at": [
+      180.65,
+      2.3,
+      0.5
+     ]
+    },
+    {
+     "t": 37.9,
+     "at": [
+      181.6,
+      4.7,
+      -3.6
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 38.4,
+     "params": {
+      "side": "R",
+      "dir": [
+       0.35,
+       0.75,
+       0.1
+      ]
+     },
+     "in": 1,
+     "hold": 1.1,
+     "out": 6
+    }
+   ]
+  },
+  "inspector_swab": {
+   "face": [
+    {
+     "t": 35.86,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 36.4,
+     "eyes": "wide",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 37.1,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 38.2,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 40.1,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    }
+   ],
+   "look": [
+    {
+     "t": 35.86,
+     "at": [
+      179.75,
+      2.3,
+      0.8
+     ]
+    },
+    {
+     "t": 37.7,
+     "at": [
+      181.6,
+      4.7,
+      -3.6
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 37.7,
+     "params": {
+      "side": "R",
+      "dir": [
+       0.3,
+       0.75,
+       0.1
+      ]
+     },
+     "in": 1,
+     "hold": 1.4,
+     "out": 6
+    }
+   ]
+  },
+  "boss_factory": {
+   "face": [
+    {
+     "t": 44.24,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 45.5,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 47.2,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 49.8,
+     "eyes": "angry",
+     "brow": "knit",
+     "mouth": "grid"
+    },
+    {
+     "t": 50.45,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 51.1,
+     "eyes": "half",
+     "brow": "knit",
+     "mouth": "tight"
+    }
+   ],
+   "look": [
+    {
+     "t": 44.24,
+     "at": [
+      212.1,
+      2.4,
+      0.8
+     ]
+    },
+    {
+     "t": 49.8,
+     "at": [
+      212.1,
+      2.4,
+      0.8
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "point",
+     "t0": 50,
+     "params": {
+      "side": "L",
+      "dir": [
+       0.6,
+       0.3,
+       0.2
+      ]
+     },
+     "in": 1,
+     "hold": 0.8,
+     "out": 6
+    }
+   ]
+  },
+  "inspector_factory": {
+   "face": [
+    {
+     "t": 44.24,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 46,
+     "eyes": "half",
+     "brow": "down",
+     "mouth": "flat"
+    },
+    {
+     "t": 48.6,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "o"
+    },
+    {
+     "t": 49.8,
+     "eyes": "open",
+     "brow": "knit",
+     "mouth": "flat"
+    },
+    {
+     "t": 50.4,
+     "eyes": "wide",
+     "brow": "worried",
+     "mouth": "o"
+    },
+    {
+     "t": 51.2,
+     "eyes": "half",
+     "brow": "worried",
+     "mouth": "tight"
+    }
+   ],
+   "look": [
+    {
+     "t": 44.24,
+     "at": [
+      212.1,
+      2.4,
+      0.8
+     ]
+    },
+    {
+     "t": 49.8,
+     "at": [
+      209.5,
+      2.3,
+      0.8
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "hand_to_temple",
+     "t0": 50.5,
+     "params": {
+      "side": "R",
+      "hold": 24,
+      "down": true
+     },
+     "in": 2
+    }
+   ]
+  },
+  "greta": {
+   "face": [
+    {
+     "t": 44.24,
+     "eyes": "open",
+     "brow": "on",
+     "mouth": "smile"
+    },
+    {
+     "t": 44.96,
+     "eyes": "wide",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 45.56,
+     "eyes": "arc",
+     "brow": "up",
+     "mouth": "crescent"
+    },
+    {
+     "t": 46.3,
+     "eyes": "open",
+     "brow": "on",
+     "mouth": "smile"
+    },
+    {
+     "t": 47.66,
+     "eyes": "arc",
+     "brow": "up",
+     "mouth": "crescent"
+    },
+    {
+     "t": 48.2,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 49.2,
+     "eyes": "arc",
+     "brow": "up",
+     "mouth": "crescent"
+    },
+    {
+     "t": 51.5,
+     "eyes": "open",
+     "brow": "on",
+     "mouth": "smile"
+    },
+    {
+     "t": 52,
+     "eyes": "smug",
+     "brow": "on",
+     "mouth": "smirk"
+    },
+    {
+     "t": 53.3,
+     "eyes": "open",
+     "brow": "up",
+     "mouth": "smile"
+    },
+    {
+     "t": 54,
+     "eyes": "arc",
+     "brow": "up",
+     "mouth": "crescent"
+    },
+    {
+     "t": 54.9,
+     "eyes": "open",
+     "brow": "on",
+     "mouth": "smile"
+    }
+   ],
+   "look": [
+    {
+     "t": 44.24,
+     "at": [
+      211.42,
+      3.4,
+      1.15
+     ]
+    },
+    {
+     "t": 46.6,
+     "at": [
+      211.2,
+      1.7,
+      -1.4
+     ]
+    },
+    {
+     "t": 47.66,
+     "at": [
+      212,
+      2.5,
+      9
+     ]
+    },
+    {
+     "t": 51.5,
+     "at": [
+      211.42,
+      3.4,
+      1.15
+     ]
+    },
+    {
+     "t": 54.3,
+     "at": [
+      212,
+      2.6,
+      9
+     ]
+    }
+   ],
+   "clips": [
+    {
+     "name": "wave",
+     "t0": 44.65,
+     "params": {
+      "side": "R",
+      "eyes": "arc",
+      "hold": 10,
+      "down": true
+     },
+     "in": 1
+    },
+    {
+     "name": "shrug",
+     "t0": 48.55,
+     "params": {
+      "hold": 12
+     },
+     "in": 1
+    },
+    {
+     "name": "wave",
+     "t0": 53.6,
+     "params": {
+      "side": "L",
+      "eyes": "arc",
+      "hold": 8,
+      "down": true
+     },
+     "in": 1
+    }
+   ]
+  }
+ },
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 2.34,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 0.0,
+      "pos": [
+       -1.2,
+       3.05,
+       10.2
+      ],
+      "target": [
+       -1.9,
+       3.0,
+       -3.6
+      ],
+      "fov": 34,
+      "roll": -1.2
+     },
+     {
+      "t": 1.1,
+      "pos": [
+       -0.45,
+       2.86,
+       9.5
+      ],
+      "target": [
+       -0.6,
+       2.7,
+       -2.5
+      ],
+      "fov": 33,
+      "roll": -0.4
+     },
+     {
+      "t": 2.34,
+      "pos": [
+       0.0,
+       2.68,
+       8.55
+      ],
+      "target": [
+       0.0,
+       2.45,
+       0.0
+      ],
+      "fov": 32,
+      "roll": 0.4
+     }
+    ]
+   }
+  },
+  {
+   "t0": 2.34,
+   "t1": 4.56,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 2.34,
+      "pos": [
+       0.75,
+       2.85,
+       9.4
+      ],
+      "target": [
+       0.85,
+       2.95,
+       -2.5
+      ],
+      "fov": 34,
+      "roll": 0.8
+     },
+     {
+      "t": 4.56,
+      "pos": [
+       1.05,
+       3.12,
+       8.3
+      ],
+      "target": [
+       1.2,
+       3.42,
+       -4.4
+      ],
+      "fov": 29.5,
+      "roll": 0.2
+     }
+    ]
+   }
+  },
+  {
+   "t0": 4.56,
+   "t1": 5.8,
+   "camera": {
+    "move": "path",
+    "keys": [
+     {
+      "t": 4.56,
+      "pos": [
+       59.8,
+       2.7,
+       9.2
+      ],
+      "target": [
+       59.6,
+       2.4,
+       0.4
+      ],
+      "fov": 33,
+      "roll": 0
+     },
+     {
+      "t": 5.8,
+      "pos": [
+       59.45,
+       2.55,
+       7.6
+      ],
+      "target": [
+       59.4,
+       2.35,
+       0.75
+      ],
+      "fov": 29,
+      "roll": 0
+     }
+    ]
+   }
+  }
+ ],
+ "captions": false
+}

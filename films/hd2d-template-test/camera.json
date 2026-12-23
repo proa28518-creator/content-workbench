@@ -1,0 +1,131 @@
+{
+ "_doc": "Full HD-2D film camera: 27 shots (engine camera_moves.path Hermite splines evaluated per shot in Godot). Same keys as films/phantom-hd2d/film.json shots[].camera; shots 0-1 tailored to the HD-2D alley. Units D, fov vertical, roll deg.",
+ "fps": 30,
+ "duration": 5.8,
+ "frames": 174,
+ "shots": [
+  {
+   "t0": 0.0,
+   "t1": 2.34,
+   "keys": [
+    {
+     "t": 0.0,
+     "pos": [
+      -1.2,
+      3.05,
+      10.2
+     ],
+     "target": [
+      -1.9,
+      3.0,
+      -3.6
+     ],
+     "fov": 34,
+     "roll": -1.2
+    },
+    {
+     "t": 1.1,
+     "pos": [
+      -0.45,
+      2.86,
+      9.5
+     ],
+     "target": [
+      -0.6,
+      2.7,
+      -2.5
+     ],
+     "fov": 33,
+     "roll": -0.4
+    },
+    {
+     "t": 2.34,
+     "pos": [
+      0.0,
+      2.68,
+      8.55
+     ],
+     "target": [
+      0.0,
+      2.45,
+      0.0
+     ],
+     "fov": 32,
+     "roll": 0.4
+    }
+   ]
+  },
+  {
+   "t0": 2.34,
+   "t1": 4.56,
+   "keys": [
+    {
+     "t": 2.34,
+     "pos": [
+      0.75,
+      2.85,
+      9.4
+     ],
+     "target": [
+      0.85,
+      2.95,
+      -2.5
+     ],
+     "fov": 34,
+     "roll": 0.8
+    },
+    {
+     "t": 4.56,
+     "pos": [
+      1.05,
+      3.12,
+      8.3
+     ],
+     "target": [
+      1.2,
+      3.42,
+      -4.4
+     ],
+     "fov": 29.5,
+     "roll": 0.2
+    }
+   ]
+  },
+  {
+   "t0": 4.56,
+   "t1": 5.8,
+   "keys": [
+    {
+     "t": 4.56,
+     "pos": [
+      59.8,
+      2.7,
+      9.2
+     ],
+     "target": [
+      59.6,
+      2.4,
+      0.4
+     ],
+     "fov": 33,
+     "roll": 0
+    },
+    {
+     "t": 5.8,
+     "pos": [
+      59.45,
+      2.55,
+      7.6
+     ],
+     "target": [
+      59.4,
+      2.35,
+      0.75
+     ],
+     "fov": 29,
+     "roll": 0
+    }
+   ]
+  }
+ ]
+}

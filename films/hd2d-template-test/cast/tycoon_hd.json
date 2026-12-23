@@ -1,0 +1,125 @@
+{
+  "_doc": "HD-2D full film: the Tycoon (boss_reward) redesigned. Silver swept-back hair, white walrus moustache, gold half-moon glasses, no top hat; a midnight-navy pinstripe suit with a peacock-teal waistcoat, cream shirt, burgundy-gold tie, gold buttons, teal pocket square.",
+  "id": "tycoon",
+  "face": {
+    "eyeSize": 0.96,
+    "browThick": 1.3,
+    "mouthSize": 0.98
+  },
+  "hair": {
+    "style": "receding",
+    "colour": "#bdb7ae",
+    "seed": 12,
+    "coverage": 1.0
+  },
+  "backHair": {
+    "colour": "#bdb7ae",
+    "back": 94,
+    "seed": 5
+  },
+  "facialHair": {
+    "kind": "walrus",
+    "colour": "#e6e1d6",
+    "scale": 1.0,
+    "seed": 4
+  },
+  "glasses": {
+    "kind": "half",
+    "colour": "#d9b45a",
+    "size": 1.2,
+    "eyes": [
+      0.23,
+      0.03
+    ]
+  },
+  "hat": {
+    "kind": "none"
+  },
+  "torso": {
+    "body": {
+      "build": "stout",
+      "W": 0.98,
+      "H": 0.96,
+      "band": 0.09
+    },
+    "outfit": {
+      "color": "#f2ece0",
+      "trousers": "#1e2230",
+      "ink": "#3a2a33",
+      "rim": 1,
+      "layers": [
+        {
+          "t": "shirt",
+          "color": "#f2ece0",
+          "collar": "point",
+          "collarW": 0.4,
+          "placket": true
+        },
+        {
+          "t": "vest",
+          "color": "#1e5f6b",
+          "tip": 0.42,
+          "openW": 0.46,
+          "buttons": 4,
+          "buttonColor": "#e8c15a",
+          "buttonGap": 0.085,
+          "welts": false
+        },
+        {
+          "t": "coat",
+          "color": "#1f2a44",
+          "pattern": {
+            "type": "pinstripe",
+            "color": "#5a6a8e",
+            "every": 0.055,
+            "width": 0.006,
+            "strength": 0.55
+          },
+          "tip": 0.38,
+          "openW": 0.54,
+          "lapels": true,
+          "buttons": 2,
+          "buttonColor": "#e8c15a",
+          "buttonGap": 0.09,
+          "welts": true
+        },
+        {
+          "t": "tie",
+          "color": "#5e1f2a",
+          "stripes": "#e0bc62"
+        },
+        {
+          "t": "pocket",
+          "x": 0.44,
+          "y": 0.625,
+          "w": 0.155,
+          "h": 0.05,
+          "color": "#1e5f6b",
+          "flap": false
+        },
+        {
+          "t": "welt",
+          "x": 0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#16203a"
+        },
+        {
+          "t": "welt",
+          "x": -0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#16203a"
+        }
+      ]
+    }
+  },
+  "limbs": {
+    "legLen": 1.32,
+    "armLen": 0.95,
+    "width": 0.062,
+    "handR": 0.062
+  },
+  "props": [],
+  "hide": []
+}

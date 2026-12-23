@@ -1,0 +1,112 @@
+{
+  "_doc": "HD-2D full film: Reporter L redesigned (old passenger spec). Honey-blonde bob, tortoise square glasses, no hat; a crimson blazer over a cream blouse, gold buttons, dark skirt-trousers, gold-buckled belt, cream pocket square.",
+  "id": "passenger",
+  "face": {
+    "eyeSize": 1.06,
+    "browThick": 1.0,
+    "mouthSize": 1.04
+  },
+  "hair": {
+    "style": "bob",
+    "colour": "#c99a55",
+    "seed": 21,
+    "coverage": 1.1
+  },
+  "backHair": {
+    "colour": "#c99a55",
+    "back": 94,
+    "seed": 7
+  },
+  "glasses": {
+    "kind": "square",
+    "colour": "#6b4a33",
+    "size": 1.16,
+    "eyes": [
+      0.23,
+      0.04
+    ]
+  },
+  "hat": {
+    "kind": "none"
+  },
+  "torso": {
+    "body": {
+      "build": "curvy",
+      "W": 0.8,
+      "H": 0.94
+    },
+    "outfit": {
+      "color": "#f3ead8",
+      "trousers": "#232433",
+      "ink": "#3a2a33",
+      "rim": 1,
+      "layers": [
+        {
+          "t": "blouse",
+          "color": "#f3ead8",
+          "collar": "point",
+          "collarW": 0.4,
+          "placket": true
+        },
+        {
+          "t": "jacket",
+          "color": "#a12a3c",
+          "tip": 0.38,
+          "openW": 0.52,
+          "lapels": true,
+          "buttons": 2,
+          "buttonColor": "#e8c15a",
+          "buttonGap": 0.09,
+          "welts": true
+        },
+        {
+          "t": "buttons",
+          "n": 2,
+          "from": 0.36,
+          "to": 0.28,
+          "x": 0.0,
+          "r": 0.018,
+          "color": "#e8c15a"
+        },
+        {
+          "t": "belt",
+          "y": 0.2,
+          "h": 0.028,
+          "color": "#3a2026",
+          "buckle": "#e8c25a"
+        },
+        {
+          "t": "pocket",
+          "x": 0.44,
+          "y": 0.63,
+          "w": 0.155,
+          "h": 0.05,
+          "color": "#f3ead8",
+          "flap": false
+        },
+        {
+          "t": "welt",
+          "x": 0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#7e1f2e"
+        },
+        {
+          "t": "welt",
+          "x": -0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#7e1f2e"
+        }
+      ]
+    }
+  },
+  "limbs": {
+    "legLen": 1.2,
+    "armLen": 0.9,
+    "width": 0.05,
+    "handR": 0.055
+  },
+  "props": [],
+  "hide": []
+}

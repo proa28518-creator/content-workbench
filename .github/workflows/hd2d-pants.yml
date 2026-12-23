@@ -15,7 +15,7 @@ on:
         required: true
       voice_wav:
         description: 'Voice file (repo relative)'
-        default: 'films/pants-hd2d/voice/vo_trimmed.wav'
+        default: 'films/pants-hd2d/voice/mix_vo_sfx.wav'
         required: true
       voice_words:
         description: 'Word timings file (repo relative)'

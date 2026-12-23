@@ -232,3 +232,11 @@ gh workflow run hd2d-film.yml \
 - **`_load_camera`**: لازم `var data = JSON.parse_string(...)` بدون `:=` (تحذير Variant يُعامَل كخطأ في GDScript).
 - **مؤثرات خلف طبقة الشخصيات**: أي هالة/لهب في طبق Godot بيتغطى لو الشخصية فوقه — حطّ اللهب/الدخان/البخار كأعمدة puffs جانبية وفوق الرأس (`_puffs`, `_flame`) مش في نص الجسم.
 - **جدول الإخراج**: `films/pants-hd2d/story.py` هو مصدر الحقيقة للقطعات (56 لقطة) → يولّد `camera.json` + `film.json`.
+
+### v4 — تصميم صوت من بنك `cartoon-core-bundle` (2026-12-24)
+- الباندل: `/data/user/0/ai.antigem/files/home/projects/cartoon-core-bundle/` (`01-rules/cartoon-backup/extracted/`: محرك الكارتون، `proplib` 656 بروب، `sfx/lib/earshot` 505 + `lowpoly/library/sfx` 322 مؤثر، `stylekit`, `skill/cartoon-shorts`).
+- `films/pants-hd2d/sfx_mix.py`: 115 حدث صوتي (بدون Voice-over) × أوقات الـ56 لقطة → `voice/mix_vo_sfx.wav` (‎-16.2 LUFS، true peak ‎-0.1) — هو الافتراضي في `voice_wav` للـworkflows.
+- ريسر 2.20 ث من earshot يبدأ 47.00 وينتهي على الانفجار 49.20؛ بوم + سب-دروب + هيت + قصاصات في 49.20.
+- للـremux بدون رندر: `ffmpeg -i video.mp4 -i voice/mix_vo_sfx.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out.mp4`.
+- `ffmpeg 9.1` على الجهاز: مفيش `-filter_complex_script` → استخدم `-filter_complex "$(cat file)"`.
+- تراخيص: earshot (MIT, Leon Lin) وlowpoly sfx (CC0).

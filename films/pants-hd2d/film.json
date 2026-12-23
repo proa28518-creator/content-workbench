@@ -1,5 +1,5 @@
 {
- "_doc": "PANTS HD-2D: The Exploding Trousers (NZ 1931). 56 shots, 8 Godot sets, 17 cast slots (5 designs), word captions, same uploaded voice.",
+ "_doc": "PANTS HD-2D: The Exploding Trousers (NZ 1931). 56 shots, 8 Godot sets, 17 cast slots (5 designs), word captions, same uploaded voice Sound design: 115 SFX cues mixed under the voice (sfx_mix.py, from the user cartoon-core bundle banks).",
  "fps": 30,
  "size": [
   1080,

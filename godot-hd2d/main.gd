@@ -141,7 +141,7 @@ func _halo(pos: Vector3, size: Vector2, col: Color, billboard := true, ndt := tr
 
 func _floor_glow(pos: Vector3, size: Vector2, col: Color) -> void:
 	floor_y += 0.0006
-	var m := _add_mat(glow_tex, col, false, false)
+	var m := _add_mat(glow_tex, Color(col.r, col.g, col.b, col.a * 0.55), false, false)
 	var q := QuadMesh.new()
 	q.size = size
 	q.material = m
@@ -248,14 +248,14 @@ func _load_font() -> void:
 # ---------------------------------------------------------------- scene pieces
 func _wall_window(face_x: float, dir: int, z: float, y: float, w: float, h: float, col: Color, energy: float, frame_col: Color, halo := 0.0, sill := true) -> void:
 	_box(Vector3(0.07, h + 0.20, w + 0.20), Vector3(face_x + dir * 0.035, y, z), _mat(frame_col, 0.82), false)
-	_box(Vector3(0.05, h, w), Vector3(face_x + dir * 0.075, y, z), _mat(col, 0.35, col, energy), false)
+	_box(Vector3(0.05, h, w), Vector3(face_x + dir * 0.075, y, z), _mat(col.darkened(0.12), 0.35, col, energy * 0.60), false)
 	var mm := _mat(frame_col, 0.8)
 	_box(Vector3(0.075, h, 0.045), Vector3(face_x + dir * 0.092, y, z), mm, false)
 	_box(Vector3(0.075, 0.045, w), Vector3(face_x + dir * 0.092, y + h * 0.10, z), mm, false)
 	if sill:
 		_box(Vector3(0.22, 0.08, w + 0.36), Vector3(face_x + dir * 0.10, y - h * 0.5 - 0.15, z), _mat(Color("#3a4364"), 0.75), false)
 	if halo > 0.0:
-		_halo(Vector3(face_x + dir * 0.40, y, z), Vector2(maxf(w, h) * 2.8, maxf(w, h) * 2.8), Color(col.r, col.g, col.b, halo), true, false)
+		_halo(Vector3(face_x + dir * 0.28, y, z), Vector2(maxf(w, h) * 1.50, maxf(w, h) * 1.50), Color(col.r, col.g, col.b, halo * 0.55), true, false)
 
 func _building(face_x: float, dir: int, z0: float, z1: float, height: float, col: Color) -> void:
 	var depth := 3.4
@@ -286,15 +286,15 @@ func _lamp_fixture(x: float, y: float, z: float, col: Color, halo_scale := 1.0) 
 	# cap, knob, glass body, base collar, hot core
 	_cyl_p(self, 0.035, 0.155, 0.13, Vector3(x, y + 0.135, z), iron, Vector3.ZERO, false)
 	_sphere_p(self, 0.035, Vector3(x, y + 0.215, z), iron, Vector3.ONE, false)
-	_box(Vector3(0.15, 0.22, 0.15), Vector3(x, y, z), _mat(col, 0.3, col, 5.5), false)
+	_box(Vector3(0.15, 0.22, 0.15), Vector3(x, y, z), _mat(col, 0.3, col, 2.8), false)
 	_cyl_p(self, 0.085, 0.095, 0.05, Vector3(x, y - 0.135, z), iron, Vector3.ZERO, false)
-	_sphere_p(self, 0.055, Vector3(x, y, z), _mat(col, 0.2, col, 10.0), Vector3.ONE, false)
+	_sphere_p(self, 0.055, Vector3(x, y, z), _mat(col, 0.2, col, 4.8), Vector3.ONE, false)
 	# corner ribs
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
 			_box(Vector3(0.022, 0.235, 0.022), Vector3(x + sx * 0.075, y, z + sz * 0.075), iron, false)
-	_halo(Vector3(x, y, z), Vector2(3.6, 3.6) * halo_scale, Color(col.r, col.g, col.b, 0.20), true, true)
-	_halo(Vector3(x, y, z), Vector2(1.55, 1.55) * halo_scale, Color(col.r, col.g, col.b, 0.72), true, true)
+	_halo(Vector3(x, y, z), Vector2(2.3, 2.3) * halo_scale, Color(col.r, col.g, col.b, 0.10), true, false)
+	_halo(Vector3(x, y, z), Vector2(1.0, 1.0) * halo_scale, Color(col.r, col.g, col.b, 0.34), true, false)
 
 func _wall_lamp(face_x: float, dir: int, z: float, y: float, reach: float, col: Color, energy: float, rng_range: float, halo_scale := 1.0) -> void:
 	var lx := face_x + float(dir) * reach
@@ -364,22 +364,22 @@ func _build_env() -> void:
 	env.background_color = Color("#060a1a")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color("#3c4f92")
-	env.ambient_light_energy = 0.55
+	env.ambient_light_energy = 0.46
 	env.set("tonemap_mode", 2)
-	env.set("tonemap_exposure", 1.05)
+	env.set("tonemap_exposure", 0.94)
 	env.set("glow_enabled", true)
-	env.set("glow_intensity", 1.15)
-	env.set("glow_bloom", 0.28)
-	env.set("glow_hdr_threshold", 0.88)
+	env.set("glow_intensity", 0.70)
+	env.set("glow_bloom", 0.10)
+	env.set("glow_hdr_threshold", 1.02)
 	env.set("glow_blend_mode", 1)
 	env.set("fog_enabled", true)
 	env.set("fog_light_color", Color("#1b2b50"))
 	env.set("fog_density", 0.016)
 	env.set("fog_sky_affect", 0.35)
 	env.set("adjustment_enabled", true)
-	env.set("adjustment_contrast", 1.10)
-	env.set("adjustment_saturation", 1.16)
-	env.set("adjustment_brightness", 1.02)
+	env.set("adjustment_contrast", 1.08)
+	env.set("adjustment_saturation", 1.12)
+	env.set("adjustment_brightness", 1.0)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
@@ -388,14 +388,14 @@ func _build_lights() -> void:
 	var moon := DirectionalLight3D.new()
 	moon.rotation_degrees = Vector3(-52, -32, 0)
 	moon.light_color = Color("#7fa4ff")
-	moon.light_energy = 0.5
+	moon.light_energy = 0.42
 	moon.shadow_enabled = true
 	add_child(moon)
 	# cool kicker from the back right: rims the wet roofs and the cobbles
 	var kicker := OmniLight3D.new()
 	kicker.position = Vector3(1.3, 6.4, -4.2)
 	kicker.light_color = Color("#4f8dff")
-	kicker.light_energy = 1.4
+	kicker.light_energy = 0.95
 	kicker.omni_range = 12.0
 	kicker.omni_attenuation = 1.5
 	add_child(kicker)
@@ -540,92 +540,67 @@ func _build_back_wall() -> void:
 		var m := stone if k % 2 == 0 else stone_d
 		_box(Vector3(0.27, 0.25, 0.38), Vector3(bx, by, -6.42), m, false, Vector3(0, 0, ang + PI * 0.5))
 	# warm depth inside the archway
-	_sphere_p(self, 0.10, Vector3(cx, 2.15, -6.42), _mat(Color("#ffcf85"), 0.3, Color("#ffcf85"), 8.0), Vector3.ONE, false)
-	_halo(Vector3(cx, 2.05, -6.30), Vector2(2.6, 2.6), Color(1.0, 0.72, 0.42, 0.42), true, true)
-	_halo(Vector3(cx, 1.40, -6.28), Vector2(1.6, 2.2), Color(1.0, 0.66, 0.36, 0.30), true, true)
+	_halo(Vector3(cx, 2.05, -6.30), Vector2(2.3, 2.3), Color(1.0, 0.72, 0.42, 0.20), true, false)
+	_halo(Vector3(cx, 1.40, -6.28), Vector2(1.4, 2.0), Color(1.0, 0.66, 0.36, 0.14), true, false)
 	var arch_l := OmniLight3D.new()
 	arch_l.position = Vector3(cx, 2.2, -5.8)
 	arch_l.light_color = Color("#ffcf85")
-	arch_l.light_energy = 2.0
+	arch_l.light_energy = 1.45
 	arch_l.omni_range = 8.5
 	arch_l.omni_attenuation = 1.35
 	add_child(arch_l)
 
 	# ---------------- posters flanking the arch
-	_poster(-1.52, 4.85, 1.45, 1.90, Color("#16223e"), Color("#d9a84c"), Color("#f2e8cc"))
 	var pz := -6.52 + 0.055
-	_label("POLIZEI", Vector3(-1.52, 5.64, pz), Color(1.15, 0.88, 0.48), 34, 0.0040)
-	_label("TATORT", Vector3(-1.52, 5.28, pz), Color(1.45, 1.10, 0.60), 86, 0.0040, 6, Color("#3a2410"))
-	_box(Vector3(1.02, 0.024, 0.02), Vector3(-1.52, 5.055, pz), _mat(Color("#d9a84c"), 0.5, Color("#d9a84c"), 0.4), false)
-	_label("40", Vector3(-1.52, 4.66, pz), Color(1.28, 1.20, 1.02), 128, 0.0052, 8, Color("#0c1322"))
-	_label("FÄLLE", Vector3(-1.52, 4.21, pz), Color(1.18, 0.90, 0.50), 58, 0.0044)
-	_label("NACHTREVIER", Vector3(-1.52, 4.01, pz), Color(0.62, 0.72, 0.90), 26, 0.0036)
+	_poster(-1.42, 4.55, 1.26, 1.72, Color("#16223e"), Color("#d9a84c"), Color("#f2e8cc"))
+	_label("POLIZEI", Vector3(-1.42, 5.27, pz), Color(1.02, 0.80, 0.45), 32, 0.0038)
+	_label("TATORT", Vector3(-1.42, 4.95, pz), Color(1.22, 0.96, 0.55), 78, 0.0038, 6, Color("#3a2410"))
+	_box(Vector3(0.95, 0.022, 0.02), Vector3(-1.42, 4.77, pz), _mat(Color("#d9a84c"), 0.5, Color("#d9a84c"), 0.3), false)
+	_label("40", Vector3(-1.42, 4.42, pz), Color(1.08, 1.02, 0.90), 122, 0.0050, 8, Color("#0c1322"))
+	_label("FÄLLE", Vector3(-1.42, 4.03, pz), Color(1.02, 0.80, 0.47), 54, 0.0042)
+	_label("NACHTREVIER", Vector3(-1.42, 3.83, pz), Color(0.56, 0.64, 0.82), 24, 0.0034)
 
-	_poster(1.76, 4.85, 1.45, 1.90, Color("#0e2634"), Color("#59e0f0"), Color("#eef6f8"))
-	var pz2 := -6.52 + 0.055
-	_label("GESUCHT", Vector3(1.76, 5.64, pz2), Color(0.62, 1.35, 1.55), 34, 0.0040)
-	_label("UNBEKANNT?", Vector3(1.76, 5.32, pz2), Color(0.55, 1.42, 1.72), 62, 0.0034, 6, Color("#062430"))
-	_label("?", Vector3(1.76, 4.64, pz2), Color(1.45, 1.08, 0.52), 210, 0.0054, 8, Color("#20180a"))
-	_label("HINWEISE AN DIE POLIZEI", Vector3(1.76, 4.04, pz2), Color(0.72, 0.88, 0.94), 26, 0.0033)
+	_poster(1.36, 4.55, 1.26, 1.72, Color("#0e2634"), Color("#59e0f0"), Color("#eef6f8"))
+	_label("GESUCHT", Vector3(1.36, 5.27, pz), Color(0.56, 1.12, 1.30), 32, 0.0038)
+	_label("UNBEKANNT?", Vector3(1.36, 5.00, pz), Color(0.50, 1.15, 1.40), 56, 0.0033, 6, Color("#062430"))
+	_label("?", Vector3(1.36, 4.42, pz), Color(1.22, 0.94, 0.48), 196, 0.0050, 8, Color("#20180a"))
+	_label("HINWEISE AN DIE POLIZEI", Vector3(1.36, 3.82, pz), Color(0.64, 0.78, 0.84), 22, 0.0031)
 
 	# ---------------- neon sign NACHTBAR above the arch
-	_box(Vector3(1.62, 0.46, 0.07), Vector3(cx, 4.56, -6.46), _mat(Color("#0c1220"), 0.7), false)
+	var scx := 0.06
+	_box(Vector3(1.32, 0.40, 0.07), Vector3(scx, 4.54, -6.46), _mat(Color("#0c1220"), 0.7), false)
 	var gold := Color("#ffb14a")
-	var gm := _mat(gold, 0.35, gold, 4.5)
-	_box(Vector3(1.62, 0.035, 0.035), Vector3(cx, 4.80, -6.41), gm, false)
-	_box(Vector3(1.62, 0.035, 0.035), Vector3(cx, 4.32, -6.41), gm, false)
-	_box(Vector3(0.035, 0.48, 0.035), Vector3(cx - 0.81, 4.56, -6.41), gm, false)
-	_box(Vector3(0.035, 0.48, 0.035), Vector3(cx + 0.81, 4.56, -6.41), gm, false)
-	_label("NACHTBAR", Vector3(cx, 4.56, -6.40), Color(2.2, 1.45, 0.62), 74, 0.0037, 10, Color("#5a2c08"))
-	_halo(Vector3(cx, 4.56, -6.36), Vector2(2.9, 1.25), Color(1.0, 0.66, 0.30, 0.30), false, true)
+	var gm := _mat(gold, 0.35, gold, 2.4)
+	_box(Vector3(1.32, 0.032, 0.032), Vector3(scx, 4.72, -6.41), gm, false)
+	_box(Vector3(1.32, 0.032, 0.032), Vector3(scx, 4.36, -6.41), gm, false)
+	_box(Vector3(0.032, 0.39, 0.032), Vector3(scx - 0.66, 4.54, -6.41), gm, false)
+	_box(Vector3(0.032, 0.39, 0.032), Vector3(scx + 0.66, 4.54, -6.41), gm, false)
+	_label("NACHTBAR", Vector3(scx, 4.54, -6.40), Color(1.45, 1.02, 0.50), 60, 0.0035, 8, Color("#5a2c08"))
+	_halo(Vector3(scx, 4.54, -6.36), Vector2(2.1, 0.95), Color(1.0, 0.66, 0.30, 0.13), false, false)
 
 	# ---------------- blade neon sign HOTEL on the right wall (faces the camera, +Z)
-	var sx := 1.71
-	var sy := 5.45
-	var sz := -3.45
-	_box(Vector3(0.58, 2.2, 0.08), Vector3(sx, sy, sz), _mat(Color("#0a111f"), 0.7), false)
+	var sx := 1.86
+	var sy := 4.82
+	var sz := -3.35
+	_box(Vector3(0.50, 1.90, 0.08), Vector3(sx, sy, sz), _mat(Color("#0a111f"), 0.7), false)
 	var arm := _mat(Color("#171624"), 0.65)
-	_box(Vector3(0.80, 0.05, 0.05), Vector3(sx + 0.30, sy + 1.02, sz), arm, false)
-	_box(Vector3(0.80, 0.05, 0.05), Vector3(sx + 0.30, sy - 1.02, sz), arm, false)
+	_box(Vector3(0.62, 0.05, 0.05), Vector3(sx + 0.22, sy + 0.88, sz), arm, false)
+	_box(Vector3(0.62, 0.05, 0.05), Vector3(sx + 0.22, sy - 0.88, sz), arm, false)
 	var cyan := Color("#5fe0ff")
-	var cmat := _mat(cyan, 0.3, cyan, 5.0)
-	_box(Vector3(0.035, 2.2, 0.035), Vector3(sx - 0.255, sy, sz + 0.055), cmat, false)
-	_box(Vector3(0.035, 2.2, 0.035), Vector3(sx + 0.255, sy, sz + 0.055), cmat, false)
-	_box(Vector3(0.56, 0.035, 0.035), Vector3(sx, sy + 1.08, sz + 0.055), cmat, false)
-	_box(Vector3(0.56, 0.035, 0.035), Vector3(sx, sy - 1.08, sz + 0.055), cmat, false)
-	_label("H\nO\nT\nE\nL", Vector3(sx, sy, sz + 0.06), Color(0.55, 1.78, 2.25), 64, 0.0050, 10, Color("#053048"))
-	_halo(Vector3(sx, sy, sz + 0.12), Vector2(2.3, 3.4), Color(0.30, 0.82, 1.0, 0.24), false, true)
-	_halo(Vector3(sx, sy, sz + 0.14), Vector2(1.0, 2.5), Color(0.40, 0.90, 1.0, 0.30), false, true)
+	var cmat := _mat(cyan, 0.3, cyan, 2.4)
+	_box(Vector3(0.032, 1.90, 0.032), Vector3(sx - 0.22, sy, sz + 0.055), cmat, false)
+	_box(Vector3(0.032, 1.90, 0.032), Vector3(sx + 0.22, sy, sz + 0.055), cmat, false)
+	_box(Vector3(0.48, 0.032, 0.032), Vector3(sx, sy + 0.93, sz + 0.055), cmat, false)
+	_box(Vector3(0.48, 0.032, 0.032), Vector3(sx, sy - 0.93, sz + 0.055), cmat, false)
+	_label("H\nO\nT\nE\nL", Vector3(sx, sy, sz + 0.06), Color(0.46, 1.28, 1.58), 56, 0.0046, 8, Color("#053048"))
+	_halo(Vector3(sx, sy, sz + 0.12), Vector2(1.5, 2.5), Color(0.30, 0.82, 1.0, 0.15), false, false)
 	var cyan_l := OmniLight3D.new()
-	cyan_l.position = Vector3(sx - 0.35, 5.1, sz + 0.35)
+	cyan_l.position = Vector3(sx - 0.45, 4.7, sz + 0.40)
 	cyan_l.light_color = Color("#48d4ff")
-	cyan_l.light_energy = 2.0
-	cyan_l.omni_range = 8.0
-	cyan_l.omni_attenuation = 1.45
+	cyan_l.light_energy = 1.25
+	cyan_l.omni_range = 7.0
+	cyan_l.omni_attenuation = 1.5
 	add_child(cyan_l)
-
-	# ---------------- blade neon sign BAR on the left wall
-	var bx := -1.84
-	var by := 5.05
-	var bz := -4.30
-	_box(Vector3(0.60, 0.95, 0.08), Vector3(bx, by, bz), _mat(Color("#0d0c1a"), 0.7), false)
-	_box(Vector3(0.56, 0.05, 0.05), Vector3(bx - 0.06, by + 0.42, bz), arm, false)
-	_box(Vector3(0.56, 0.05, 0.05), Vector3(bx - 0.06, by - 0.42, bz), arm, false)
-	var pink := Color("#ff5c9e")
-	var pmat := _mat(pink, 0.3, pink, 5.0)
-	_box(Vector3(0.035, 0.95, 0.035), Vector3(bx - 0.265, by, bz + 0.055), pmat, false)
-	_box(Vector3(0.035, 0.95, 0.035), Vector3(bx + 0.265, by, bz + 0.055), pmat, false)
-	_box(Vector3(0.565, 0.035, 0.035), Vector3(bx, by + 0.455, bz + 0.055), pmat, false)
-	_box(Vector3(0.565, 0.035, 0.035), Vector3(bx, by - 0.455, bz + 0.055), pmat, false)
-	_label("BAR", Vector3(bx, by, bz + 0.06), Color(2.2, 0.62, 1.15), 68, 0.0042, 10, Color("#4a0a26"))
-	_halo(Vector3(bx, by, bz + 0.12), Vector2(1.6, 1.9), Color(1.0, 0.35, 0.62, 0.24), false, true)
-	var pink_l := OmniLight3D.new()
-	pink_l.position = Vector3(bx + 0.35, by - 0.1, bz + 0.35)
-	pink_l.light_color = Color("#ff5c9e")
-	pink_l.light_energy = 1.1
-	pink_l.omni_range = 5.5
-	pink_l.omni_attenuation = 1.5
-	add_child(pink_l)
 
 	# ---------------- POLIZEI tape across the alley
 	_tape(-1.85, 1.12, 4.0, 0.25)
@@ -642,13 +617,13 @@ func _build_back_wall() -> void:
 	for i in range(7):
 		var u := float(i) / 6.0
 		var bp := Vector3(-2.0 + 4.05 * u, 5.55 + 0.30 * u - 0.12 * sin(u * PI), -1.6)
-		_sphere_p(self, 0.045, bp, _mat(Color("#ffd28a"), 0.3, Color("#ffd28a"), 8.0), Vector3.ONE, false)
-		_halo(bp, Vector2(0.55, 0.55), Color(1.0, 0.76, 0.42, 0.55), true, true)
+		_sphere_p(self, 0.040, bp, _mat(Color("#ffd28a"), 0.3, Color("#ffd28a"), 3.8), Vector3.ONE, false)
+		_halo(bp, Vector2(0.42, 0.42), Color(1.0, 0.76, 0.42, 0.26), true, false)
 
 func _build_street_dressing() -> void:
 	# lanterns
-	_wall_lamp(2.16, -1, -4.05, 3.98, 0.50, Color("#ffb65c"), 2.3, 9.5)
-	_wall_lamp(-2.16, 1, -4.05, 3.98, 0.50, Color("#ffb65c"), 2.3, 9.5)
+	_wall_lamp(2.16, -1, -4.05, 3.98, 0.50, Color("#ffb65c"), 1.7, 8.5)
+	_wall_lamp(-2.16, 1, -4.05, 3.98, 0.50, Color("#ffb65c"), 1.7, 8.5)
 	# overhead lantern on cables across the alley (visible in the first half, slides out the top)
 	var hx := 0.15
 	var hy := 4.12
@@ -661,8 +636,8 @@ func _build_street_dressing() -> void:
 	var lamp_l := OmniLight3D.new()
 	lamp_l.position = Vector3(hx, hy - 0.15, hz)
 	lamp_l.light_color = Color("#ffc46e")
-	lamp_l.light_energy = 2.8
-	lamp_l.omni_range = 12.0
+	lamp_l.light_energy = 1.9
+	lamp_l.omni_range = 10.0
 	lamp_l.omni_attenuation = 1.25
 	add_child(lamp_l)
 
@@ -697,7 +672,7 @@ func _build_weather() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 20261223
 	# rain streaks (shared billboard quad + additive material)
-	var rm := _add_mat(glow_tex, Color(0.62, 0.80, 1.0, 0.42), true, false)
+	var rm := _add_mat(glow_tex, Color(0.62, 0.80, 1.0, 0.24), true, false)
 	# use a crisp streak texture instead of the soft glow
 	var st := Image.create(8, 64, false, Image.FORMAT_RGBA8)
 	for y in 64:
@@ -707,7 +682,7 @@ func _build_weather() -> void:
 			st.set_pixel(x, y, Color(1, 1, 1, ax * ax * pow(ay, 0.6)))
 	rm.albedo_texture = ImageTexture.create_from_image(st)
 	var rq := QuadMesh.new()
-	rq.size = Vector2(0.022, 0.62)
+	rq.size = Vector2(0.018, 0.52)
 	rq.material = rm
 	for i in range(150):
 		var mi := MeshInstance3D.new()
@@ -856,7 +831,7 @@ func _apply_time(t: float) -> void:
 		var sc: float = 0.30 + 1.7 * phase
 		ripple_nodes[i].scale = Vector3(sc, sc, 1.0)
 		var mat: StandardMaterial3D = ripple_mats[i]
-		mat.albedo_color = Color(0.66, 0.82, 1.0, (1.0 - phase) * (1.0 - phase) * 0.55)
+		mat.albedo_color = Color(0.66, 0.82, 1.0, (1.0 - phase) * (1.0 - phase) * 0.40)
 
 func _process(_delta: float) -> void:
 	var t := start_t + float(frame) / FPS

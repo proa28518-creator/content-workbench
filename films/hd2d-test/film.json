@@ -143,7 +143,7 @@
           "mouth": "flat",
           "react": {
             "kind": "recoil",
-            "deg": 11,
+            "deg": 13,
             "hold": 16,
             "back": 9
           }

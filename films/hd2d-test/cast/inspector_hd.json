@@ -1,43 +1,166 @@
 {
   "_doc": "HD-2D test: the Inspector redesigned. Same fitted head/face data (id inspector) but a new wardrobe: auburn side-part hair, handlebar moustache, gold square glasses, deep-plum fedora (hats/fedora.js) with a brass band, camel trench coat over a forest-green waistcoat, cream shirt, burgundy tie, belt with gold buckle, folded pocket square.",
   "id": "inspector",
-  "face": { "eyeSize": 0.99, "browThick": 1.38, "mouthSize": 0.96 },
-  "hair": { "style": "side_part", "colour": "#6e3226", "seed": 11, "part": -1, "coverage": 1.04 },
-  "backHair": { "colour": "#6e3226", "back": 92, "seed": 7 },
-  "facialHair": { "kind": "handlebar", "colour": "#6e3226", "scale": 1.0, "seed": 9 },
-  "glasses": { "kind": "square", "colour": "#e2b24c", "size": 1.22, "eyes": [0.23, 0.04] },
+  "face": {
+    "eyeSize": 0.99,
+    "browThick": 1.38,
+    "mouthSize": 0.96
+  },
+  "hair": {
+    "style": "side_part",
+    "colour": "#6e3226",
+    "seed": 11,
+    "part": -1,
+    "coverage": 1.04
+  },
+  "backHair": {
+    "colour": "#6e3226",
+    "back": 92,
+    "seed": 7
+  },
+  "facialHair": {
+    "kind": "handlebar",
+    "colour": "#6e3226",
+    "scale": 0.94,
+    "seed": 9
+  },
+  "glasses": {
+    "kind": "square",
+    "colour": "#e2b24c",
+    "size": 1.22,
+    "eyes": [
+      0.23,
+      0.04
+    ]
+  },
   "hat": {
     "kind": "fedora",
     "pitchMin": 18,
     "crown": "#432a3c",
     "band": "#dba94a",
-    "crownR": 0.44, "crownH": 0.31, "brimW": 0.32, "brimT": 0.02, "bandH": 0.06,
-    "taper": 0.075, "dent": 0.085, "pinch": 0.16, "droopFront": 0.055, "flipBack": 0.09, "rollSides": 0.045,
-    "ink": "#33242c", "inkW": 0.025,
-    "mount": { "x": 0, "y": 0.27, "z": 0.015, "rx": 0, "ry": 0, "rz": 0, "scale": 1 },
-    "tilt": 5, "cant": -2.5, "turn": 0
+    "crownR": 0.44,
+    "crownH": 0.31,
+    "brimW": 0.32,
+    "brimT": 0.02,
+    "bandH": 0.06,
+    "taper": 0.075,
+    "dent": 0.085,
+    "pinch": 0.16,
+    "droopFront": 0.055,
+    "flipBack": 0.09,
+    "rollSides": 0.045,
+    "ink": "#33242c",
+    "inkW": 0.025,
+    "mount": {
+      "x": 0,
+      "y": 0.27,
+      "z": 0.015,
+      "rx": 0,
+      "ry": 0,
+      "rz": 0,
+      "scale": 1
+    },
+    "tilt": 5,
+    "cant": -2.5,
+    "turn": 0
   },
   "torso": {
-    "body": { "build": "slim", "W": 0.66, "H": 0.92, "band": 0.13 },
+    "body": {
+      "build": "slim",
+      "W": 0.66,
+      "H": 0.92,
+      "band": 0.13
+    },
     "outfit": {
       "color": "#f3ead8",
       "trousers": "#262c3a",
       "ink": "#3a2a33",
       "rim": 1,
       "layers": [
-        { "t": "shirt", "color": "#f3ead8", "collar": "point", "collarW": 0.42, "placket": true },
-        { "t": "vest", "color": "#2f5d50", "tip": 0.42, "openW": 0.44, "buttons": 4, "buttonColor": "#e6c15c", "buttonGap": 0.085, "welts": false },
-        { "t": "coat", "color": "#c48f56", "tip": 0.39, "openW": 0.54, "lapels": true, "buttons": 4, "buttonColor": "#e6c15c", "buttonGap": 0.09, "welts": true, "belt": true },
-        { "t": "tie", "color": "#8e2f3c", "stripes": "#d9a84c" },
-        { "t": "buttons", "n": 3, "from": 0.475, "to": 0.285, "x": 0.0, "r": 0.018, "color": "#e6c15c" },
-        { "t": "belt", "y": 0.20, "h": 0.03, "color": "#5a3a26", "buckle": "#e8c25a" },
-        { "t": "pocket", "x": 0.50, "y": 0.265, "w": 0.20, "h": 0.20, "color": "#b9844c", "flap": true },
-        { "t": "welt", "x": -0.50, "y": 0.265, "w": 0.20, "color": "#9c6c3e" },
-        { "t": "pocket", "x": 0.44, "y": 0.635, "w": 0.155, "h": 0.05, "color": "#b23a48", "flap": false }
+        {
+          "t": "shirt",
+          "color": "#f3ead8",
+          "collar": "point",
+          "collarW": 0.42,
+          "placket": true
+        },
+        {
+          "t": "vest",
+          "color": "#2f5d50",
+          "tip": 0.42,
+          "openW": 0.44,
+          "buttons": 4,
+          "buttonColor": "#e6c15c",
+          "buttonGap": 0.085,
+          "welts": false
+        },
+        {
+          "t": "coat",
+          "color": "#c48f56",
+          "tip": 0.39,
+          "openW": 0.54,
+          "lapels": true,
+          "buttons": 4,
+          "buttonColor": "#e6c15c",
+          "buttonGap": 0.09,
+          "welts": true,
+          "belt": true
+        },
+        {
+          "t": "tie",
+          "color": "#8e2f3c",
+          "stripes": "#d9a84c"
+        },
+        {
+          "t": "buttons",
+          "n": 3,
+          "from": 0.475,
+          "to": 0.285,
+          "x": 0.0,
+          "r": 0.018,
+          "color": "#e6c15c"
+        },
+        {
+          "t": "belt",
+          "y": 0.2,
+          "h": 0.03,
+          "color": "#5a3a26",
+          "buckle": "#e8c25a"
+        },
+        {
+          "t": "pocket",
+          "x": 0.5,
+          "y": 0.265,
+          "w": 0.2,
+          "h": 0.2,
+          "color": "#b9844c",
+          "flap": true
+        },
+        {
+          "t": "welt",
+          "x": -0.5,
+          "y": 0.265,
+          "w": 0.2,
+          "color": "#9c6c3e"
+        },
+        {
+          "t": "pocket",
+          "x": 0.44,
+          "y": 0.635,
+          "w": 0.155,
+          "h": 0.05,
+          "color": "#b23a48",
+          "flap": false
+        }
       ]
     }
   },
-  "limbs": { "legLen": 1.25, "armLen": 0.95, "width": 0.056, "handR": 0.06 },
+  "limbs": {
+    "legLen": 1.25,
+    "armLen": 0.95,
+    "width": 0.056,
+    "handR": 0.06
+  },
   "props": [],
   "hide": []
 }

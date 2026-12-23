@@ -49,8 +49,25 @@
 
   window.renderFrame = async (t) => {
     const r = await F.frame(t);
-    outCtx.clearRect(0, 0, outCanvas.width, outCanvas.height);
-    outCtx.drawImage(r.canvas, 0, 0, outCanvas.width, outCanvas.height);
+    const W = outCanvas.width, H = outCanvas.height;
+    outCtx.clearRect(0, 0, W, H);
+    outCtx.drawImage(r.canvas, 0, 0, W, H);
+    // Light the flat 2D cast into the night-alley plate: warm lamp spill from the upper left, cool night shade
+    // lower right and along the right edge. 'source-atop' tints only where characters are drawn (alpha untouched).
+    outCtx.globalCompositeOperation = 'source-atop';
+    let g = outCtx.createLinearGradient(0, 0, W * 0.9, H);
+    g.addColorStop(0.00, 'rgba(255,188,116,0.14)');
+    g.addColorStop(0.36, 'rgba(255,214,176,0.04)');
+    g.addColorStop(0.72, 'rgba(56,72,146,0.11)');
+    g.addColorStop(1.00, 'rgba(32,46,110,0.27)');
+    outCtx.fillStyle = g;
+    outCtx.fillRect(0, 0, W, H);
+    g = outCtx.createLinearGradient(W * 0.52, 0, W, 0);
+    g.addColorStop(0.0, 'rgba(12,16,44,0)');
+    g.addColorStop(1.0, 'rgba(12,16,44,0.20)');
+    outCtx.fillStyle = g;
+    outCtx.fillRect(0, 0, W, H);
+    outCtx.globalCompositeOperation = 'source-over';
     return outCanvas.toDataURL('image/png').slice('data:image/png;base64,'.length);
   };
 </script>

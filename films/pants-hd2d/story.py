@@ -196,7 +196,7 @@ SHOTS = [
                A('neighbour_past', 0.5, 0.6, -14, face=('half', 'worried', 'flat'), clips=[clip('akimbo', 0.15, {'side': 'both'}, out=6)])]),
     # ---------------- L9: الحكاية بدأت بزهرة صفرا شكلها بريء جدًا
     dict(line=9, w=(47, 50), zone=300,
-         cam=dict(tx=299.5, ty=0.9, fov=31, cy=0.85, hw=1.15, za=2.1, k0=K(dscale=1.05), k1=K(dscale=0.84)),
+         cam=dict(tx=299.55, ty=0.9, fov=31, cy=0.85, hw=0.9, za=2.1, k0=K(dscale=1.06), k1=K(dscale=0.86)),
          cast=[]),
     # L9: looks closely
     dict(line=9, w=(51, 53), zone=300,
@@ -387,7 +387,7 @@ SHOTS = [
          cast=[]),
     # ---------------- L34: وشكلها لسه فاكرة اليوم اللي...
     dict(line=34, w=(153, 155), zone=300,
-         cam=dict(tx=299.55, ty=0.85, fov=29, cy=1.0, hw=0.55, za=2.0, k0=K(dscale=1.12), k1=K(dscale=0.9)),
+         cam=dict(tx=299.5, ty=0.84, fov=29, cy=0.95, hw=0.56, za=2.0, k0=K(dscale=1.12), k1=K(dscale=0.9)),
          cast=[]),
     dict(line=34, w=(156, 157), zone=300,
          cam=dict(tx=300.0, ty=2.3, fov=41, cy=2.6, hw=3.3, za=0.5, k0=K(dscale=0.8, tdy=-0.5), k1=K(dscale=1.15, tdy=0.3)),

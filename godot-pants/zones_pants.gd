@@ -137,8 +137,9 @@ func _cloud(abs_x: float, y: float, cz: float, w: float, col: Color = Color("#ff
 		_sphere_p(self, w * (0.15 + 0.06 * float((i * 7) % 3)), Vector3(abs_x + ox, y + (0.06 * w if i % 2 == 0 else 0.0), cz), _mat(col, 1.0), Vector3(1.35, 0.5, 0.6), false)
 
 func _sun(abs_x: float, y: float, cz: float, r: float, col: Color, glow_col: Color, glow_a: float) -> void:
+	_sphere_p(self, r * 2.05, Vector3(abs_x, y, cz - 0.16), _mat(glow_col.lerp(col, 0.30), 1.0), Vector3(1.0, 1.0, 0.08), false)
+	_sphere_p(self, r * 1.45, Vector3(abs_x, y, cz - 0.08), _mat(glow_col.lerp(col, 0.62), 1.0), Vector3(1.0, 1.0, 0.08), false)
 	_sphere_p(self, r, Vector3(abs_x, y, cz), _mat(col, 0.4, col, 2.6), Vector3.ONE, false)
-	_halo_fx(Vector3(abs_x, y, cz + 0.3), Vector2(r * 3.8, r * 3.8), glow_col, glow_a * 0.9, "pulse", 0.6, 0.3)
 
 func _grass_tufts(zx: float, n: int, x0: float, x1: float, z0: float, z1: float, col: Color, h: float = 0.34) -> void:
 	for i in n:
@@ -393,7 +394,7 @@ func _build_zone_240() -> void:
 func _build_zone_270() -> void:
 	var zx := 270.0
 	# sky wall + rolling hills + clouds + sun
-	_sky_wall(zx, 110.0, 100.0, 46.0, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"), 16.0, 5.0)
+	_sky_wall(zx, 46.0, 100.0, 46.0, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"), 16.0, 5.0)
 	_cloud(zx - 7.0, 19.0, -23.0, 7.0)
 	_cloud(zx + 8.0, 21.5, -23.2, 6.0)
 	_sun(zx + 11.0, 13.5, -23.4, 1.15, Color("#fff4d0"), Color("#fff0c8"), 0.45)
@@ -544,7 +545,7 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 # ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
-	_sky_wall(zx, 110.0, 100.0, 46.0, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"), 16.0, 5.0)
+	_sky_wall(zx, 46.0, 100.0, 46.0, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"), 16.0, 5.0)
 	_cloud(zx - 6.0, 19.5, -23.0, 7.2)
 	_cloud(zx + 7.0, 22.0, -23.2, 6.2)
 	_sun(zx - 3.0, 13.0, -23.4, 1.3, Color("#fff6d8"), Color("#fff2c8"), 0.5)
@@ -830,7 +831,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	var sky_hi := Color("#6fa6c4") if not dusk else Color("#383a66")
 	var sky_mid := Color("#a6cfda") if not dusk else Color("#b85a4a")
 	var sky_lo := Color("#d6e8d8") if not dusk else Color("#ffb060")
-	_sky_wall(zx, 120.0, 100.0, 46.0, -26.0, sky_hi, sky_mid, sky_lo, 15.0, 4.0 if not dusk else 5.5)
+	_sky_wall(zx, 46.0, 100.0, 46.0, -26.0, sky_hi, sky_mid, sky_lo, 15.0, 4.0 if not dusk else 5.5)
 	var hill_far := Color("#5f8a5a") if not dusk else Color("#343c4a")
 	var hill_mid := Color("#6b9a64") if not dusk else Color("#2e4444")
 	var hill_near := Color("#6f9664") if not dusk else Color("#283c34")

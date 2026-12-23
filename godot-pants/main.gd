@@ -1681,6 +1681,9 @@ func _build_zone_240() -> void:
 	_floor_glow(Vector3(zx + 0.9, 0, -1.4), Vector2(7.0, 5.6), Color(1.0, 0.74, 0.44, 0.18))
 	_floor_glow(Vector3(zx + 1.45, 0, -3.4), Vector2(2.6, 2.2), Color(0.95, 0.42, 0.26, 0.16))
 
+func _cylinder_lid(abs_x: float, y: float, cz: float, r: float, h: float, mat: Material) -> void:
+	_cyl_p(self, r, r, h, Vector3(abs_x, y + h * 0.5, cz), mat, Vector3.ZERO, false, 22)
+
 func _hill(abs_x: float, cz: float, radius: float, height: float, col: Color) -> void:
 	var mi := MeshInstance3D.new()
 	var sm := SphereMesh.new()
@@ -1988,24 +1991,28 @@ func _build_zone_390() -> void:
 	for row in range(12):
 		var rz := -6.5 + float(row) * 1.75
 		_box(Vector3(40.0, 0.05, 0.62), Vector3(zx, 0.02, rz), _mat(Color("#5f7040"), 0.95), false)
-	# ---- the sprayer rig, closer and bigger
-	var rig_x := zx + 1.4
-	_box(Vector3(4.2, 1.9, 2.2), Vector3(rig_x, 2.15, -1.4), _mat(Color("#5f6a4a"), 0.65, Color(0, 0, 0), 0.0, 0.3), true)
-	_cyl_p(self, 0.95, 0.95, 2.7, Vector3(rig_x, 3.2, -1.4), _mat(Color("#7a8460"), 0.55, Color(0, 0, 0), 0.0, 0.35), Vector3.ZERO, true, 20)
-	_box(Vector3(4.4, 0.14, 2.3), Vector3(rig_x, 4.60, -1.4), _mat(Color("#3f4a36"), 0.7), false)
-	_box(Vector3(13.0, 0.16, 0.16), Vector3(rig_x, 1.62, 1.0), _mat(Color("#8a8a92"), 0.6), false)
-	for bx in range(-6, 7):
-		_cyl_p(self, 0.055, 0.055, 0.56, Vector3(rig_x + float(bx), 1.32, 1.0), _mat(Color("#c9c2b2"), 0.6), Vector3.ZERO, false, 6)
-		_halo_fx(Vector3(rig_x + float(bx), 1.0, 1.0), Vector2(1.2, 1.6), Color("#e0f0f6"), 0.14, "pulse", 1.3, float(bx))
-	# mist plumes drifting right, additive
-	for i in range(9):
-		_halo_fx(Vector3(rig_x - 7.0 + float(i) * 1.9, 1.25 + float(i % 3) * 0.35, 1.4 + float(i % 2) * 0.8), Vector2(4.4, 2.4), Color("#d8ecf4"), 0.09, "pulse", 0.75 + float(i) * 0.05, float(i))
-	# wheels
-	for wl in [-1.8, 1.8]:
-		_cyl_p(self, 0.72, 0.72, 0.38, Vector3(rig_x + wl, 0.72, -1.4), _mat(Color("#26262a"), 0.9), Vector3(0, 0, PI * 0.5), true, 18)
-	# driver platform + silhouette
-	_box(Vector3(0.9, 0.9, 0.8), Vector3(rig_x, 3.1, 0.1), _mat(Color("#3a3a2e"), 0.9), true)
-	_cyl_p(self, 0.32, 0.32, 0.07, Vector3(rig_x, 3.62, 0.45), _mat(Color("#1e1e22"), 0.8), Vector3(1.2, 0, 0), false, 16)
+	# ---- the sprayer cart: timber chassis, copper tank, boom at the back, wheels
+	var rig_x := zx + 1.6
+	var wood := _mat(Color("#6b4a30"), 0.9)
+	var metal := _mat(Color("#8a8f7a"), 0.55, Color(0, 0, 0), 0.0, 0.35)
+	var tankm := _mat(Color("#9a7a3c"), 0.5, Color(0, 0, 0), 0.0, 0.4)
+	_box(Vector3(3.3, 0.22, 1.9), Vector3(rig_x, 1.12, -1.4), wood, true)
+	_cyl_p(self, 0.86, 0.86, 1.75, Vector3(rig_x, 2.10, -1.4), tankm, Vector3.ZERO, true, 22)
+	_cylinder_lid(rig_x, 2.98, -1.4, 0.92, 0.10, metal)
+	for hy in [1.55, 2.65]:
+		_cyl_p(self, 0.885, 0.885, 0.09, Vector3(rig_x, hy, -1.4), metal, Vector3.ZERO, false, 22)
+	_box(Vector3(0.5, 0.10, 0.5), Vector3(rig_x, 3.06, -1.4), metal, false)
+	for wl in [-1.55, 1.55]:
+		_cyl_p(self, 0.72, 0.72, 0.34, Vector3(rig_x + wl, 0.72, -1.4), _mat(Color("#2a2a2c"), 0.9), Vector3(0, 0, PI * 0.5), true, 20)
+		_cyl_p(self, 0.26, 0.26, 0.38, Vector3(rig_x + wl, 0.72, -1.4), wood, Vector3(0, 0, PI * 0.5), false, 14)
+	# boom across the back with drop pipes
+	_box(Vector3(9.4, 0.11, 0.11), Vector3(rig_x, 1.24, -0.2), metal, false)
+	for bx in range(-4, 5):
+		_cyl_p(self, 0.05, 0.05, 0.46, Vector3(rig_x - 4.4 + (float(bx) + 4.0) * 1.1, 1.0, -0.2), _mat(Color("#c9c2b2"), 0.6), Vector3.ZERO, false, 6)
+		_halo_fx(Vector3(rig_x - 4.4 + (float(bx) + 4.0) * 1.1, 0.78, -0.15), Vector2(1.3, 1.7), Color("#e0f0f6"), 0.13, "pulse", 1.25, float(bx))
+	# mist sheets drifting downwind (additive halos)
+	for i in range(7):
+		_halo_fx(Vector3(rig_x - 5.2 + float(i) * 1.8, 0.95 + float(i % 3) * 0.28, 0.5 + float(i % 2) * 0.7), Vector2(4.0, 2.1), Color("#d8ecf4"), 0.08, "pulse", 0.72 + float(i) * 0.05, float(i))
 	# dawn sun behind the hills + haze
 	_omni(Vector3(zx - 7.0, 6.0, -13.0), Color("#ffb070"), 2.2, 36.0, 0.9)
 	_omni(Vector3(zx + 3.0, 6.0, 3.0), Color("#cfe4f0"), 0.9, 22.0, 1.2)
@@ -2018,9 +2025,9 @@ func _build_zone_420() -> void:
 	var PZ := ROOM_ZB + 0.06
 	_room(zx, Color("#d8c9a2"), Color("#8a6a44"), Color("#4a3826"), Color("#b09a72"), Color("#9a865e"))
 	# timber storefront + counter sign
-	_panel(zx, 5.30, 5.8, 0.94, Color("#4a3a2a"), Color("#c9a24a"))
-	_label("SATTEL & SÄCKEL", Vector3(zx, 4.74, PZ + 0.16), Color(1.06, 0.94, 0.72), 34, 0.0031, 5, Color("#1a1208"))
-	_label("LANDHANDEL · SEIT 1912", Vector3(zx, 4.42, PZ + 0.16), Color(0.86, 0.78, 0.58), 14, 0.0026)
+	_panel(zx, 4.72, 5.2, 0.92, Color("#4a3a2a"), Color("#c9a24a"))
+	_label("SATTEL & SÄCKEL", Vector3(zx, 4.86, PZ + 0.16), Color(1.08, 0.96, 0.74), 46, 0.0072, 6, Color("#1a1208"))
+	_label("LANDHANDEL · SEIT 1912", Vector3(zx, 4.44, PZ + 0.16), Color(0.90, 0.82, 0.62), 20, 0.0042)
 	# shelves on both sides, packed with goods
 	for sy in [4.30, 3.20, 2.10]:
 		_shelf_row(zx, zx - 3.55, sy, 3.4, Color("#7a5a3c"), [Color("#c9a24a"), Color("#8a5a34"), Color("#5f7a4a"), Color("#b8403a"), Color("#7a8a9a")])

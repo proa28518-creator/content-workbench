@@ -1686,7 +1686,7 @@ func _trousers_3d(abs_x: float, top_y: float, cz: float, sc: float) -> MeshInsta
 	var q := QuadMesh.new()
 	q.size = Vector2(0.62, 0.86) * sc
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#5f74a8")
+	m.albedo_color = Color("#3f5aa8")
 	m.roughness = 0.9
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	q.material = m
@@ -1733,21 +1733,21 @@ func _build_zone_270() -> void:
 	# ---- wash line: poles close to the camera, rope, clothes
 	var lx0 := zx - 4.0
 	var lx1 := zx + 3.8
-	var line_z := -1.1
+	var line_z := -1.6
 	for px in [lx0, lx1]:
-		_cyl_p(self, 0.075, 0.095, 3.5, Vector3(px, 1.75, line_z), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
-		_box(Vector3(0.62, 0.08, 0.08), Vector3(px, 3.46, line_z), _mat(Color("#6b4a33"), 0.9), false)
-	_segment(Vector3(lx0, 3.40, line_z), Vector3(lx1, 3.40, line_z), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
+		_cyl_p(self, 0.085, 0.105, 4.3, Vector3(px, 2.15, line_z), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
+		_box(Vector3(0.72, 0.09, 0.09), Vector3(px, 4.28, line_z), _mat(Color("#6b4a33"), 0.9), false)
+	_segment(Vector3(lx0, 4.20, line_z), Vector3(lx1, 4.20, line_z), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
 	# the smoking trousers (hero object), plus shirt and sheet
-	var tr2 := _trousers_3d(lx0 + 1.35, 3.34, line_z + 0.06, 1.05)
+	var tr2 := _trousers_3d(lx0 + 1.35, 4.12, line_z + 0.10, 1.9)
 	fx_vis.append({"items": [{"n": tr2}], "t0": 0.0, "t1": 999.0, "speed": 1.0, "phase": 0.0})
-	var smoke2 := _halo_fx(Vector3(lx0 + 1.35, 3.6, line_z + 0.10), Vector2(1.6, 2.2), Color("#e8ecf2"), 0.0, "pulse", 1.1, 0.0)
+	var smoke2 := _halo_fx(Vector3(lx0 + 1.35, 3.35, line_z + 0.16), Vector2(1.6, 2.2), Color("#e8ecf2"), 0.0, "pulse", 1.1, 0.0)
 	fx_vis.append({"items": [{"m": smoke2, "b": 0.26}], "t0": 10.0, "t1": 13.4, "speed": 1.6, "phase": 0.2})
-	_cloth_panel(lx0 + 2.55, 3.34, line_z + 0.06, 0.95, 0.8, Color("#c9b09a"))
-	_cloth_panel(lx1 - 1.15, 3.34, line_z + 0.06, 1.15, 1.5, Color("#eceae0"))
-	_cloth_panel(lx1 - 2.45, 3.34, line_z + 0.06, 0.7, 0.6, Color("#8fa8b8"))
+	_cloth_panel(lx0 + 2.55, 4.12, line_z + 0.10, 1.25, 1.0, Color("#d86a4a"))
+	_cloth_panel(lx1 - 1.15, 4.12, line_z + 0.10, 1.6, 1.9, Color("#f4f0e2"))
+	_cloth_panel(lx1 - 2.45, 4.12, line_z + 0.10, 0.9, 0.7, Color("#e8c15a"))
 	for gx in [lx0 + 1.35, lx0 + 2.55, lx1 - 1.15, lx1 - 2.45]:
-		_box(Vector3(0.05, 0.18, 0.05), Vector3(gx, 3.32, line_z + 0.02), _mat(Color("#c9b48a"), 0.8), false)
+		_box(Vector3(0.05, 0.18, 0.05), Vector3(gx, 4.10, line_z + 0.06), _mat(Color("#c9b48a"), 0.8), false)
 	# laundry tub, basket, chopping block, bucket
 	_cyl_p(self, 0.55, 0.46, 0.62, Vector3(zx - 2.9, 0.32, 0.6), _mat(Color("#8a8a92"), 0.55), Vector3.ZERO, true, 18)
 	_box(Vector3(1.15, 0.62, 1.1), Vector3(zx + 1.4, 0.31, 0.5), _mat(Color("#9a7a4a"), 0.9), true)
@@ -1761,6 +1761,8 @@ func _build_zone_270() -> void:
 	_cyl_p(self, 0.18, 0.30, 5.2, Vector3(zx + 4.9, 2.6, -2.6), _mat(Color("#5a4030"), 0.95), Vector3.ZERO, false, 10)
 	_cyl_p(self, 0.02, 3.0, 2.8, Vector3(zx + 4.9, 5.8, -2.6), _mat(Color("#4a7a40"), 0.95), Vector3.ZERO, false, 12)
 	_cyl_p(self, 0.02, 2.2, 2.2, Vector3(zx + 3.6, 5.4, -2.9), _mat(Color("#447038"), 0.95), Vector3.ZERO, false, 12)
+	for hx in range(-11, 12, 2):
+		_cyl_p(self, 0.02, 0.9, 0.9, Vector3(zx + float(hx), 0.45, -2.6), _mat(Color("#4f7a3c"), 0.95), Vector3.ZERO, false, 8)
 	# morning light
 	_omni(Vector3(zx - 2.0, 9.5, 6.0), Color("#fff0d2"), 1.7, 34.0, 0.9)
 	_omni(Vector3(zx + 3.0, 3.0, -1.0), Color("#fff4dc"), 0.45, 12.0, 1.3)

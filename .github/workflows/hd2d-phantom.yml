@@ -151,6 +151,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
       - name: Download plate frames (artifact root = out/, lands in out/plate)
         uses: actions/download-artifact@v4
         with:
@@ -169,6 +172,9 @@ jobs:
         run: |
           mkdir -p out/keys out/sheets
           echo "plate: $(ls out/plate/plate*.png 2>/dev/null | wc -l)  chars: $(ls out/chars/f_*.png 2>/dev/null | wc -l)"
+          # the engine layer can run a few frames past the Godot plate end; keep exactly the plate range
+          for f in $(ls out/chars/f_*.png | tail -n +1654); do rm -f "$f"; done
+          echo "chars trimmed: $(ls out/chars/f_*.png 2>/dev/null | wc -l)"
           ls out/plate/plate*.png 2>/dev/null | head -2
           ls out/plate/plate*.png 2>/dev/null | tail -2
           ls out/chars/f_*.png 2>/dev/null | head -2

@@ -2451,8 +2451,8 @@ func _build_field(zx: float, dusk: bool) -> void:
 	_fence(zx, 5.0, 9.0, -4.2, 0.95, Color("#7a6a4a") if not dusk else Color("#3a3440"), 2.0)
 	# light: morning warm low sun vs dusk orange glow + cool sky fill
 	if dusk:
-		_omni(Vector3(zx - 6.0, 3.2, -14.0), Color("#ff9a50"), 3.0, 40.0, 0.85)
-		_omni(Vector3(zx + 2.0, 6.5, 4.0), Color("#6a78b0"), 0.75, 26.0, 1.25)
+		_omni(Vector3(zx - 6.0, 3.2, -14.0), Color("#ff9a50"), 1.7, 34.0, 0.95)
+		_omni(Vector3(zx + 2.0, 6.5, 4.0), Color("#5a68a8"), 0.55, 24.0, 1.3)
 		_floor_glow(Vector3(zx, 0, 1.0), Vector2(30.0, 18.0), Color(1.0, 0.56, 0.30, 0.20))
 	else:
 		_omni(Vector3(zx - 7.0, 6.0, -13.0), Color("#ffb070"), 2.2, 36.0, 0.9)

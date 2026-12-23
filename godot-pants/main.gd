@@ -1682,8 +1682,8 @@ func _cloud(abs_x: float, y: float, cz: float, w: float, col: Color = Color("#ff
 		_sphere_p(self, w * (0.15 + 0.06 * float((i * 7) % 3)), Vector3(abs_x + ox, y + (0.06 * w if i % 2 == 0 else 0.0), cz), _mat(col, 1.0), Vector3(1.35, 0.5, 0.6), false)
 
 func _sun(abs_x: float, y: float, cz: float, r: float, col: Color, glow_col: Color, glow_a: float) -> void:
-	_sphere_p(self, r, Vector3(abs_x, y, cz), _mat(col, 0.4, col, 2.4), Vector3.ONE, false)
-	_halo_fx(Vector3(abs_x, y, cz + 0.3), Vector2(r * 8.0, r * 8.0), glow_col, glow_a, "pulse", 0.6, 0.3)
+	_sphere_p(self, r, Vector3(abs_x, y, cz), _mat(col, 0.4, col, 2.6), Vector3.ONE, false)
+	_halo_fx(Vector3(abs_x, y, cz + 0.3), Vector2(r * 3.8, r * 3.8), glow_col, glow_a * 0.9, "pulse", 0.6, 0.3)
 
 func _grass_tufts(zx: float, n: int, x0: float, x1: float, z0: float, z1: float, col: Color, h: float = 0.34) -> void:
 	for i in n:
@@ -2376,9 +2376,9 @@ func _build_field(zx: float, dusk: bool) -> void:
 	var sky_mid := Color("#a6cfda") if not dusk else Color("#b85a4a")
 	var sky_lo := Color("#d6e8d8") if not dusk else Color("#ffb060")
 	_sky_wall(zx, 120.0, 100.0, 46.0, -26.0, sky_hi, sky_mid, sky_lo, 15.0, 4.0 if not dusk else 5.5)
-	var hill_far := Color("#5f8a5a") if not dusk else Color("#4a4a5a")
-	var hill_mid := Color("#6b9a64") if not dusk else Color("#3f5a4c")
-	var hill_near := Color("#6f9664") if not dusk else Color("#39553f")
+	var hill_far := Color("#5f8a5a") if not dusk else Color("#343c4a")
+	var hill_mid := Color("#6b9a64") if not dusk else Color("#2e4444")
+	var hill_near := Color("#6f9664") if not dusk else Color("#283c34")
 	_hill(zx - 18.0, -21.0, 16.0, 9.0, hill_far)
 	_hill(zx - 3.0, -22.0, 18.0, 10.4, hill_mid)
 	_hill(zx + 15.0, -21.0, 15.0, 8.4, hill_far)
@@ -2386,7 +2386,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	_hill(zx + 9.0, -16.5, 13.0, 7.0, hill_near)
 	# sun + clouds
 	if dusk:
-		_sun(zx - 6.0, 3.6, -20.0, 1.9, Color("#ffe0a0"), Color("#ff9a4a"), 0.62)
+		_sun(zx - 3.6, 3.9, -20.0, 1.85, Color("#ffe0a0"), Color("#ff9a4a"), 0.55)
 		_cloud(zx - 13.0, 11.5, -22.0, 5.5, Color("#8a5a66"))
 		_cloud(zx + 3.0, 13.0, -22.4, 6.5, Color("#7a4e60"))
 		_cloud(zx + 13.0, 11.0, -22.2, 4.5, Color("#9a6260"))
@@ -2399,11 +2399,11 @@ func _build_field(zx: float, dusk: bool) -> void:
 	for tt in [[-14.0, -12.0, 4.0], [-10.5, -11.6, 3.6], [8.0, -12.0, 4.2], [11.5, -11.4, 3.8], [15.0, -12.2, 4.4]]:
 		_tree(zx + float(tt[0]), float(tt[1]), float(tt[2]), Color("#4a3a2a") if not dusk else Color("#2e2a34"), Color("#4e7a40") if not dusk else Color("#33523c"))
 	# ground
-	_box(Vector3(56.0, 0.06, 46.0), Vector3(zx, -0.03, 6.0), _mat(Color("#6f7f48") if not dusk else Color("#4a5238"), 0.95), false)
+	_box(Vector3(56.0, 0.06, 46.0), Vector3(zx, -0.03, 6.0), _mat(Color("#6f7f48") if not dusk else Color("#3c442c"), 0.95), false)
 	# crop rows receding into the distance
 	for row in range(12):
 		var rz := -6.5 + float(row) * 1.75
-		_box(Vector3(40.0, 0.05, 0.62), Vector3(zx, 0.02, rz), _mat(Color("#5f7040") if not dusk else Color("#3a4228"), 0.95), false)
+		_box(Vector3(40.0, 0.05, 0.62), Vector3(zx, 0.02, rz), _mat(Color("#5f7040") if not dusk else Color("#2c3420"), 0.95), false)
 	# real stalks near the camera (for the low shots) : a wheat patch around the middle
 	for i in range(46):
 		var sxp := zx - 3.2 + fmod(float(i) * 2.37, 6.4)
@@ -2418,7 +2418,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	for rs in [[-1.55, 0.9, 1.0], [-1.25, 1.4, 0.9], [-1.9, 1.6, 1.05], [-0.95, 1.05, 0.85], [-2.2, 1.1, 0.9], [-1.35, 1.9, 0.95], [-1.75, 2.2, 0.85], [-1.0, 1.7, 0.8]]:
 		_ragwort(zx + float(rs[0]), 0.0, float(rs[1]), float(rs[2]))
 	# ---- the sprayer cart: timber chassis, copper tank, boom, wheels
-	var rig_x := zx + 1.6
+	var rig_x := zx + 1.85
 	var wood := _mat(Color("#6b4a30") if not dusk else Color("#4a3424"), 0.9)
 	var metal := _mat(Color("#8a8f7a") if not dusk else Color("#6a6e62"), 0.55, Color(0, 0, 0), 0.0, 0.35)
 	var tankm := _mat(Color("#9a7a3c") if not dusk else Color("#7a6234"), 0.5, Color(0, 0, 0), 0.0, 0.4)

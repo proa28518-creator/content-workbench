@@ -274,8 +274,8 @@ SHOTS = [
          cam=dict(tx=450.2, ty=2.6, fov=38, cy=2.8, hw=2.8, za=0.5, k0=K(dscale=1.05, tdx=-0.3), k1=K(dscale=1.0, tdx=0.5)),
          cast=[A('richard_dusk', -0.6, 0.5, 15, face=('open', 'up', 'flat'),
                  clips=[clip('talk_hands', 0.08, {'dur': 0.9, 'side': 'R'}, out=6)]),
-               A('sprayer_dusk', 0.7, 0.6, -15, face=('open', 'down', 'flat'),
-                 walk_=walk([(0.2, 0.6), (1.2, 0.55)], dt=0.02, pace=1.8),
+               A('sprayer_dusk', 0.25, 0.6, -15, face=('open', 'down', 'flat'),
+                 walk_=walk([(-0.15, 0.6), (0.45, 0.55)], dt=0.02, pace=1.8),
                  clips=[clip('point', 0.35, {'side': 'R', 'dir': [0.7, 0.2, 0.1]}, hold=0.5, out=6)])]),
     # ---------------- L19: والرزاز كان بينزل على الزرع
     dict(line=19, w=(92, 94), zone=390,

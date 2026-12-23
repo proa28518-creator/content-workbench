@@ -413,7 +413,6 @@ func _load_camera() -> void:
 		if data.has("shots"):
 			cam_shots = data["shots"]
 			shots_loaded = true
-			print("HD2D: camera shots: ", cam_shots.size())
 		elif data.has("keys"):
 			cam_keys = data["keys"]
 
@@ -1650,9 +1649,9 @@ func _build_zone_240() -> void:
 	# ---- the trousers on the peg (centre-right): the hero object of the opening
 	_box(Vector3(0.10, 0.10, 0.06), Vector3(zx + 1.45, 4.32, PZ - 0.02), _mat(Color("#2a1e14"), 0.7), false)
 	_box(Vector3(0.62, 0.05, 0.03), Vector3(zx + 1.45, 4.28, ROOM_ZB + 0.12), _mat(Color("#2a1e14"), 0.7), false)
-	var tr := _trousers_3d(zx + 1.45, 4.26, ROOM_ZB + 0.20, 1.5)
+	var tr := _trousers_3d(zx + 1.45, 4.24, ROOM_ZB + 0.22, 1.35)
 	fx_vis.append({"items": [{"n": tr}], "t0": 0.0, "t1": 999.0, "speed": 1.0, "phase": 0.0})
-	var smoke := _halo_fx(Vector3(zx + 1.45, 4.86, ROOM_ZB + 0.30), Vector2(1.5, 2.4), Color("#eef0f4"), 0.0, "pulse", 1.0, 0.0)
+	var smoke := _halo_fx(Vector3(zx + 1.45, 4.5, ROOM_ZB + 0.34), Vector2(1.5, 2.4), Color("#eef0f4"), 0.0, "pulse", 1.0, 0.0)
 	fx_vis.append({"items": [{"m": smoke, "b": 0.20}], "t0": 8.6, "t1": 13.4, "speed": 1.6, "phase": 0.3})
 	# ---- armchair + side table + rug (foreground, gives depth)
 	_box(Vector3(1.7, 0.5, 1.3), Vector3(zx + 3.3, 0.42, -1.35), _mat(Color("#8a3a30"), 0.92), true)
@@ -1682,23 +1681,27 @@ func _build_zone_240() -> void:
 	_floor_glow(Vector3(zx + 0.9, 0, -1.4), Vector2(7.0, 5.6), Color(1.0, 0.74, 0.44, 0.18))
 	_floor_glow(Vector3(zx + 1.45, 0, -3.4), Vector2(2.6, 2.2), Color(0.95, 0.42, 0.26, 0.16))
 
-func _trousers_3d(abs_x: float, top_y: float, cz: float, sc: float) -> MeshInstance3D:
-	var q := QuadMesh.new()
-	q.size = Vector2(0.62, 0.86) * sc
-	var m := StandardMaterial3D.new()
-	m.albedo_color = Color("#3f5aa8")
-	m.roughness = 0.9
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	q.material = m
-	var mi := MeshInstance3D.new()
-	mi.mesh = q
-	mi.position = Vector3(abs_x, top_y - 0.45 * sc, cz)
-	add_child(mi)
-	# waistband + braces so it reads as trousers and not a blue card
-	_box(Vector3(0.66 * sc, 0.09 * sc, 0.03), Vector3(abs_x, top_y - 0.02 * sc, cz + 0.02), _mat(Color("#3c4668"), 0.85), false)
-	_box(Vector3(0.06 * sc, 0.40 * sc, 0.03), Vector3(abs_x - 0.22 * sc, top_y - 0.24 * sc, cz + 0.02), _mat(Color("#b08850"), 0.85), false)
-	_box(Vector3(0.06 * sc, 0.40 * sc, 0.03), Vector3(abs_x + 0.22 * sc, top_y - 0.24 * sc, cz + 0.02), _mat(Color("#b08850"), 0.85), false)
-	return mi
+func _trousers_3d(abs_x: float, top_y: float, cz: float, sc: float) -> Node3D:
+	var piv := Node3D.new()
+	piv.position = Vector3(abs_x, top_y, cz)
+	add_child(piv)
+	var cloth := _mat(Color("#3f5aa8"), 0.9)
+	var dark := _mat(Color("#2c3f78"), 0.9)
+	var brace := _mat(Color("#b08850"), 0.85)
+	# waistband + seat
+	_box_p(piv, Vector3(0.64 * sc, 0.14 * sc, 0.16 * sc), Vector3(0, -0.07 * sc, 0), dark, false)
+	_box_p(piv, Vector3(0.58 * sc, 0.26 * sc, 0.15 * sc), Vector3(0, -0.26 * sc, 0), cloth, false)
+	# two legs, slightly apart
+	for lx in [-0.17, 0.17]:
+		_box_p(piv, Vector3(0.25 * sc, 0.72 * sc, 0.14 * sc), Vector3(lx * sc, -0.74 * sc, 0), cloth, false)
+		_box_p(piv, Vector3(0.27 * sc, 0.05 * sc, 0.15 * sc), Vector3(lx * sc, -1.11 * sc, 0), dark, false)
+	# braces
+	for lx in [-0.22, 0.22]:
+		_box_p(piv, Vector3(0.05 * sc, 0.34 * sc, 0.03), Vector3(lx * sc, -0.02 * sc, 0.09 * sc), brace, false)
+	# waist buttons
+	for lx in [-0.24, 0.24]:
+		_sphere_p(piv, 0.022 * sc, Vector3(lx * sc, -0.26 * sc, 0.09 * sc), _mat(Color("#c9a24a"), 0.4), Vector3.ONE, false)
+	return piv
 
 # ---------------------------------------------------------------- zone 270: the wash line yard
 func _build_zone_270() -> void:
@@ -1733,21 +1736,21 @@ func _build_zone_270() -> void:
 	# ---- wash line: poles close to the camera, rope, clothes
 	var lx0 := zx - 4.0
 	var lx1 := zx + 3.8
-	var line_z := -1.6
+	var line_z := -1.9
 	for px in [lx0, lx1]:
-		_cyl_p(self, 0.085, 0.105, 4.3, Vector3(px, 2.15, line_z), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
-		_box(Vector3(0.72, 0.09, 0.09), Vector3(px, 4.28, line_z), _mat(Color("#6b4a33"), 0.9), false)
-	_segment(Vector3(lx0, 4.20, line_z), Vector3(lx1, 4.20, line_z), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
+		_cyl_p(self, 0.085, 0.105, 3.4, Vector3(px, 1.70, line_z), _mat(Color("#6b4a33"), 0.9), Vector3.ZERO, false, 10)
+		_box(Vector3(0.72, 0.09, 0.09), Vector3(px, 3.38, line_z), _mat(Color("#6b4a33"), 0.9), false)
+	_segment(Vector3(lx0, 3.32, line_z), Vector3(lx1, 3.32, line_z), 0.014, _mat(Color("#8a7a5a"), 0.9), false)
 	# the smoking trousers (hero object), plus shirt and sheet
-	var tr2 := _trousers_3d(lx0 + 1.35, 4.12, line_z + 0.10, 1.9)
+	var tr2 := _trousers_3d(lx0 + 1.35, 3.26, line_z + 0.12, 1.15)
 	fx_vis.append({"items": [{"n": tr2}], "t0": 0.0, "t1": 999.0, "speed": 1.0, "phase": 0.0})
-	var smoke2 := _halo_fx(Vector3(lx0 + 1.35, 3.35, line_z + 0.16), Vector2(1.6, 2.2), Color("#e8ecf2"), 0.0, "pulse", 1.1, 0.0)
+	var smoke2 := _halo_fx(Vector3(lx0 + 1.35, 2.8, line_z + 0.16), Vector2(1.6, 2.2), Color("#e8ecf2"), 0.0, "pulse", 1.1, 0.0)
 	fx_vis.append({"items": [{"m": smoke2, "b": 0.26}], "t0": 10.0, "t1": 13.4, "speed": 1.6, "phase": 0.2})
-	_cloth_panel(lx0 + 2.55, 4.12, line_z + 0.10, 1.25, 1.0, Color("#d86a4a"))
-	_cloth_panel(lx1 - 1.15, 4.12, line_z + 0.10, 1.6, 1.9, Color("#f4f0e2"))
-	_cloth_panel(lx1 - 2.45, 4.12, line_z + 0.10, 0.9, 0.7, Color("#e8c15a"))
+	_shirt_prop(lx0 + 2.55, 3.26, line_z + 0.12, 1.0)
+	_cloth_panel(lx1 - 1.15, 3.26, line_z + 0.12, 1.25, 1.5, Color("#f4f0e2"))
+	_cloth_panel(lx1 - 2.45, 3.26, line_z + 0.12, 0.8, 0.6, Color("#e8c15a"))
 	for gx in [lx0 + 1.35, lx0 + 2.55, lx1 - 1.15, lx1 - 2.45]:
-		_box(Vector3(0.05, 0.18, 0.05), Vector3(gx, 4.10, line_z + 0.06), _mat(Color("#c9b48a"), 0.8), false)
+		_box(Vector3(0.05, 0.18, 0.05), Vector3(gx, 3.24, line_z + 0.08), _mat(Color("#c9b48a"), 0.8), false)
 	# laundry tub, basket, chopping block, bucket
 	_cyl_p(self, 0.55, 0.46, 0.62, Vector3(zx - 2.9, 0.32, 0.6), _mat(Color("#8a8a92"), 0.55), Vector3.ZERO, true, 18)
 	_box(Vector3(1.15, 0.62, 1.1), Vector3(zx + 1.4, 0.31, 0.5), _mat(Color("#9a7a4a"), 0.9), true)
@@ -1767,6 +1770,18 @@ func _build_zone_270() -> void:
 	_omni(Vector3(zx - 2.0, 9.5, 6.0), Color("#fff0d2"), 1.7, 34.0, 0.9)
 	_omni(Vector3(zx + 3.0, 3.0, -1.0), Color("#fff4dc"), 0.45, 12.0, 1.3)
 	_floor_glow(Vector3(zx, 0, 0.4), Vector2(18.0, 12.0), Color(1.0, 0.94, 0.74, 0.14))
+
+func _shirt_prop(abs_x: float, top_y: float, cz: float, sc: float) -> Node3D:
+	var piv := Node3D.new()
+	piv.position = Vector3(abs_x, top_y, cz)
+	add_child(piv)
+	var c := _mat(Color("#d86a4a"), 0.9)
+	var d := _mat(Color("#a84a34"), 0.9)
+	_box_p(piv, Vector3(0.66 * sc, 0.78 * sc, 0.14 * sc), Vector3(0, -0.42 * sc, 0), c, false)
+	_box_p(piv, Vector3(0.30 * sc, 0.26 * sc, 0.12 * sc), Vector3(-0.44 * sc, -0.22 * sc, 0), d, false)
+	_box_p(piv, Vector3(0.30 * sc, 0.26 * sc, 0.12 * sc), Vector3(0.44 * sc, -0.22 * sc, 0), d, false)
+	_box_p(piv, Vector3(0.22 * sc, 0.10 * sc, 0.03), Vector3(0, -0.10 * sc, 0.08 * sc), _mat(Color("#f2ecdc"), 0.9), false)
+	return piv
 
 func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col: Color) -> MeshInstance3D:
 	var q := QuadMesh.new()

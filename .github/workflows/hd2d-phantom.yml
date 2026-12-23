@@ -151,18 +151,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Download plate frames
+      - name: Download plate frames (artifact root = out/, lands in out/plate)
         uses: actions/download-artifact@v4
         with:
           pattern: plate-*
-          path: out/plate
+          path: out
           merge-multiple: true
 
-      - name: Download character layer frames
+      - name: Download character layer frames (artifact root = out/, lands in out/chars)
         uses: actions/download-artifact@v4
         with:
           pattern: chars-*
-          path: out/chars
+          path: out
           merge-multiple: true
 
       - name: Composite, encode with voice, build QA sheets and key frames

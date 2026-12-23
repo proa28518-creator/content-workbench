@@ -27,8 +27,15 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils fonts-dejavu-core
-          curl -L -o godot.zip https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
-          unzip -q godot.zip
+          URL=https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            rm -f godot.zip
+            if curl -fL --connect-timeout 20 --max-time 240 --retry 2 -o godot.zip "$URL" && unzip -tq godot.zip > /dev/null 2>&1; then ok=1; break; fi
+            echo "godot download attempt $i failed, retrying..."; sleep 5
+          done
+          test "$ok" = 1
+          unzip -q -o godot.zip
           mv Godot_v4.8-stable_linux.x86_64 godot
           chmod +x godot
           ./godot --version
@@ -179,7 +186,7 @@ jobs:
           ls out/plate/plate*.png 2>/dev/null | tail -2
           ls out/chars/f_*.png 2>/dev/null | head -2
           ls out/chars/f_*.png 2>/dev/null | tail -2
-          if [ ! -f out/plate/plate00000000.png ] || [ ! -f out/chars/f_00000.png ]; then
+          if [ ! -f out/plate/plate00000000.png ] || [ ! -f out/chars/f_00000.png ] || [ ! -f out/plate/plate00001652.png ] || [ ! -f out/chars/f_01652.png ] || [ "$(ls out/plate/plate*.png | wc -l)" != "1653" ] || [ "$(ls out/chars/f_*.png | wc -l)" != "1653" ]; then
             echo "::error::missing frames"
             exit 1
           fi

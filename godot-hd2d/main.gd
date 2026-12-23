@@ -426,7 +426,7 @@ func _build_floor() -> void:
 	_floor_glow(Vector3(1.15, 0, -3.3), Vector2(1.05, 3.6), Color(1.0, 0.72, 0.42, 0.30))     # right shop window
 	_floor_glow(Vector3(-1.10, 0, -3.2), Vector2(1.0, 3.4), Color(1.0, 0.72, 0.42, 0.30))     # left shop window
 	_floor_glow(Vector3(0.12, 0, -4.9), Vector2(1.55, 4.6), Color(1.0, 0.76, 0.44, 0.42))     # archway spill
-	_floor_glow(Vector3(1.45, 0, -3.5), Vector2(0.55, 3.2), Color(0.32, 0.88, 1.0, 0.34))     # HOTEL neon cyan
+	_floor_glow(Vector3(1.45, 0, -2.6), Vector2(0.55, 3.2), Color(0.32, 0.88, 1.0, 0.34))     # HOTEL neon cyan
 	_floor_glow(Vector3(-1.45, 0, -4.3), Vector2(0.50, 2.4), Color(1.0, 0.38, 0.68, 0.26))    # BAR neon pink
 	_floor_glow(Vector3(1.5, 0, -5.1), Vector2(0.85, 2.6), Color(0.34, 0.90, 1.0, 0.24))      # cyan upper window
 
@@ -579,9 +579,9 @@ func _build_back_wall() -> void:
 	_halo(Vector3(scx, 4.54, -6.36), Vector2(2.1, 0.95), Color(1.0, 0.66, 0.30, 0.13), false, false)
 
 	# ---------------- blade neon sign HOTEL on the right wall (faces the camera, +Z)
-	var sx := 1.80
+	var sx := 1.88
 	var sy := 4.82
-	var sz := -3.35
+	var sz := -2.40
 	_box(Vector3(0.50, 1.90, 0.08), Vector3(sx, sy, sz), _mat(Color("#0a111f"), 0.7), false)
 	var arm := _mat(Color("#171624"), 0.65)
 	_box(Vector3(0.72, 0.05, 0.05), Vector3(sx + 0.27, sy + 0.88, sz), arm, false)

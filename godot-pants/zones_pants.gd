@@ -238,11 +238,14 @@ func _build_zone_270() -> void:
 		_cyl_p(self, 0.045, 0.055, 1.05, Vector3(zx + float(fx), 0.52, -3.4), _mat(Color("#8a7a5a"), 0.9), Vector3.ZERO, false, 6)
 	_box(Vector3(26.0, 0.05, 0.05), Vector3(zx, 0.88, -3.4), _mat(Color("#8a7a5a"), 0.9), false)
 	_box(Vector3(26.0, 0.05, 0.05), Vector3(zx, 0.58, -3.4), _mat(Color("#8a7a5a"), 0.9), false)
-	_cyl_p(self, 0.18, 0.30, 5.2, Vector3(zx + 4.9, 2.6, -2.6), _mat(Color("#5a4030"), 0.95), Vector3.ZERO, false, 10)
-	_cyl_p(self, 0.02, 3.0, 2.8, Vector3(zx + 4.9, 5.8, -2.6), _mat(Color("#4a7a40"), 0.95), Vector3.ZERO, false, 12)
-	_cyl_p(self, 0.02, 2.2, 2.2, Vector3(zx + 3.6, 5.4, -2.9), _mat(Color("#447038"), 0.95), Vector3.ZERO, false, 12)
-	for hx in range(-11, 12, 2):
-		_cyl_p(self, 0.02, 0.9, 0.9, Vector3(zx + float(hx), 0.45, -2.6), _mat(Color("#4f7a3c"), 0.95), Vector3.ZERO, false, 8)
+	# big tree right (trunk + round leaf clumps, no cones)
+	_cyl_p(self, 0.18, 0.32, 5.4, Vector3(zx + 5.2, 2.7, -3.2), _mat(Color("#5a4030"), 0.95), Vector3.ZERO, true, 12)
+	for cl in [[0.0, 6.0, 0.0, 2.3, "#3f6e36"], [-1.5, 5.3, 0.2, 1.7, "#487a3c"], [1.4, 5.4, 0.1, 1.8, "#3f6e36"], [-0.5, 6.9, -0.3, 1.5, "#4c8240"], [0.9, 6.7, 0.2, 1.4, "#487a3c"]]:
+		_sphere_p(self, float(cl[3]), Vector3(zx + 5.2 + float(cl[0]), float(cl[1]), -3.2 + float(cl[2])), _mat(Color(str(cl[4])), 0.95), Vector3(1.0, 0.82, 0.9), true)
+	# low round bushes along the fence line (spheres, flattened)
+	for hx in range(-11, 12, 3):
+		var br := 0.75 + 0.18 * float(((hx + 11) / 3) % 3)
+		_sphere_p(self, br, Vector3(zx + float(hx), br * 0.45, -3.1), _mat(Color("#4f7a3c") if ((hx + 11) / 3) % 2 == 0 else Color("#58843f"), 0.95), Vector3(1.25, 0.72, 0.85), false)
 	# morning light
 	_omni(Vector3(zx - 2.0, 9.5, 6.0), Color("#fff0d2"), 1.7, 34.0, 0.9)
 	_omni(Vector3(zx + 3.0, 3.0, -1.0), Color("#fff4dc"), 0.45, 12.0, 1.3)

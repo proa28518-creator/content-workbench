@@ -1931,7 +1931,7 @@ func _build_zone_240() -> void:
 func _build_zone_270() -> void:
 	var zx := 270.0
 	# sky wall + rolling hills + clouds + sun
-	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#7fb0cc"), 0.95), false)
+	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#8fbcd2"), 0.95), false)
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"))
 	_sun(zx + 11.0, 13.5, -23.4, 1.15, Color("#fff4d0"), Color("#fff0c8"), 0.45)
 	_cloud(zx - 12.0, 12.0, -22.0, 5.0)
@@ -2081,7 +2081,7 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 # ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
-	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#7fb0cc"), 0.95), false)
+	_box(Vector3(90.0, 80.0, 0.4), Vector3(zx, 38.0, -25.2), _mat(Color("#8fbcd2"), 0.95), false)
 	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"))
 	_sun(zx - 3.0, 13.0, -23.4, 1.3, Color("#fff6d8"), Color("#fff2c8"), 0.5)
 	_cloud(zx - 14.0, 12.4, -22.4, 5.2)
@@ -2154,13 +2154,15 @@ func _build_zone_300() -> void:
 	# fire on farmer_a at 7.3 s (set at x 300.85, z 0.5): flames around his legs + glow behind + smoke puffs above
 	var firegrp := Node3D.new()
 	add_child(firegrp)
-	_flame(301.98, 0.10, 0.30, 1.35, firegrp)
-	_flame(301.62, 0.10, 0.34, 1.05, firegrp)
-	_flame(299.88, 0.10, 0.30, 1.20, firegrp)
-	_flame(299.58, 0.10, 0.22, 0.88, firegrp)
+	_flame(301.55, 0.10, 0.30, 2.30, firegrp)
+	_flame(301.32, 0.10, 0.36, 1.85, firegrp)
+	_flame(300.15, 0.10, 0.32, 1.75, firegrp)
+	_flame(299.92, 0.10, 0.26, 1.35, firegrp)
 	_fx_node(firegrp, 7.05, 8.58)
 	var fire0 := _halo_fx(Vector3(300.85, 1.75, 0.30), Vector2(3.8, 4.2), Color("#ff8a34"), 0.0, "static", 1.0, 0.0)
 	fx_vis.append({"items": [{"m": fire0, "b": 0.42}], "t0": 7.05, "t1": 8.55, "speed": 6.0, "phase": 0.2})
+	var fireg := _halo_fx(Vector3(300.85, 0.22, 0.62), Vector2(3.6, 1.3), Color("#ffb050"), 0.0, "static", 1.0, 0.0)
+	fx_vis.append({"items": [{"m": fireg, "b": 0.85}], "t0": 7.05, "t1": 8.55, "speed": 7.0, "phase": 0.5})
 	_puffs([[300.85, 3.45, 0.30, 1.25, 1.25], [300.65, 4.05, 0.30, 1.40, 1.40], [300.95, 4.65, 0.30, 1.15, 1.20], [300.70, 5.25, 0.30, 0.9, 0.95]], Color("#7f8a9c"), 0.80, 7.15, 8.75)
 	# cows grazing in the middle distance
 	_cow_3d(zx - 4.4, -1.4, 0.5)
@@ -2364,7 +2366,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	var sky_hi := Color("#6fa6c4") if not dusk else Color("#383a66")
 	var sky_mid := Color("#a6cfda") if not dusk else Color("#b85a4a")
 	var sky_lo := Color("#d6e8d8") if not dusk else Color("#ffb060")
-	_box(Vector3(96.0, 80.0, 0.4), Vector3(zx, 38.0, -27.2), _mat(sky_hi.darkened(0.08), 0.95), false)
+	_box(Vector3(96.0, 80.0, 0.4), Vector3(zx, 38.0, -27.2), _mat(sky_hi, 0.95), false)
 	_sky_wall(zx, 74.0, 28.0, 12.5, -26.0, sky_hi, sky_mid, sky_lo)
 	var hill_far := Color("#5f8a5a") if not dusk else Color("#4a4a5a")
 	var hill_mid := Color("#6b9a64") if not dusk else Color("#3f5a4c")

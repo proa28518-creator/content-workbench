@@ -149,10 +149,10 @@ SHOTS = [
                A('farmer_a', 0.6, 0.5, 0, face=OPEN, walk_=walk([(0.6, 0.5), (1.0, 0.4), (1.7, 0.35)], dt=0.02, pace=2.2))]),
     # L4: suddenly it catches fire
     dict(line=4, w=(18, 21), zone=300,
-         cam=dict(tx=300.05, ty=2.75, fov=33, cy=2.9, hw=1.55, za=0.45, k0=K(dscale=1.14), k1=K(dscale=0.96), shake=1.6),
+         cam=dict(tx=300.1, ty=2.75, fov=33, cy=2.9, hw=1.8, za=0.45, k0=K(dscale=1.12), k1=K(dscale=0.96), shake=1.6),
          cast=[A('farmer_a', 0.85, 0.5, 22, face=('wide', 'up', 'wide'),
                  clips=[clip('shock_jump', 0.42, {'height': 0.32, 'arms': True}, hold=0.05, out=5), clip('react', 0.56, {'kind': 'recoil', 'hold': 18}, out=6)]),
-               A('richard_past', -0.85, 0.15, 24, face=WF,
+               A('richard_past', -0.95, 0.15, 24, face=WF,
                  clips=[clip('shock_pop', 0.50, {'body': True, 'eyes': 'wide'}, out=4), clip('react', 0.62, {'kind': 'recoil', 'hold': 16}, out=6)])]),
     # ---------------- L5: ناس بنطلوناتها ولعت وهي لابساها
     dict(line=5, w=(22, 24), zone=300,
@@ -184,7 +184,7 @@ SHOTS = [
          cam=dict(tx=240.32, ty=2.85, fov=34, cy=3.05, hw=1.95, za=0.7, k0=K(dscale=1.1), k1=K(dscale=1.0)),
          cast=[A('richard_house', -0.55, 0.65, 26, face=('open', 'up', 'flat'),
                  clips=[clip('shrug', 0.05, {'hold': 8}, out=6), clip('talk_hands', 0.40, {'dur': 0.85, 'side': 'R'}, out=6)]),
-               A('wife_house', 0.7, 0.82, -24, face=SIDE, clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6), clip('head_turn', 0.62, {'yaw': -30}, out=6)])]),
+               A('wife_house', 0.7, 0.82, -24, face=SIDE, clips=[clip('akimbo', 0.12, {'side': 'both'}, out=6), clip('head_turn', 0.40, {'yaw': -30}, out=6)])]),
     # ---------------- L8: الشمس؟ ولا عين وصابتهم؟
     dict(line=8, w=(43, 44), zone=300,
          cam=dict(tx=299.8, ty=7.6, fov=46, cy=0.9, hw=2.6, za=0.5, k0=K(tdy=0.9), k1=K(tdy=-0.9), shake=0.4),
@@ -201,7 +201,7 @@ SHOTS = [
     # L9: looks closely
     dict(line=9, w=(51, 53), zone=300,
          cam=dict(tx=299.05, ty=1.85, fov=32, cy=1.75, hw=1.5, za=1.45, k0=K(dscale=1.08), k1=K(dscale=0.97)),
-         cast=[A('richard_past', -1.0, 1.45, 55, face=('open', 'up', 'smile'),
+         cast=[A('richard_past', -1.0, 1.45, 26, face=('open', 'up', 'smile'),
                  clips=[clip('lean_over', 0.08, {'deg': 24}, hold=0.45, out=6)])]),
     # ---------------- L10: بس الزهرة دي كانت بتسمم البقر
     dict(line=10, w=(54, 56), zone=330,

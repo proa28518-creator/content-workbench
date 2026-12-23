@@ -102,12 +102,19 @@ func _fence(zx: float, x0: float, x1: float, cz: float, h: float, col: Color, st
 	_box(Vector3(x1 - x0 + 0.2, 0.06, 0.06), Vector3(zx + (x0 + x1) * 0.5, h * 0.80, cz), _mat(col, 0.92), false)
 	_box(Vector3(x1 - x0 + 0.2, 0.06, 0.06), Vector3(zx + (x0 + x1) * 0.5, h * 0.48, cz), _mat(col, 0.92), false)
 
-func _sky_wall(abs_x: float, w: float, h: float, cy: float, cz: float, c_top: Color, c_mid: Color, c_bot: Color) -> void:
-	var n := 128
+func _sky_wall(abs_x: float, w: float, h: float, cy: float, cz: float, c_top: Color, c_mid: Color, c_bot: Color, y_mid: float = 14.0, y_low: float = 5.0) -> void:
+	# ONE big unshaded wall with the gradient defined by WORLD height (no seams anywhere)
+	var n := 256
 	var img := Image.create(4, n, false, Image.FORMAT_RGB8)
 	for y in n:
-		var u := float(y) / float(n - 1)
-		var c: Color = c_top.lerp(c_mid, smoothstep(0.0, 0.5, u)) if u < 0.5 else c_mid.lerp(c_bot, smoothstep(0.0, 1.0, (u - 0.5) * 2.0))
+		var wy: float = cy + h * 0.5 - (float(y) / float(n - 1)) * h
+		var c: Color
+		if wy >= y_mid:
+			c = c_top
+		elif wy >= y_low:
+			c = c_top.lerp(c_mid, smoothstep(0.0, 1.0, (y_mid - wy) / maxf(0.1, y_mid - y_low)))
+		else:
+			c = c_mid.lerp(c_bot, smoothstep(0.0, 1.0, clampf((y_low - wy) / maxf(0.1, y_low + 6.0), 0.0, 1.0)))
 		for x in 4:
 			img.set_pixel(x, y, c)
 	var tex := ImageTexture.create_from_image(img)
@@ -386,8 +393,7 @@ func _build_zone_240() -> void:
 func _build_zone_270() -> void:
 	var zx := 270.0
 	# sky wall + rolling hills + clouds + sun
-	_sky_wall(zx, 90.0, 90.0, 42.0, -24.08, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
-	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"))
+	_sky_wall(zx, 110.0, 100.0, 46.0, -24.0, Color("#8fbcd2"), Color("#b4d6e0"), Color("#e2eedf"), 16.0, 5.0)
 	_cloud(zx - 7.0, 19.0, -23.0, 7.0)
 	_cloud(zx + 8.0, 21.5, -23.2, 6.0)
 	_sun(zx + 11.0, 13.5, -23.4, 1.15, Color("#fff4d0"), Color("#fff0c8"), 0.45)
@@ -538,8 +544,7 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 # ---------------------------------------------------------------- zone 300: ragwort pasture
 func _build_zone_300() -> void:
 	var zx := 300.0
-	_sky_wall(zx, 90.0, 90.0, 42.0, -24.08, Color("#8fbcd2"), Color("#8fbcd2"), Color("#8fbcd2"))
-	_sky_wall(zx, 70.0, 26.0, 11.5, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"))
+	_sky_wall(zx, 110.0, 100.0, 46.0, -24.0, Color("#8fbcd2"), Color("#b6d8e2"), Color("#e4f0e2"), 16.0, 5.0)
 	_cloud(zx - 6.0, 19.5, -23.0, 7.2)
 	_cloud(zx + 7.0, 22.0, -23.2, 6.2)
 	_sun(zx - 3.0, 13.0, -23.4, 1.3, Color("#fff6d8"), Color("#fff2c8"), 0.5)
@@ -825,8 +830,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	var sky_hi := Color("#6fa6c4") if not dusk else Color("#383a66")
 	var sky_mid := Color("#a6cfda") if not dusk else Color("#b85a4a")
 	var sky_lo := Color("#d6e8d8") if not dusk else Color("#ffb060")
-	_sky_wall(zx, 96.0, 90.0, 42.0, -26.08, sky_hi, sky_hi, sky_hi)
-	_sky_wall(zx, 74.0, 28.0, 12.5, -26.0, sky_hi, sky_mid, sky_lo)
+	_sky_wall(zx, 120.0, 100.0, 46.0, -26.0, sky_hi, sky_mid, sky_lo, 15.0, 4.0 if not dusk else 5.5)
 	var hill_far := Color("#5f8a5a") if not dusk else Color("#4a4a5a")
 	var hill_mid := Color("#6b9a64") if not dusk else Color("#3f5a4c")
 	var hill_near := Color("#6f9664") if not dusk else Color("#39553f")

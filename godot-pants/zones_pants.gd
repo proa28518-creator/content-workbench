@@ -137,6 +137,19 @@ func _build_zone_240() -> void:
 	_floor_glow(Vector3(zx + 0.9, 0, -1.4), Vector2(7.0, 5.6), Color(1.0, 0.74, 0.44, 0.18))
 	_floor_glow(Vector3(zx + 1.45, 0, -3.4), Vector2(2.6, 2.2), Color(0.95, 0.42, 0.26, 0.16))
 
+func _hill(abs_x: float, cz: float, radius: float, height: float, col: Color) -> void:
+	var mi := MeshInstance3D.new()
+	var sm := SphereMesh.new()
+	sm.radius = radius
+	sm.height = radius * 2.0
+	sm.radial_segments = 28
+	sm.rings = 12
+	mi.mesh = sm
+	mi.material_override = _mat(col, 0.96)
+	mi.position = Vector3(abs_x, -radius * 0.06, cz)
+	mi.scale = Vector3(1.0, height / (radius * 2.0), 0.55)
+	add_child(mi)
+
 func _trousers_3d(abs_x: float, top_y: float, cz: float, sc: float) -> Node3D:
 	var piv := Node3D.new()
 	piv.position = Vector3(abs_x, top_y, cz)
@@ -162,15 +175,18 @@ func _trousers_3d(abs_x: float, top_y: float, cz: float, sc: float) -> Node3D:
 # ---------------------------------------------------------------- zone 270: the wash line yard
 func _build_zone_270() -> void:
 	var zx := 270.0
-	# sky + rolling hills (big, layered)
-	_box(Vector3(46.0, 16.0, 0.4), Vector3(zx, 8.0, -17.0), _mat(Color("#a8ccd8"), 0.95), false)
-	for hh in [[-13.0, 3.0, 13.0, Color("#6f9a60")], [-5.0, 4.2, 16.0, Color("#7ba868")], [4.0, 3.6, 15.0, Color("#6f9a60")], [13.0, 4.6, 17.0, Color("#67945a")]]:
-		_cyl_p(self, 0.1, float(hh[2]), 6.2, Vector3(zx + float(hh[0]), 3.1, -11.0), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
-	# a band of trees on the hill line so the horizon is never empty
-	for tx in range(-12, 13, 2):
-		var th := 2.4 + float((tx % 3 + 3) % 3) * 0.5
-		_cyl_p(self, 0.16, 0.5, th * 0.42, Vector3(zx + float(tx), th * 0.21, -8.6), _mat(Color("#5b4a30"), 0.95), Vector3.ZERO, false, 8)
-		_cyl_p(self, 0.02, th * 0.62, th * 0.62, Vector3(zx + float(tx), th * 0.42 + th * 0.30, -8.6), _mat(Color("#4e7a3e"), 0.95), Vector3.ZERO, false, 10)
+	# sky wall + a proper rolling-hill horizon (domes, layered back to front)
+	_box(Vector3(60.0, 22.0, 0.4), Vector3(zx, 11.0, -24.0), _mat(Color("#a8ccd8"), 0.95), false)
+	_hill(zx - 16.0, -20.0, 14.0, 8.2, Color("#5f8a52"))
+	_hill(zx - 2.0, -21.0, 16.0, 9.4, Color("#67955a"))
+	_hill(zx + 13.0, -20.0, 13.0, 7.6, Color("#5b854e"))
+	_hill(zx - 9.0, -15.5, 11.0, 6.0, Color("#6f9a60"))
+	_hill(zx + 6.0, -15.0, 12.0, 6.6, Color("#74a065"))
+	# tree belt along the near hill line
+	for tx in range(-13, 14, 2):
+		var th := 2.6 + float((tx % 3 + 3) % 3) * 0.55
+		_cyl_p(self, 0.14, 0.55, th * 0.42, Vector3(zx + float(tx), th * 0.21, -9.2), _mat(Color("#5b4a30"), 0.95), Vector3.ZERO, false, 8)
+		_sphere_p(self, th * 0.55, Vector3(zx + float(tx), th * 0.72, -9.2), _mat(Color("#4e7a3e"), 0.95), Vector3(1.0, 0.85, 0.8), false)
 	# grass ground + dirt yard
 	_box(Vector3(48.0, 0.06, 40.0), Vector3(zx, -0.03, 4.0), _mat(Color("#7d8c4c"), 0.95), false)
 	var path := _tile_tex(Color("#8a6e48"), Color("#6b5236"), Color("#9c7e54"), 10, 10)
@@ -262,8 +278,12 @@ func _cloth_panel(abs_x: float, top_y: float, cz: float, w: float, h: float, col
 func _build_zone_300() -> void:
 	var zx := 300.0
 	_box(Vector3(52.0, 16.0, 0.4), Vector3(zx, 8.0, -18.0), _mat(Color("#a9cfd8"), 0.95), false)
-	for hh in [[-14.0, 3.2, 14.0, Color("#6a9460")], [-4.0, 4.4, 17.0, Color("#79a668")], [7.0, 3.8, 16.0, Color("#6a9460")], [15.0, 4.8, 18.0, Color("#5f8a54")]]:
-		_cyl_p(self, 0.1, float(hh[2]), 5.6, Vector3(zx + float(hh[0]), 2.8, -13.0), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
+	_box(Vector3(60.0, 22.0, 0.4), Vector3(zx, 11.0, -24.0), _mat(Color("#a8ccd8"), 0.95), false)
+	_hill(zx - 17.0, -20.0, 15.0, 8.6, Color("#5b8750"))
+	_hill(zx - 1.0, -21.0, 17.0, 9.8, Color("#67955a"))
+	_hill(zx + 14.0, -20.0, 14.0, 8.0, Color("#57824c"))
+	_hill(zx - 8.0, -15.0, 12.0, 6.4, Color("#6f9a60"))
+	_hill(zx + 8.0, -15.5, 12.0, 6.8, Color("#74a065"))
 	_box(Vector3(52.0, 0.06, 44.0), Vector3(zx, -0.03, 6.0), _mat(Color("#7f8f50"), 0.95), false)
 	# pasture mounds for depth
 	for m in [[-6.0, -6.5, 5.0], [5.5, -7.2, 4.2], [-1.5, -9.0, 5.6]]:
@@ -410,8 +430,12 @@ func _build_zone_360() -> void:
 func _build_zone_390() -> void:
 	var zx := 390.0
 	_box(Vector3(56.0, 16.0, 0.4), Vector3(zx, 8.0, -18.0), _mat(Color("#c6d8de"), 0.95), false)
-	for hh in [[-15.0, 3.4, 15.0, Color("#5f8a5a")], [-4.0, 4.6, 18.0, Color("#6b9a64")], [8.0, 4.0, 17.0, Color("#5f8a5a")], [17.0, 5.0, 19.0, Color("#568050")]]:
-		_cyl_p(self, 0.1, float(hh[2]), 6.0, Vector3(zx + float(hh[0]), 3.0, -13.5), _mat(hh[3], 0.95), Vector3.ZERO, false, 3)
+	_box(Vector3(64.0, 24.0, 0.4), Vector3(zx, 12.0, -26.0), _mat(Color("#cdd8de"), 0.95), false)
+	_hill(zx - 18.0, -21.0, 16.0, 9.0, Color("#547f4c"))
+	_hill(zx - 3.0, -22.0, 18.0, 10.4, Color("#5f8a56"))
+	_hill(zx + 15.0, -21.0, 15.0, 8.4, Color("#4f7a48"))
+	_hill(zx - 7.0, -16.0, 12.0, 6.6, Color("#6a9060"))
+	_hill(zx + 9.0, -16.5, 13.0, 7.0, Color("#6f9664"))
 	_box(Vector3(56.0, 0.06, 46.0), Vector3(zx, -0.03, 6.0), _mat(Color("#6f7f48"), 0.95), false)
 	# crop rows receding into the dawn
 	for row in range(12):

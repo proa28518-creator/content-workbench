@@ -1,0 +1,117 @@
+{
+  "_doc": "HD-2D full film: Reporter R redesigned (old townsperson spec). Dark curly hair, tortoise oval glasses, light stubble, no bowler; a deep bottle-green field jacket over a mustard waistcoat, cream shirt, brick-red tie, brass buttons, olive trousers.",
+  "id": "townsperson",
+  "face": {
+    "eyeSize": 1.02,
+    "browThick": 1.12,
+    "mouthSize": 0.98
+  },
+  "hair": {
+    "style": "curly",
+    "colour": "#2c232b",
+    "seed": 23,
+    "coverage": 1.06
+  },
+  "backHair": {
+    "colour": "#2c232b",
+    "back": 96,
+    "seed": 3
+  },
+  "facialHair": {
+    "kind": "stubble",
+    "colour": "#3a2c30",
+    "scale": 1.0,
+    "seed": 8
+  },
+  "glasses": {
+    "kind": "oval",
+    "colour": "#6b4a33",
+    "size": 1.14,
+    "eyes": [
+      0.23,
+      0.04
+    ]
+  },
+  "hat": {
+    "kind": "none"
+  },
+  "torso": {
+    "body": {
+      "build": "medium",
+      "W": 0.84,
+      "H": 0.93
+    },
+    "outfit": {
+      "color": "#efe6d2",
+      "trousers": "#33382e",
+      "ink": "#3a2a33",
+      "rim": 1,
+      "layers": [
+        {
+          "t": "shirt",
+          "color": "#efe6d2",
+          "collar": "point",
+          "collarW": 0.4,
+          "placket": true
+        },
+        {
+          "t": "vest",
+          "color": "#b07a2e",
+          "tip": 0.42,
+          "openW": 0.46,
+          "buttons": 3,
+          "buttonColor": "#e8c15a",
+          "buttonGap": 0.085,
+          "welts": false
+        },
+        {
+          "t": "jacket",
+          "color": "#2f5148",
+          "tip": 0.4,
+          "openW": 0.52,
+          "lapels": true,
+          "buttons": 3,
+          "buttonColor": "#d9b45a",
+          "buttonGap": 0.09,
+          "welts": true
+        },
+        {
+          "t": "tie",
+          "color": "#6e2f2a",
+          "stripes": "#d9b45a"
+        },
+        {
+          "t": "pocket",
+          "x": 0.44,
+          "y": 0.63,
+          "w": 0.155,
+          "h": 0.05,
+          "color": "#b07a2e",
+          "flap": false
+        },
+        {
+          "t": "welt",
+          "x": 0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#244038"
+        },
+        {
+          "t": "welt",
+          "x": -0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#244038"
+        }
+      ]
+    }
+  },
+  "limbs": {
+    "legLen": 1.2,
+    "armLen": 0.93,
+    "width": 0.056,
+    "handR": 0.06
+  },
+  "props": [],
+  "hide": []
+}

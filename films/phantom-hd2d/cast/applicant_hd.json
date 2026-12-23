@@ -1,0 +1,109 @@
+{
+  "_doc": "HD-2D full film: the Asylum Applicant (new standalone look, old spec townsperson). Tousled dark hair, stubble, no hat, worried round eyes; a worn olive-green overcoat over a brown waistcoat and faded shirt, a rust striped scarf, leather belt, brown trousers.",
+  "id": "townsperson",
+  "face": {
+    "eyeSize": 1.08,
+    "browThick": 1.14,
+    "mouthSize": 0.96
+  },
+  "hair": {
+    "style": "messy",
+    "colour": "#3a2a2e",
+    "seed": 31,
+    "coverage": 0.98
+  },
+  "backHair": {
+    "colour": "#3a2a2e",
+    "back": 96,
+    "seed": 3
+  },
+  "facialHair": {
+    "kind": "stubble",
+    "colour": "#2f2528",
+    "scale": 1.0,
+    "seed": 12
+  },
+  "hat": {
+    "kind": "none"
+  },
+  "torso": {
+    "body": {
+      "build": "slim",
+      "W": 0.68,
+      "H": 0.9,
+      "band": 0.11
+    },
+    "outfit": {
+      "color": "#d9d4c4",
+      "trousers": "#4a3b32",
+      "ink": "#3a2a33",
+      "rim": 1,
+      "layers": [
+        {
+          "t": "shirt",
+          "color": "#d9d4c4",
+          "collar": "point",
+          "collarW": 0.4,
+          "placket": true
+        },
+        {
+          "t": "vest",
+          "color": "#7a5a3a",
+          "tip": 0.42,
+          "openW": 0.46,
+          "buttons": 4,
+          "buttonColor": "#c9a24a",
+          "buttonGap": 0.08,
+          "welts": false
+        },
+        {
+          "t": "coat",
+          "color": "#4f5d4e",
+          "tip": 0.4,
+          "openW": 0.54,
+          "lapels": true,
+          "buttons": 3,
+          "buttonColor": "#2c2f28",
+          "buttonGap": 0.09,
+          "welts": true,
+          "belt": true
+        },
+        {
+          "t": "scarf",
+          "color": "#9c3b34",
+          "stripes": "#d9b45a",
+          "tail": 0.36
+        },
+        {
+          "t": "belt",
+          "y": 0.2,
+          "h": 0.03,
+          "color": "#3a2a22",
+          "buckle": "#c9a24a"
+        },
+        {
+          "t": "welt",
+          "x": 0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#3e4a3e"
+        },
+        {
+          "t": "welt",
+          "x": -0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#3e4a3e"
+        }
+      ]
+    }
+  },
+  "limbs": {
+    "legLen": 1.2,
+    "armLen": 0.92,
+    "width": 0.054,
+    "handR": 0.058
+  },
+  "props": [],
+  "hide": []
+}

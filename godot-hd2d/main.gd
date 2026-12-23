@@ -14,6 +14,8 @@ var start_t := 0.0
 var frame := 0
 var cam: Camera3D
 var cam_keys: Array = []
+var cam_shots: Array = []
+var shots_loaded := false
 var glow_tex: ImageTexture
 var ring_tex: ImageTexture
 var ui_font: Font = null
@@ -25,6 +27,12 @@ var ripple_nodes: Array = []
 var ripple_mats: Array = []
 var ripple_meta: Array = []
 var floor_y := 0.0105
+# HD-2D full film: deterministic animated bits in the seven new zones
+var fx_pulse: Array = []
+var fx_flash: Array = []
+var fx_vis: Array = []
+var fx_hands: Array = []
+var fx_bob: Array = []
 
 # ---------------------------------------------------------------- materials / mesh helpers
 func _mat(color: Color, rough := 0.9, emission := Color(0, 0, 0), energy := 0.0, metallic := 0.0, spec := 0.5) -> StandardMaterial3D:
@@ -355,6 +363,13 @@ func _ready() -> void:
 	_build_back_wall()
 	_build_street_dressing()
 	_build_weather()
+	_build_zone_30()
+	_build_zone_60()
+	_build_zone_90()
+	_build_zone_120()
+	_build_zone_150()
+	_build_zone_180()
+	_build_zone_210()
 	_build_camera()
 	_apply_time(start_t)
 
@@ -390,6 +405,7 @@ func _build_lights() -> void:
 	moon.light_color = Color("#7fa4ff")
 	moon.light_energy = 0.42
 	moon.shadow_enabled = true
+	moon.directional_shadow_max_distance = 36.0
 	add_child(moon)
 	# cool kicker from the back right: rims the wet roofs and the cobbles
 	var kicker := OmniLight3D.new()
@@ -737,14 +753,21 @@ func _build_camera() -> void:
 
 func _load_camera() -> void:
 	cam_keys = []
+	cam_shots = []
+	shots_loaded = false
 	var f := FileAccess.open("res://camera.json", FileAccess.READ)
 	if f == null:
 		push_warning("camera.json not found next to the Godot project")
 		return
 	var data = JSON.parse_string(f.get_as_text())
-	if typeof(data) == TYPE_DICTIONARY and data.has("keys"):
-		cam_keys = data["keys"]
-		print("HD2D: camera keys: ", cam_keys.size())
+	if typeof(data) == TYPE_DICTIONARY:
+		if data.has("shots"):
+			cam_shots = data["shots"]
+			shots_loaded = true
+			print("HD2D: camera shots: ", cam_shots.size())
+		elif data.has("keys"):
+			cam_keys = data["keys"]
+			print("HD2D: camera keys: ", cam_keys.size())
 
 # ---------------------------------------------------------------- camera path (engine camera_moves.path Hermite spline)
 func _key_val(k: Dictionary) -> Array:
@@ -773,6 +796,16 @@ func _slope(idx: int, j: int, V: Dictionary) -> float:
 	return (w1 + w2) / (w1 / d0 + w2 / d1)
 
 func _cam_eval(t: float) -> Dictionary:
+	if shots_loaded and cam_shots.size() > 0:
+		var cur: Dictionary = cam_shots[0]
+		for s in cam_shots:
+			var sd: Dictionary = s
+			if t >= float(sd["t0"]) - 0.000001:
+				cur = sd
+		cam_keys = cur["keys"]
+	return _cam_eval_keys(t)
+
+func _cam_eval_keys(t: float) -> Dictionary:
 	var n := cam_keys.size()
 	if n == 0:
 		return {"pos": Vector3(0, 2.6, 9.5), "target": Vector3(0, 2.4, 0), "fov": 35.0, "roll": 0.0}
@@ -833,7 +866,1021 @@ func _apply_time(t: float) -> void:
 		var mat: StandardMaterial3D = ripple_mats[i]
 		mat.albedo_color = Color(0.66, 0.82, 1.0, (1.0 - phase) * (1.0 - phase) * 0.40)
 
+	# ---- HD-2D full film zone effects (all pure functions of t)
+	for e in fx_pulse:
+		var pm: StandardMaterial3D = e[0]
+		var pb: float = float(e[1])
+		var psp: float = float(e[2])
+		var pph: float = float(e[3])
+		var pk: float = 0.88 + 0.12 * sin(t * psp + pph)
+		var pc: Color = pm.albedo_color
+		pm.albedo_color = Color(pc.r, pc.g, pc.b, clampf(pb * pk, 0.0, 1.0))
+	for e in fx_flash:
+		var fm: StandardMaterial3D = e[0]
+		var fb: float = float(e[1])
+		var fk: String = e[2]
+		var fsp: float = float(e[3])
+		var fph: float = float(e[4])
+		var fv: float = 1.0
+		if fk == "beacon":
+			var sv: float = maxf(0.0, sin(t * fsp + fph))
+			fv = 0.16 + 0.52 * sv * sv
+		elif fk == "flash":
+			fv = 1.0 if sin(t * fsp + fph) > 0.94 else 0.10
+		elif fk == "flicker":
+			fv = 0.64 + 0.30 * sin(t * fsp + fph) * sin(t * fsp * 0.43 + fph * 1.7) + 0.06 * sin(t * fsp * 2.3)
+		elif fk == "blink":
+			fv = 1.0 if fposmod(t * fsp + fph, 1.0) < 0.5 else 0.14
+		var fc: Color = fm.albedo_color
+		fm.albedo_color = Color(fc.r, fc.g, fc.b, clampf(fb * fv, 0.0, 1.0))
+	for e in fx_vis:
+		var ev: Dictionary = e
+		var vt0: float = float(ev["t0"])
+		var vt1: float = float(ev["t1"])
+		var v_on: bool = t >= vt0 and t <= vt1
+		var vk: float = 0.0
+		if v_on:
+			vk = 0.62 + 0.36 * absf(sin(t * float(ev["speed"]) + float(ev["phase"])))
+		var items: Array = ev["items"]
+		for it in items:
+			var di: Dictionary = it
+			var lbl = di.get("l")
+			if lbl != null:
+				var l3: Label3D = lbl
+				l3.visible = v_on
+				if v_on:
+					var lc: Color = l3.modulate
+					var la: float = float(di.get("la", 1.0))
+					l3.modulate = Color(lc.r, lc.g, lc.b, clampf(vk * la, 0.0, 1.0))
+			var mm = di.get("m")
+			if mm != null:
+				var m3: StandardMaterial3D = mm
+				var mc: Color = m3.albedo_color
+				var mb: float = float(di.get("b", 0.4))
+				m3.albedo_color = Color(mc.r, mc.g, mc.b, mb * vk if v_on else 0.0)
+			var nn = di.get("n")
+			if nn != null:
+				var n3: Node3D = nn
+				n3.visible = v_on
+	for e in fx_hands:
+		var hn: Node3D = e[0]
+		var hmode: String = e[1]
+		var hk: float = float(e[2])
+		var hb: float = float(e[3])
+		if hmode == "min":
+			hn.rotation.z = -t * hk
+		elif hmode == "hour":
+			hn.rotation.z = -t * hk + hb
+		elif hmode == "spin":
+			hn.rotation.z = hb + t * hk
+	for e in fx_bob:
+		var bn: Node3D = e[0]
+		var bp: Vector3 = e[1]
+		var bamp: float = float(e[2])
+		var bsp: float = float(e[3])
+		var bra: float = float(e[4])
+		var brs: float = float(e[5])
+		bn.position = Vector3(bp.x, bp.y + sin(t * bsp) * bamp, bp.z)
+		bn.rotation.z = sin(t * brs) * bra
+
 func _process(_delta: float) -> void:
 	var t := start_t + float(frame) / FPS
 	_apply_time(t)
 	frame += 1
+
+# ---------------------------------------------------------------- multi-zone kit (HD-2D full film)
+func _tile_tex(base: Color, line: Color, alt: Color, cols: int = 8, rows: int = 8) -> ImageTexture:
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var tw: int = n / cols
+	var th: int = n / rows
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4242
+	for r in range(rows):
+		for c in range(cols):
+			var tone: float = rng.randf()
+			var cc: Color = base.lerp(alt, tone * 0.35)
+			if (r + c) % 2 == 1:
+				cc = cc.lerp(alt, 0.16)
+			cc = cc.lightened(rng.randf_range(-0.03, 0.04))
+			for yy in range(th):
+				for xx in range(tw):
+					var col: Color = cc
+					if xx < 2 or yy < 2:
+						col = line
+					elif xx == 2 or yy == 2:
+						col = cc.lightened(0.10)
+					elif xx == tw - 1 or yy == th - 1:
+						col = cc.darkened(0.08)
+					img.set_pixel(c * tw + xx, r * th + yy, col)
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+func _tile_floor(zx: float, base: Color, line: Color, alt: Color, cols: int = 8, rows: int = 8, rough: float = 0.42, spec: float = 0.6) -> void:
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = _tile_tex(base, line, alt, cols, rows)
+	m.albedo_color = Color(1, 1, 1)
+	m.roughness = rough
+	m.metallic_specular = spec
+	m.uv1_scale = Vector3(2.2, 2.2, 1)
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var fmi := MeshInstance3D.new()
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(16.4, 16.0)
+	fmi.mesh = pm
+	fmi.material_override = m
+	fmi.position = Vector3(zx, 0.0, -0.2)
+	add_child(fmi)
+
+func _wall_shell(zx: float, wall_col: Color, low_col: Color, trim_col: Color, h: float = 8.4, half_w: float = 8.2) -> void:
+	_box(Vector3(half_w * 2.0, h, 0.30), Vector3(zx, h * 0.5, -4.78), _mat(wall_col, 0.94), true)
+	_box(Vector3(half_w * 2.0, 1.12, 0.07), Vector3(zx, 0.56, -4.60), _mat(low_col, 0.88), false)
+	_box(Vector3(half_w * 2.0, 0.10, 0.12), Vector3(zx, 1.14, -4.58), _mat(trim_col, 0.8), false)
+	_box(Vector3(half_w * 2.0, 0.14, 0.10), Vector3(zx, 0.07, -4.59), _mat(trim_col.darkened(0.22), 0.8), false)
+	for px in [-6.2, -4.4, 4.4, 6.2]:
+		_box(Vector3(0.26, h, 0.10), Vector3(zx + px, h * 0.5, -4.61), _mat(trim_col.darkened(0.12), 0.85), false)
+	_box(Vector3(half_w * 2.0, 0.24, 0.22), Vector3(zx, h - 0.14, -4.58), _mat(trim_col.darkened(0.08), 0.85), false)
+	_box(Vector3(half_w * 2.0, 0.18, 12.0), Vector3(zx, h, 0.2), _mat(trim_col.darkened(0.45), 0.95), false)
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(0.26, h, 12.0), Vector3(zx + sx * half_w, h * 0.5, 0.0), _mat(wall_col.darkened(0.26), 0.94), true)
+
+func _panel(abs_x: float, cy: float, w: float, h: float, base: Color, accent: Color, z: float = -4.53, frame_w: float = 0.05) -> void:
+	_box(Vector3(w + 0.10, h + 0.10, 0.08), Vector3(abs_x, cy, z), _mat(accent.darkened(0.45), 0.8), false)
+	_box(Vector3(w, h, 0.11), Vector3(abs_x, cy, z + 0.025), _mat(base, 0.88), false)
+	var bm := _mat(accent, 0.5, accent, 0.28)
+	var fz: float = z + 0.09
+	_box(Vector3(w, frame_w, 0.035), Vector3(abs_x, cy + h * 0.5 - frame_w * 0.5, fz), bm, false)
+	_box(Vector3(w, frame_w, 0.035), Vector3(abs_x, cy - h * 0.5 + frame_w * 0.5, fz), bm, false)
+	_box(Vector3(frame_w, h, 0.035), Vector3(abs_x - w * 0.5 + frame_w * 0.5, cy, fz), bm, false)
+	_box(Vector3(frame_w, h, 0.035), Vector3(abs_x + w * 0.5 - frame_w * 0.5, cy, fz), bm, false)
+
+func _counter(abs_x: float, cz: float, w: float, d: float, h: float, body: Color, top: Color) -> void:
+	_box(Vector3(w, h - 0.08, d), Vector3(abs_x, (h - 0.08) * 0.5 + 0.06, cz), _mat(body, 0.86), true)
+	_box(Vector3(w + 0.10, 0.10, d + 0.12), Vector3(abs_x, h - 0.03, cz), _mat(top, 0.62), true)
+	_box(Vector3(w + 0.04, 0.06, d + 0.04), Vector3(abs_x, 0.03, cz), _mat(body.darkened(0.35), 0.9), false)
+	var np: int = maxi(1, int(round(w / 1.8)))
+	for i in range(np):
+		var px: float = abs_x - w * 0.5 + w * (float(i) + 0.5) / float(np)
+		_box(Vector3(w / float(np) - 0.20, h - 0.42, 0.04), Vector3(px, h * 0.5 - 0.04, cz + d * 0.5 + 0.01), _mat(body.lightened(0.06), 0.82), false)
+
+func _cabinet(abs_x: float, cz: float, w: float, h: float, d: float, col: Color) -> void:
+	_box(Vector3(w, h, d), Vector3(abs_x, h * 0.5, cz), _mat(col, 0.78), true)
+	_box(Vector3(w + 0.06, 0.08, d + 0.06), Vector3(abs_x, h + 0.02, cz), _mat(col.lightened(0.12), 0.7), false)
+	var n: int = 3 if h > 2.2 else 2
+	for i in range(n):
+		var yy: float = h * (float(i) + 0.5) / float(n)
+		_box(Vector3(w * 0.86, 0.025, 0.03), Vector3(abs_x, yy, cz + d * 0.5 + 0.01), _mat(col.darkened(0.35), 0.8), false)
+		_box(Vector3(0.05, 0.14, 0.05), Vector3(abs_x + w * 0.34, yy, cz + d * 0.5 + 0.04), _mat(Color("#c9b27a"), 0.4), false)
+
+func _disc(abs_x: float, y: float, z: float, r: float, col: Color, emis: Color = Color(0, 0, 0), energy: float = 0.0, segs: int = 28) -> MeshInstance3D:
+	return _cyl_p(self, r, r, 0.024, Vector3(abs_x, y, z), _mat(col, 0.7, emis, energy), Vector3(PI * 0.5, 0, 0), false, segs)
+
+func _omni(pos: Vector3, col: Color, energy: float, rng: float, atten: float = 1.3) -> OmniLight3D:
+	var o := OmniLight3D.new()
+	o.position = pos
+	o.light_color = col
+	o.light_energy = energy
+	o.omni_range = rng
+	o.omni_attenuation = atten
+	add_child(o)
+	return o
+
+func _halo_fx(pos: Vector3, size: Vector2, col: Color, base_a: float, kind: String, speed: float, phase: float, billboard: bool = true, ndt: bool = false) -> StandardMaterial3D:
+	var m := _add_mat(glow_tex, Color(col.r, col.g, col.b, base_a), billboard, ndt)
+	var q := QuadMesh.new()
+	q.size = size
+	q.material = m
+	var mi := MeshInstance3D.new()
+	mi.mesh = q
+	mi.position = pos
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)
+	if kind == "pulse":
+		fx_pulse.append([m, base_a, speed, phase])
+	elif kind != "static":
+		fx_flash.append([m, base_a, kind, speed, phase])
+	return m
+
+func _pendant(abs_x: float, y: float, z: float, col: Color, halo_a: float, lamp_size: float = 1.0, rod_top: float = 8.32) -> void:
+	_cyl_p(self, 0.028, 0.028, rod_top - y - 0.25, Vector3(abs_x, (rod_top + y + 0.25) * 0.5, z), _mat(Color("#12141f"), 0.6), Vector3.ZERO, false, 8)
+	_cyl_p(self, 0.10, 0.42, 0.32, Vector3(abs_x, y + 0.18, z), _mat(Color("#1d2334"), 0.55, Color(0, 0, 0), 0.0, 0.3, 0.6), Vector3.ZERO, false, 18)
+	_sphere_p(self, 0.12, Vector3(abs_x, y + 0.01, z), _mat(col, 0.25, col, 3.2), Vector3.ONE, false)
+	_halo_fx(Vector3(abs_x, y, z), Vector2(2.6, 2.6) * lamp_size, col, halo_a, "pulse", 1.4, abs_x * 0.7)
+
+func _helix_deco(abs_x: float, cy: float, height: float, z: float, col_a: Color, col_b: Color, amp: float, turns: float = 1.6, steps: int = 12) -> void:
+	var ma := _mat(col_a, 0.35, col_a, 1.6)
+	var mb := _mat(col_b, 0.35, col_b, 1.6)
+	var mc := _mat(col_a.lerp(col_b, 0.5), 0.4, col_a.lerp(col_b, 0.5), 0.9)
+	var prev_a := Vector3.ZERO
+	var prev_b := Vector3.ZERO
+	for i in range(steps + 1):
+		var u: float = float(i) / float(steps)
+		var yy: float = cy - height * 0.5 + height * u
+		var ang: float = u * TAU * turns
+		var xa: float = abs_x + amp * sin(ang)
+		var xb: float = abs_x - amp * sin(ang)
+		var za: float = z + 0.10 * cos(ang)
+		var zb: float = z - 0.10 * cos(ang)
+		var pa := Vector3(xa, yy, za)
+		var pb := Vector3(xb, yy, zb)
+		_sphere_p(self, 0.065, pa, ma, Vector3.ONE, false)
+		_sphere_p(self, 0.065, pb, mb, Vector3.ONE, false)
+		if i % 2 == 1:
+			_segment(pa, pb, 0.018, mc)
+		if i > 0:
+			_segment(prev_a, pa, 0.028, ma)
+			_segment(prev_b, pb, 0.028, mb)
+		prev_a = pa
+		prev_b = pb
+
+func _small_swab(abs_x: float, base_y: float, z: float, tilt: float, ln: float, halo_col: Color, halo_a: float) -> void:
+	var piv := Node3D.new()
+	piv.position = Vector3(abs_x, base_y, z)
+	piv.rotation.z = tilt
+	add_child(piv)
+	_cyl_p(piv, 0.035, 0.035, ln, Vector3(0, ln * 0.5, 0), _mat(Color("#e6e2d6"), 0.5), Vector3.ZERO, false, 8)
+	_sphere_p(piv, 0.095, Vector3(0, ln + 0.05, 0), _mat(Color("#f7f4ea"), 0.55, Color("#dff8ff"), 0.35), Vector3(1.0, 1.25, 1.0), false)
+	var tip := Vector3(abs_x - sin(tilt) * ln, base_y + cos(tilt) * ln, z + 0.06)
+	_halo_fx(tip, Vector2(0.64, 0.64), halo_col, halo_a, "pulse", 2.0, abs_x * 1.3)
+
+func _ghost_tex() -> ImageTexture:
+	var w := 160
+	var h := 200
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	for y in range(h):
+		for x in range(w):
+			var fx: float = float(x) + 0.5
+			var fy: float = float(y) + 0.5
+			var inside := false
+			var dxh: float = fx - 80.0
+			var dyh: float = fy - 66.0
+			if dxh * dxh + dyh * dyh < 44.0 * 44.0 and fy < 104.0:
+				inside = true
+			var wav: float = 142.0 + 11.0 * sin((fx - 36.0) / 88.0 * TAU * 2.0)
+			if fy >= 66.0 and fy <= wav and fx >= 36.0 and fx <= 124.0:
+				inside = true
+			if inside:
+				var c := Color(0.86, 0.98, 1.0, 1.0)
+				if dxh * dxh + dyh * dyh > 36.0 * 36.0 and fy < 106.0:
+					c = Color(0.50, 0.94, 1.0, 1.0)
+				if fx < 42.0 or fx > 118.0:
+					c = Color(0.50, 0.94, 1.0, 1.0)
+				img.set_pixel(x, y, c)
+			else:
+				img.set_pixel(x, y, Color(0.0, 0.0, 0.0, 0.0))
+	for y in range(h):
+		for x in range(w):
+			var fx: float = float(x) + 0.5
+			var fy: float = float(y) + 0.5
+			var ex: float = (fx - 62.0) / 8.0
+			var ey: float = (fy - 76.0) / 11.0
+			var ex2: float = (fx - 98.0) / 8.0
+			var ey2: float = (fy - 76.0) / 11.0
+			var mx: float = (fx - 80.0) / 8.5
+			var my: float = (fy - 98.0) / 5.0
+			if ex * ex + ey * ey < 1.0 or ex2 * ex2 + ey2 * ey2 < 1.0:
+				img.set_pixel(x, y, Color(0.04, 0.16, 0.22, 1.0))
+			elif mx * mx + my * my < 1.0 and fy > 98.0:
+				img.set_pixel(x, y, Color(0.04, 0.16, 0.22, 1.0))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+func _led(abs_x: float, y: float, z: float, col: Color, speed: float, phase: float) -> void:
+	_sphere_p(self, 0.045, Vector3(abs_x, y, z), _mat(col, 0.3, col, 2.6), Vector3.ONE, false)
+	_halo_fx(Vector3(abs_x, y, z + 0.05), Vector2(0.36, 0.36), col, 0.55, "blink", speed, phase)
+
+func _beacon(abs_x: float, y: float, z: float, col: Color, phase: float) -> void:
+	_cyl_p(self, 0.022, 0.022, 3.4, Vector3(abs_x, y + 1.9, z), _mat(Color("#11131c"), 0.6), Vector3.ZERO, false, 8)
+	_cyl_p(self, 0.15, 0.18, 0.12, Vector3(abs_x, y - 0.06, z), _mat(Color("#1a1c26"), 0.5), Vector3.ZERO, false, 14)
+	_sphere_p(self, 0.145, Vector3(abs_x, y + 0.05, z), _mat(col, 0.25, col, 3.0), Vector3(1.0, 1.2, 1.0), false)
+	_halo_fx(Vector3(abs_x, y + 0.05, z + 0.06), Vector2(2.4, 2.4), col, 0.52, "beacon", 5.2, phase)
+	_omni(Vector3(abs_x, y - 0.1, z + 0.4), col, 0.55, 6.5, 1.5)
+
+func _press_camera(abs_x: float, z: float, flash_phase: float) -> void:
+	var dark := _mat(Color("#22232e"), 0.6, Color(0, 0, 0), 0.0, 0.3, 0.6)
+	var top := Vector3(abs_x, 1.30, z)
+	for k in range(3):
+		var ang: float = float(k) / 3.0 * TAU + 0.5
+		_segment(top, Vector3(abs_x + cos(ang) * 0.38, 0.02, z + sin(ang) * 0.38), 0.026, dark)
+	_cyl_p(self, 0.04, 0.04, 0.22, Vector3(abs_x, 1.40, z), _mat(Color("#3a3b48"), 0.5), Vector3.ZERO, false, 10)
+	_box(Vector3(0.62, 0.42, 0.46), Vector3(abs_x, 1.62, z), _mat(Color("#30313e"), 0.55, Color(0, 0, 0), 0.0, 0.25, 0.6), true)
+	_cyl_p(self, 0.13, 0.16, 0.34, Vector3(abs_x, 1.62, z - 0.36), _mat(Color("#181922"), 0.4, Color(0, 0, 0), 0.0, 0.4, 0.7), Vector3(PI * 0.5, 0, 0), false, 16)
+	_box(Vector3(0.12, 0.12, 0.10), Vector3(abs_x, 1.92, z + 0.04), _mat(Color("#f4f0e0"), 0.4, Color("#fff6d8"), 0.6), false)
+	_halo_fx(Vector3(abs_x, 1.96, z + 0.14), Vector2(1.55, 1.55), Color("#fff2cf"), 0.85, "flash", 7.3, flash_phase)
+
+# ---------------------------------------------------------------- zone 30: three countries board (investigation room)
+func _build_zone_30() -> void:
+	var zx := 30.0
+	var PZ := -4.38
+	_tile_floor(zx, Color("#c9b68f"), Color("#8a7452"), Color("#b39c74"), 8, 8, 0.48, 0.5)
+	_wall_shell(zx, Color("#d8c9a8"), Color("#8a6a4e"), Color("#5a3f30"))
+	# top wall sign
+	_panel(zx, 5.22, 5.8, 0.96, Color("#2f4a3a"), Color("#c9a24a"))
+	_label("3 COUNTRIES", Vector3(zx, 5.36, PZ), Color(1.12, 1.02, 0.80), 62, 0.0040, 6, Color("#18241c"))
+	_label("GEMEINSAME ERMITTLUNG · 1993 — 2009", Vector3(zx, 4.96, PZ), Color(0.86, 0.78, 0.58), 24, 0.0031)
+	# floor glows
+	_floor_glow(Vector3(zx - 1.2, 0, -1.2), Vector2(5.0, 6.0), Color(1.0, 0.76, 0.44, 0.26))
+	_floor_glow(Vector3(zx + 2.4, 0, -2.0), Vector2(3.4, 4.2), Color(0.30, 0.86, 0.86, 0.10))
+	# ---- theft panel
+	_panel(27.25, 3.0, 2.15, 2.55, Color("#5a2030"), Color("#d9a84c"))
+	_label("DIEBSTAHL", Vector3(27.25, 3.88, PZ), Color(1.18, 0.96, 0.62), 42, 0.0038, 6, Color("#2a0c12"))
+	_label("— THEFT —", Vector3(27.25, 3.52, PZ), Color(0.95, 0.82, 0.62), 24, 0.0032)
+	var gold := _mat(Color("#f0c14a"), 0.35, Color("#d9a01e"), 1.1)
+	_box(Vector3(0.82, 0.21, 0.06), Vector3(27.08, 2.56, -4.30), gold, false, Vector3(0, 0, 0.03))
+	_box(Vector3(0.74, 0.19, 0.06), Vector3(27.16, 2.79, -4.30), gold, false, Vector3(0, 0, -0.05))
+	_box(Vector3(0.66, 0.17, 0.06), Vector3(27.06, 3.01, -4.30), gold, false, Vector3(0, 0, 0.04))
+	_cyl_p(self, 0.11, 0.11, 0.06, Vector3(27.82, 2.32, -4.30), gold, Vector3(PI * 0.5, 0, 0), false, 16)
+	_sphere_p(self, 0.24, Vector3(27.62, 2.05, -4.31), _mat(Color("#8a2a36"), 0.6), Vector3(1.0, 0.92, 0.18), false)
+	_label("$", Vector3(27.62, 2.06, -4.26), Color(1.12, 0.95, 0.58), 44, 0.0034, 4, Color("#3a1410"))
+	# ---- map panel
+	_panel(30.12, 3.02, 3.32, 2.65, Color("#1f4a5a"), Color("#59c6d0"))
+	_label("3 LÄNDER", Vector3(30.12, 4.02, PZ), Color(0.86, 0.98, 1.0), 42, 0.0038, 5, Color("#0a2028"))
+	var fx := 30.12
+	var fy := 3.58
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx - 0.78, fy + 0.13, -4.31), _mat(Color("#18181e"), 0.6), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx - 0.78, fy - 0.01, -4.31), _mat(Color("#c83434"), 0.6), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx - 0.78, fy - 0.15, -4.31), _mat(Color("#e8c04a"), 0.55), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx, fy + 0.13, -4.31), _mat(Color("#c83434"), 0.6), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx, fy - 0.01, -4.31), _mat(Color("#efe9da"), 0.6), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx, fy - 0.15, -4.31), _mat(Color("#c83434"), 0.6), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx + 0.78, fy + 0.13, -4.31), _mat(Color("#3b5aa8"), 0.6), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx + 0.78, fy - 0.01, -4.31), _mat(Color("#efe9da"), 0.6), false)
+	_box(Vector3(0.46, 0.14, 0.04), Vector3(fx + 0.78, fy - 0.15, -4.31), _mat(Color("#c83434"), 0.6), false)
+	_label("DE", Vector3(fx - 0.78, 3.90, PZ + 0.03), Color(0.82, 0.9, 0.92), 18, 0.0030)
+	_label("AT", Vector3(fx, 3.90, PZ + 0.03), Color(0.82, 0.9, 0.92), 18, 0.0030)
+	_label("FR", Vector3(fx + 0.78, 3.90, PZ + 0.03), Color(0.82, 0.9, 0.92), 18, 0.0030)
+	_label("?", Vector3(30.12, 2.92, PZ + 0.04), Color(1.22, 0.92, 0.48), 116, 0.0042, 7, Color("#2a1a08"))
+	_label("40 TATORTE", Vector3(30.12, 2.28, PZ), Color(0.88, 1.0, 1.02), 40, 0.0038, 4, Color("#0a2028"))
+	_label("VERBINDUNG GESUCHT", Vector3(30.12, 1.94, PZ), Color(0.60, 0.82, 0.86), 20, 0.0030)
+	# pins on map corners
+	for pp in [[-1.35, 2.55], [1.35, 2.7], [1.3, 4.28], [-1.35, 4.3]]:
+		_sphere_p(self, 0.05, Vector3(30.12 + float(pp[0]), float(pp[1]), -4.28), _mat(Color("#e8c15a"), 0.35, Color("#e8c15a"), 0.8), Vector3.ONE, false)
+	# ---- murder panel
+	_panel(32.83, 3.0, 2.1, 2.55, Color("#20242e"), Color("#d94848"))
+	_label("MORD", Vector3(32.83, 3.84, PZ), Color(1.25, 0.62, 0.58), 58, 0.0038, 6, Color("#2a0c10"))
+	_label("— MURDER —", Vector3(32.83, 3.42, PZ), Color(0.92, 0.80, 0.80), 24, 0.0032)
+	# chalk body outline drawn on the panel
+	var chalk := _mat(Color("#d9d6cc"), 0.6, Color("#b9b6ac"), 0.25)
+	_cyl_p(self, 0.16, 0.16, 0.03, Vector3(32.83, 2.82, -4.30), chalk, Vector3(PI * 0.5, 0, 0), false, 16)
+	_box(Vector3(0.24, 0.72, 0.03), Vector3(32.83, 2.32, -4.30), chalk, false)
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(0.08, 0.62, 0.03), Vector3(32.83 + sx * 0.34, 2.45, -4.30), chalk, false, Vector3(0, 0, sx * 0.7))
+		_box(Vector3(0.08, 0.62, 0.03), Vector3(32.83 + sx * 0.19, 1.78, -4.30), chalk, false, Vector3(0, 0, sx * 0.22))
+	# ---- evidence table + loot
+	_counter(27.7, -2.6, 4.0, 1.3, 1.25, Color("#6d523e"), Color("#e6d6b8"))
+	var gr := _mat(Color("#f0c14a"), 0.35, Color("#d9a01e"), 0.9)
+	_box(Vector3(0.86, 0.22, 0.42), Vector3(26.45, 1.40, -2.55), gr, true, Vector3(0, 0.06, 0))
+	_box(Vector3(0.78, 0.20, 0.40), Vector3(26.52, 1.62, -2.55), gr, true, Vector3(0, -0.08, 0))
+	_box(Vector3(0.70, 0.18, 0.38), Vector3(26.44, 1.83, -2.55), gr, true, Vector3(0, 0.05, 0))
+	_cyl_p(self, 0.20, 0.20, 0.34, Vector3(27.7, 1.44, -2.45), _mat(Color("#e8b83a"), 0.35, Color("#c9921a"), 0.6), Vector3.ZERO, true, 18)
+	_cyl_p(self, 0.17, 0.17, 0.28, Vector3(27.7, 1.75, -2.45), _mat(Color("#ffd45e"), 0.35, Color("#dfa822"), 0.7), Vector3.ZERO, true, 18)
+	_box(Vector3(0.72, 0.52, 0.44), Vector3(28.55, 1.53, -2.62), _mat(Color("#a83a3e"), 0.75), true, Vector3(0, -0.16, 0))
+	_label("$", Vector3(28.55, 1.55, -2.38), Color(1.12, 0.95, 0.58), 48, 0.0034, 4, Color("#3a1410"))
+	_cyl_p(self, 0.30, 0.30, 0.05, Vector3(29.2, 1.30, -2.6), gold, Vector3.ZERO, false, 18)
+	# ---- center evidence table
+	_counter(30.2, -2.9, 3.2, 1.2, 1.15, Color("#8a6a52"), Color("#e8dcc4"))
+	_box(Vector3(1.05, 0.36, 0.78), Vector3(29.45, 1.35, -2.9), _mat(Color("#b98c4a"), 0.85), true)
+	_box(Vector3(1.0, 0.04, 0.74), Vector3(29.45, 1.55, -2.9), _mat(Color("#e8d8b4"), 0.7), false, Vector3(0, 0.06, 0))
+	_box(Vector3(0.92, 0.30, 0.68), Vector3(30.5, 1.32, -2.85), _mat(Color("#a87c44"), 0.85), true, Vector3(0, 0.12, 0))
+	_box(Vector3(0.82, 0.055, 0.56), Vector3(30.2, 1.26, -2.62), _mat(Color("#f4efe0"), 0.7), true, Vector3(0, -0.1, 0))
+	_cyl_p(self, 0.21, 0.21, 0.10, Vector3(30.85, 1.24, -2.72), _mat(Color("#d8d2c0"), 0.6), Vector3.ZERO, true, 16)
+	# chalk outline on the floor in front
+	var ch2 := _mat(Color("#e2dece"), 0.7, Color("#9a9688"), 0.12)
+	_cyl_p(self, 0.16, 0.16, 0.014, Vector3(32.35, 0.022, -1.25), _mat(Color("#e2dece"), 0.7), Vector3.ZERO, false, 16)
+	_box(Vector3(0.24, 0.014, 0.66), Vector3(32.35, 0.022, -1.72), _mat(Color("#e2dece"), 0.7), false)
+	for sx in [-1.0, 1.0]:
+		_box(Vector3(0.10, 0.014, 0.62), Vector3(32.35 + sx * 0.36, 0.022, -1.55), _mat(Color("#e2dece"), 0.7), false, Vector3(0, sx * 0.65, 0))
+	# ---- side furniture
+	_cabinet(36.3, -3.9, 1.6, 2.5, 0.9, Color("#8c9aa2"))
+	_cabinet(23.7, -3.9, 1.6, 2.1, 0.9, Color("#8c9aa2"))
+	_box(Vector3(0.9, 1.2, 0.9), Vector3(23.2, 0.6, -1.4), _mat(Color("#6d4a34"), 0.88), true)
+	_box(Vector3(1.1, 0.5, 0.8), Vector3(35.0, 0.25, -1.2), _mat(Color("#8a6a52"), 0.88), true, Vector3(0, 0.2, 0))
+	_box(Vector3(0.9, 0.4, 0.7), Vector3(35.1, 0.7, -1.25), _mat(Color("#a07a58"), 0.88), true, Vector3(0, -0.15, 0))
+	# ---- ceiling lamps & lights
+	_pendant(28.6, 5.75, -0.7, Color("#ffd08a"), 0.30, 1.0)
+	_pendant(31.5, 5.75, -0.7, Color("#ffd08a"), 0.30, 1.0)
+	_omni(Vector3(29.6, 5.2, -0.4), Color("#ffd49a"), 1.65, 11.0, 1.2)
+	_omni(Vector3(30.8, 4.4, -3.0), Color("#ffb86e"), 0.85, 7.5, 1.4)
+	# ---- standing EVIDENZ sign at far left
+	_cyl_p(self, 0.045, 0.055, 2.4, Vector3(24.2, 1.2, -1.0), _mat(Color("#2a2620"), 0.6), Vector3.ZERO, true, 10)
+	_panel(24.2, 2.55, 2.2, 0.56, Color("#2f4a3a"), Color("#c9a24a"), -1.0, 0.035)
+	_label("EVIDENZ", Vector3(24.2, 2.55, -0.90), Color(1.08, 1.0, 0.82), 46, 0.0038, 4, Color("#16221a"))
+	# wall windows? none (interior room)
+
+# ---------------------------------------------------------------- zone 60: DNA lab
+func _build_zone_60() -> void:
+	var zx := 60.0
+	var PZ := -4.38
+	_tile_floor(zx, Color("#bfd8e0"), Color("#7f9fae"), Color("#a6c4cf"), 8, 8, 0.28, 0.8)
+	_wall_shell(zx, Color("#dbe6ec"), Color("#9fb7c4"), Color("#5f7c90"))
+	# top wall sign
+	_panel(zx, 5.28, 5.4, 0.94, Color("#17385a"), Color("#59d6e0"))
+	_label("DNA-LABOR", Vector3(zx, 5.40, PZ), Color(0.86, 1.04, 1.18), 64, 0.0040, 6, Color("#0a2230"))
+	_label("INSTITUT FÜR FORENSISCHE GENETIK", Vector3(zx, 5.00, PZ), Color(0.66, 0.84, 0.94), 23, 0.0031)
+	# floor glows
+	_floor_glow(Vector3(60.2, 0, -1.4), Vector2(6.0, 6.4), Color(0.46, 0.86, 1.0, 0.24))
+	_floor_glow(Vector3(59.5, 0, -2.4), Vector2(4.0, 3.0), Color(1.0, 0.46, 0.72, 0.14))
+	_floor_glow(Vector3(61.4, 0, -2.0), Vector2(3.0, 3.4), Color(0.34, 0.96, 0.88, 0.16))
+	# ---- big DNA double helix panel
+	_panel(60.2, 3.15, 3.8, 2.66, Color("#0b1e33"), Color("#39d6e6"))
+	_helix_deco(60.2, 3.52, 1.36, -4.34, Color("#6ff4ff"), Color("#ff7ad0"), 0.72, 1.5, 12)
+	_label("DNA-DOPPELHELIX", Vector3(60.2, 2.62, PZ), Color(0.78, 0.98, 1.06), 36, 0.0036, 4, Color("#061622"))
+	_label("MATCH 100%", Vector3(60.2, 2.15, PZ), Color(0.72, 1.22, 1.28), 52, 0.0039, 6, Color("#062028"))
+	_halo_fx(Vector3(60.2, 3.4, -4.28), Vector2(3.6, 3.0), Color("#39d6e6"), 0.22, "pulse", 2.0, 0.3)
+	# helix sparkles
+	for sx in [[-1.55, 4.3], [1.5, 4.22], [-1.65, 2.0], [1.62, 2.08], [0.95, 3.9], [-0.9, 3.1], [1.2, 2.9], [-1.1, 4.0]]:
+		var hc := Color("#6ff4ff") if int(absf(float(sx[0])) * 10.0) % 2 == 0 else Color("#ff7ad0")
+		_halo_fx(Vector3(60.2 + float(sx[0]), float(sx[1]), -4.22), Vector2(0.5, 0.5), hc, 0.55, "blink", 2.2 + absf(float(sx[1])) * 0.4, float(sx[0]))
+	# ---- FEHLER? glitch overlay (t 12.55 - 20)
+	var ov_l1 := _label_node("FEHLER?", Vector3(60.2, 3.62, -4.12), Color(1.55, 0.34, 0.30), 124, 0.0042, 10, Color("#2a0608"))
+	add_child(ov_l1)
+	var ov_l2 := _label_node("KEIN TREFFER", Vector3(60.2, 3.02, -4.12), Color(1.42, 0.86, 0.52), 34, 0.0034, 5, Color("#2a1206"))
+	add_child(ov_l2)
+	var ov_gm := _halo_fx(Vector3(60.2, 3.5, -4.24), Vector2(4.2, 1.8), Color("#ff3a2e"), 0.42, "static", 0.0, 0.0)
+	var ov_bar1 := _box(Vector3(3.2, 0.08, 0.03), Vector3(60.2, 4.14, -4.16), _mat(Color("#ff3a2e"), 0.4, Color("#ff3a2e"), 1.0), false)
+	var ov_bar2 := _box(Vector3(2.6, 0.08, 0.03), Vector3(60.4, 2.78, -4.16), _mat(Color("#ff3a2e"), 0.4, Color("#ff3a2e"), 1.0), false)
+	var ov_items: Array = [{"l": ov_l1, "la": 1.0}, {"l": ov_l2, "la": 0.95}, {"m": ov_gm, "b": 0.42}, {"n": ov_bar1}, {"n": ov_bar2}]
+	ov_l1.visible = false
+	ov_l2.visible = false
+	ov_bar1.visible = false
+	ov_bar2.visible = false
+	fx_vis.append({"items": ov_items, "t0": 12.55, "t1": 20.0, "speed": 7.5, "phase": 0.0})
+	# ---- bench + equipment
+	_counter(59.6, -2.9, 6.4, 1.3, 1.3, Color("#9fb3bd"), Color("#eef6f8"))
+	var top_y := 1.30
+	# vial tray + colour vials with glow
+	_box(Vector3(1.6, 0.12, 0.6), Vector3(58.6, top_y + 0.06, -2.88), _mat(Color("#b9d2dc"), 0.6), true)
+	var vials := [[58.05, Color("#39c7d8"), 0.5], [58.45, Color("#ff5f9e"), 0.56], [58.85, Color("#ffd36a"), 0.46], [59.25, Color("#7fb8ff"), 0.52]]
+	for v in vials:
+		var vc: Color = v[1]
+		var vh: float = float(v[2])
+		_cyl_p(self, 0.085, 0.085, vh, Vector3(float(v[0]), top_y + 0.12 + vh * 0.5, -2.88), _mat(vc, 0.3, vc, 1.1), Vector3.ZERO, true, 12)
+		_sphere_p(self, 0.088, Vector3(float(v[0]), top_y + 0.12 + vh, -2.88), _mat(vc, 0.3, vc, 1.4), Vector3(1.0, 0.5, 1.0), true)
+		_halo_fx(Vector3(float(v[0]), top_y + 0.12 + vh + 0.06, -2.82), Vector2(0.5, 0.5), vc, 0.34, "pulse", 1.8, float(v[0]))
+	# microscope
+	var mt := _mat(Color("#3a4a5e"), 0.55, Color(0, 0, 0), 0.0, 0.25, 0.6)
+	_box(Vector3(0.66, 0.14, 0.56), Vector3(58.75, top_y + 0.07, -2.28), mt, true)
+	_box(Vector3(0.18, 0.78, 0.20), Vector3(58.96, top_y + 0.48, -2.34), mt, true)
+	_cyl_p(self, 0.09, 0.10, 0.54, Vector3(58.94, top_y + 0.92, -2.52), mt, Vector3(-1.15, 0, 0), false, 14)
+	_cyl_p(self, 0.11, 0.11, 0.05, Vector3(58.74, top_y + 0.52, -2.24), _mat(Color("#8fd6e6"), 0.3, Color("#5fd0e6"), 0.8), Vector3.ZERO, false, 14)
+	_halo_fx(Vector3(58.74, top_y + 0.52, -2.16), Vector2(0.55, 0.55), Color("#6fe0ff"), 0.30, "pulse", 2.4, 0.6)
+	# analyzer terminal with readout
+	_box(Vector3(1.7, 0.95, 0.55), Vector3(61.1, top_y + 0.475, -2.95), _mat(Color("#2c3e55"), 0.55, Color(0, 0, 0), 0.0, 0.2, 0.6), true)
+	_box(Vector3(1.42, 0.76, 0.05), Vector3(61.1, top_y + 0.56, -2.66), _mat(Color("#39d6c6"), 0.35, Color("#1f9a92"), 0.75), false)
+	_label("DNA\n100%", Vector3(61.1, top_y + 0.56, -2.62), Color(0.72, 1.18, 1.16), 39, 0.0038, 4, Color("#062026"))
+	_halo_fx(Vector3(61.1, top_y + 0.56, -2.58), Vector2(2.2, 1.6), Color("#39d6c6"), 0.26, "pulse", 2.6, 1.1)
+	_box(Vector3(1.36, 0.08, 0.5), Vector3(61.1, top_y + 0.04, -2.30), _mat(Color("#dfe4e8"), 0.6), false)
+	# centrifuge
+	_cyl_p(self, 0.46, 0.50, 0.72, Vector3(62.6, top_y + 0.36, -2.85), _mat(Color("#d9e3e8"), 0.45), Vector3.ZERO, true, 24)
+	_cyl_p(self, 0.40, 0.36, 0.30, Vector3(62.6, top_y + 0.86, -2.85), _mat(Color("#b7c9d1"), 0.4), Vector3.ZERO, true, 24)
+	_cyl_p(self, 0.10, 0.10, 0.06, Vector3(62.6, top_y + 1.03, -2.85), _mat(Color("#39d6c6"), 0.3, Color("#39d6c6"), 1.4), Vector3.ZERO, false, 12)
+	# racks right
+	_box(Vector3(1.3, 0.12, 0.7), Vector3(64.0, top_y + 0.06, -2.75), _mat(Color("#a7bfca"), 0.6), true)
+	for rx in [63.65, 63.98, 64.31]:
+		var rc := Color("#39c7d8") if rx < 63.8 else (Color("#ff5f9e") if rx < 64.1 else Color("#ffd36a"))
+		_cyl_p(self, 0.075, 0.075, 0.46, Vector3(rx, top_y + 0.35, -2.75), _mat(rc, 0.3, rc, 1.0), Vector3.ZERO, true, 12)
+		_halo_fx(Vector3(rx, top_y + 0.64, -2.70), Vector2(0.46, 0.46), rc, 0.32, "pulse", 2.0, rx)
+	# ---- side furniture
+	_cabinet(65.4, -3.9, 1.6, 2.5, 0.9, Color("#9fb8c4"))
+	_cabinet(54.6, -3.9, 1.6, 2.5, 0.9, Color("#9fb8c4"))
+	# cooling unit with light on left
+	_box(Vector3(0.8, 2.0, 0.8), Vector3(55.9, 1.0, -2.4), _mat(Color("#dbe8ee"), 0.5), true)
+	_box(Vector3(0.66, 0.55, 0.04), Vector3(55.9, 1.55, -1.99), _mat(Color("#8fd6e6"), 0.3, Color("#5fc6e0"), 0.55), false)
+	# ---- overhead lights
+	_box(Vector3(3.8, 0.10, 0.42), Vector3(60.2, 6.35, -1.8), _mat(Color("#d8f2fa"), 0.4, Color("#c8eeff"), 1.4), false)
+	_halo_fx(Vector3(60.2, 6.25, -1.7), Vector2(4.4, 1.4), Color("#bfeaff"), 0.20, "pulse", 1.2, 0.2)
+	_omni(Vector3(60.2, 5.2, -0.2), Color("#d6f2ff"), 1.55, 11.5, 1.2)
+	_omni(Vector3(60.6, 2.7, -2.0), Color("#62e0f0"), 0.85, 7.0, 1.4)
+
+# ---------------------------------------------------------------- zone 90: Phantom HQ (press / war room)
+func _build_zone_90() -> void:
+	var zx := 90.0
+	var PZ := -4.38
+	_tile_floor(zx, Color("#564250"), Color("#332634"), Color("#463542"), 8, 8, 0.42, 0.6)
+	_wall_shell(zx, Color("#3c3348"), Color("#2a2334"), Color("#1a1624"))
+	# top wall sign
+	_panel(zx, 6.22, 6.2, 1.04, Color("#15121c"), Color("#ff6a6a"))
+	_label("PHANTOM HQ", Vector3(zx, 6.34, PZ), Color(1.42, 0.58, 0.54), 68, 0.0040, 8, Color("#2a080c"))
+	_label("PRESSE · BEWEISE · BELOHNUNG", Vector3(zx, 5.90, PZ), Color(0.72, 0.62, 0.68), 23, 0.0031)
+	# floor glows
+	_floor_glow(Vector3(90.2, 0, -1.2), Vector2(6.6, 6.2), Color(1.0, 0.62, 0.36, 0.24))
+	_floor_glow(Vector3(93.5, 0, -1.6), Vector2(4.0, 4.6), Color(1.0, 0.74, 0.36, 0.26))
+	_floor_glow(Vector3(92.6, 0, -1.2), Vector2(3.6, 5.0), Color(1.0, 0.24, 0.20, 0.12))
+	_floor_glow(Vector3(88.0, 0, -1.2), Vector2(3.4, 4.6), Color(0.24, 0.46, 1.0, 0.12))
+	# ---- wanted poster
+	_panel(90.15, 3.42, 3.3, 4.03, Color("#0e121d"), Color("#d9a84c"))
+	_label("GESUCHT", Vector3(90.15, 5.08, PZ), Color(1.20, 0.96, 0.54), 58, 0.0040, 6, Color("#2a1c08"))
+	_label("DER PHANTOM", Vector3(90.15, 4.64, PZ), Color(0.96, 0.90, 0.78), 36, 0.0036, 4, Color("#12101a"))
+	# silhouette
+	_disc(90.15, 3.42, -4.31, 0.72, Color("#16223a"))
+	_sphere_p(self, 0.28, Vector3(90.15, 3.88, -4.28), _mat(Color("#070c16"), 0.8), Vector3(1.0, 1.0, 0.12), false)
+	_box(Vector3(0.86, 0.78, 0.04), Vector3(90.15, 3.10, -4.29), _mat(Color("#070c16"), 0.8), false)
+	_box(Vector3(0.40, 0.90, 0.035), Vector3(89.72, 2.96, -4.30), _mat(Color("#070c16"), 0.8), false, Vector3(0, 0, 0.34))
+	_label("?", Vector3(90.72, 3.95, -4.27), Color(1.22, 0.94, 0.46), 104, 0.0042, 6, Color("#1c1406"))
+	_label("40 TATORTE", Vector3(90.15, 2.30, PZ), Color(1.10, 0.92, 0.62), 42, 0.0038, 4, Color("#20180c"))
+	_label("SEIT 1993 · UNBEKANNT", Vector3(90.15, 1.90, PZ), Color(0.66, 0.74, 0.84), 24, 0.0031)
+	_halo_fx(Vector3(90.15, 3.4, -4.26), Vector2(3.0, 3.2), Color("#4a8cff"), 0.12, "pulse", 1.6, 0.4)
+	# ---- reward board
+	_panel(93.45, 3.45, 2.8, 1.8, Color("#7a1e24"), Color("#e8c15a"))
+	_label("BELOHNUNG", Vector3(93.45, 3.96, PZ), Color(1.18, 0.96, 0.58), 46, 0.0038, 5, Color("#2a1008"))
+	_label("€ 300.000", Vector3(93.45, 3.46, PZ), Color(1.16, 1.06, 0.82), 62, 0.0040, 6, Color("#2a1408"))
+	_label("FÜR HINWEISE ZUR ERMITTLUNG", Vector3(93.45, 2.96, PZ), Color(0.92, 0.80, 0.60), 20, 0.0030)
+	_halo_fx(Vector3(93.45, 3.45, -4.26), Vector2(3.3, 2.3), Color("#ffcf5a"), 0.28, "pulse", 2.1, 0.8)
+	# ---- newspaper front page
+	_panel(87.35, 3.1, 2.35, 2.98, Color("#e9dfc4"), Color("#2a2428"))
+	_label("PHANTOM JAGT", Vector3(87.35, 4.10, PZ), Color(0.12, 0.11, 0.13), 38, 0.0036, 0, Color("#e9dfc4"))
+	_box(Vector3(1.98, 0.035, 0.02), Vector3(87.35, 3.86, -4.30), _mat(Color("#2a2428"), 0.7), false)
+	_label("DNA-SPUR!", Vector3(87.35, 3.56, PZ), Color(0.74, 0.14, 0.14), 52, 0.0039, 0, Color("#e9dfc4"))
+	for li in range(4):
+		_box(Vector3(1.9 - float(li % 2) * 0.35, 0.045, 0.02), Vector3(87.35, 3.08 - float(li) * 0.15, -4.30), _mat(Color("#7a7264"), 0.8), false)
+	_box(Vector3(1.9, 0.95, 0.04), Vector3(87.35, 1.92, -4.31), _mat(Color("#2a2a36"), 0.8), false)
+	_box(Vector3(1.3, 0.08, 0.03), Vector3(87.35, 2.35, -4.28), _mat(Color("#46506a"), 0.8), false)
+	_sphere_p(self, 0.20, Vector3(87.35, 2.12, -4.28), _mat(Color("#10141e"), 0.8), Vector3(1.0, 1.0, 0.12), false)
+	_box(Vector3(0.7, 0.42, 0.03), Vector3(87.35, 1.70, -4.28), _mat(Color("#10141e"), 0.8), false)
+	# ---- press desks
+	_counter(90.2, -2.7, 7.2, 1.5, 1.2, Color("#59414e"), Color("#e8d8c0"))
+	var ty := 1.20
+	# file stacks
+	for fs in [[87.7, -2.6, 0.0], [89.0, -2.55, 0.1], [91.25, -2.6, -0.08]]:
+		var fxc: float = float(fs[0])
+		var fzc: float = float(fs[1])
+		_box(Vector3(1.0, 0.15, 0.72), Vector3(fxc, ty + 0.075, fzc), _mat(Color("#efe7d2"), 0.75), true, Vector3(0, float(fs[2]), 0))
+		_box(Vector3(0.94, 0.13, 0.68), Vector3(fxc + 0.04, ty + 0.21, fzc - 0.02), _mat(Color("#e3d8be"), 0.75), true, Vector3(0, float(fs[2]) * 1.5, 0))
+		_box(Vector3(0.90, 0.13, 0.64), Vector3(fxc - 0.03, ty + 0.34, fzc), _mat(Color("#f2ecdc"), 0.75), true, Vector3(0, -float(fs[2]) * 1.2, 0))
+	# radio / recorder + mic
+	_box(Vector3(0.58, 0.42, 0.42), Vector3(90.2, ty + 0.21, -2.55), _mat(Color("#5a3a3a"), 0.7), true)
+	_cyl_p(self, 0.11, 0.11, 0.2, Vector3(90.2, ty + 0.52, -2.42), _mat(Color("#c0c8cc"), 0.35), Vector3.ZERO, false, 14)
+	_sphere_p(self, 0.13, Vector3(90.2, ty + 0.68, -2.42), _mat(Color("#aab2b8"), 0.35), Vector3(1.0, 1.1, 1.0), false)
+	_label("PRESSE", Vector3(90.2, ty + 0.22, -2.33), Color(0.92, 0.86, 0.74), 17, 0.0030)
+	# second desk
+	_counter(94.2, -2.5, 3.2, 1.3, 1.25, Color("#4f3a45"), Color("#e8d8c0"))
+	_box(Vector3(0.95, 0.16, 0.7), Vector3(94.6, 1.40, -2.5), _mat(Color("#efe7d2"), 0.75), true, Vector3(0, 0.1, 0))
+	_box(Vector3(0.9, 0.14, 0.66), Vector3(94.63, 1.55, -2.52), _mat(Color("#e3d8be"), 0.75), true, Vector3(0, -0.05, 0))
+	# banker desk lamp
+	var lamp_m := _mat(Color("#2f6a4e"), 0.5, Color("#2f6a4e"), 0.6)
+	_cyl_p(self, 0.16, 0.18, 0.05, Vector3(95.2, 1.30, -2.45), _mat(Color("#c9a24a"), 0.35, Color("#c9a24a"), 0.5), Vector3.ZERO, false, 16)
+	_cyl_p(self, 0.03, 0.03, 0.5, Vector3(95.2, 1.57, -2.45), _mat(Color("#c9a24a"), 0.35, Color("#c9a24a"), 0.5), Vector3.ZERO, false, 10)
+	_box(Vector3(0.46, 0.16, 0.26), Vector3(95.2, 1.86, -2.45), lamp_m, false)
+	_box(Vector3(0.38, 0.04, 0.22), Vector3(95.2, 1.78, -2.45), _mat(Color("#ffe2a0"), 0.3, Color("#ffe2a0"), 2.6), false)
+	_halo_fx(Vector3(95.2, 1.78, -2.34), Vector2(1.5, 1.2), Color("#ffd890"), 0.34, "pulse", 1.8, 0.5)
+	_omni(Vector3(95.0, 1.9, -2.1), Color("#ffd18a"), 0.85, 5.5, 1.5)
+	# ---- crates
+	for cr in [[86.4, -1.4, 1.3, 1.0], [94.4, -0.8, 1.3, 1.1]]:
+		var cxc: float = float(cr[0])
+		var czc: float = float(cr[1])
+		var cwc: float = float(cr[2])
+		var chc: float = float(cr[3])
+		_box(Vector3(cwc, chc, 1.0), Vector3(cxc, chc * 0.5, czc), _mat(Color("#8a6a52"), 0.88), true)
+		_box(Vector3(cwc * 0.82, chc * 0.8, 0.9), Vector3(cxc + 0.1, chc + chc * 0.42, czc - 0.05), _mat(Color("#a07a58"), 0.88), true, Vector3(0, 0.22, 0))
+		_box(Vector3(cwc, 0.07, 1.04), Vector3(cxc, chc * 0.66, czc), _mat(Color("#6d523e"), 0.85), false)
+	# ---- press cameras with flashing bulbs
+	_press_camera(87.2, 2.0, 0.0)
+	_press_camera(93.0, 2.2, 1.7)
+	# ---- police beacons (blue left, red right)
+	_beacon(88.0, 4.6, -1.6, Color("#4f8dff"), 0.0)
+	_beacon(92.6, 4.6, -1.6, Color("#ff5a4a"), 1.7)
+	# ---- GESUCHT standing sign far left
+	_cyl_p(self, 0.045, 0.055, 2.5, Vector3(85.2, 1.25, -0.8), _mat(Color("#241f28"), 0.6), Vector3.ZERO, true, 10)
+	_panel(85.2, 2.72, 2.2, 0.58, Color("#b13b30"), Color("#e8c15a"), -0.8, 0.035)
+	_label("GESUCHT", Vector3(85.2, 2.72, -0.70), Color(1.12, 1.02, 0.82), 46, 0.0038, 4, Color("#2a100c"))
+	# ---- room lighting
+	_omni(Vector3(90.2, 5.0, -0.3), Color("#ffd2a0"), 1.35, 11.5, 1.25)
+	_omni(Vector3(93.6, 4.6, -1.8), Color("#ffc27a"), 0.95, 8.0, 1.4)
+
+# ---------------------------------------------------------------- zone 120: CCTV control room
+func _build_zone_120() -> void:
+	var zx := 120.0
+	var PZ := -4.38
+	_tile_floor(zx, Color("#28344c"), Color("#101826"), Color("#1f2a40"), 8, 8, 0.36, 0.7)
+	_wall_shell(zx, Color("#1f2b40"), Color("#162033"), Color("#0e1626"))
+	_panel(zx, 5.95, 3.3, 0.94, Color("#0c1626"), Color("#6ff0e6"))
+	_label("CCTV", Vector3(zx, 6.07, PZ), Color(0.62, 1.28, 1.26), 64, 0.0040, 6, Color("#06242a"))
+	_label("ÜBERWACHUNG · 24 KAMERAS · ZEITSCHRON", Vector3(zx, 5.67, PZ), Color(0.54, 0.80, 0.86), 22, 0.0031)
+	_floor_glow(Vector3(118.9, 0, -1.4), Vector2(6.6, 6.2), Color(0.30, 0.78, 1.0, 0.22))
+	_floor_glow(Vector3(117.8, 0, -2.0), Vector2(3.6, 3.4), Color(1.0, 0.72, 0.40, 0.22))
+	_floor_glow(Vector3(121.4, 0, -1.8), Vector2(3.4, 3.8), Color(0.34, 0.62, 1.0, 0.16))
+	# ---- 4 x 2 screen wall
+	_panel(118.6, 3.25, 6.2, 3.1, Color("#0a1220"), Color("#3a5068"), -4.53, 0.045)
+	var sw := 1.38
+	var sh := 1.32
+	var x_start := 118.6 - (4.0 * sw + 3.0 * 0.12) * 0.5 + sw * 0.5
+	for i in range(8):
+		var col: int = i % 4
+		var row_top: bool = i < 4
+		var sx: float = x_start + float(col) * (sw + 0.12)
+		var sy: float = 3.97 if row_top else 2.53
+		var num: int = i + 1
+		var scr_col := Color("#0f2036")
+		var has_feed := true
+		if num == 2 or num == 5:
+			scr_col = Color("#1a1420")
+			has_feed = false
+		elif num == 4:
+			scr_col = Color("#2a1020")
+		_box(Vector3(sw, sh, 0.04), Vector3(sx, sy, -4.41), _mat(scr_col, 0.4, scr_col.lightened(0.1), 0.35), false)
+		_box(Vector3(sw - 0.08, sh - 0.08, 0.02), Vector3(sx, sy, -4.39), _mat(Color("#050a12"), 0.6), false)
+		if has_feed and num != 4:
+			# fake CCTV feed: scan bars + floor line
+			for bi in range(4):
+				var bw: float = 0.42 + 0.5 * absf(sin(float(num) * 1.7 + float(bi) * 1.3))
+				_box(Vector3(bw, 0.05, 0.015), Vector3(sx - 0.58 + bw * 0.5, sy + 0.34 - float(bi) * 0.17, -4.37), _mat(Color("#1f4a62"), 0.4, Color("#1c4f68"), 0.6), false)
+			_box(Vector3(sw - 0.16, 0.03, 0.015), Vector3(sx, sy - 0.30, -4.37), _mat(Color("#2a6378"), 0.4, Color("#2a7088"), 0.6), false)
+			_label("CAM %02d" % num, Vector3(sx - 0.42, sy + 0.52, -4.36), Color(0.62, 1.05, 0.98), 21, 0.0028, 3, Color("#04141a"))
+			if num == 3 or num == 7 or num == 8:
+				_sphere_p(self, 0.035, Vector3(sx + 0.52, sy + 0.54, -4.36), _mat(Color("#ff4a4a"), 0.3, Color("#ff4a4a"), 2.4), Vector3.ONE, false)
+				_halo_fx(Vector3(sx + 0.52, sy + 0.54, -4.34), Vector2(0.30, 0.30), Color("#ff4a4a"), 0.6, "blink", 1.8 + float(num) * 0.11, float(num))
+		elif num == 4:
+			_label("?", Vector3(sx, sy + 0.08, -4.36), Color(0.56, 1.36, 1.46), 112, 0.0042, 7, Color("#051218"))
+			_label("KEIN GESICHT", Vector3(sx, sy - 0.46, -4.36), Color(0.62, 1.05, 1.12), 21, 0.0028, 3, Color("#051218"))
+			_halo_fx(Vector3(sx, sy, -4.34), Vector2(2.0, 1.8), Color("#39d6f0"), 0.20, "flicker", 8.4, 0.2)
+			_label("CAM 04", Vector3(sx - 0.42, sy + 0.52, -4.36), Color(0.60, 1.02, 1.08), 21, 0.0028, 3, Color("#04141a"))
+		else:
+			_label("NO SIGNAL", Vector3(sx, sy + 0.06, -4.36), Color(1.28, 0.42, 0.38), 30, 0.0032, 4, Color("#200608"))
+			_label("CAM %02d" % num, Vector3(sx - 0.42, sy + 0.52, -4.36), Color(0.82, 0.62, 0.66), 21, 0.0028, 3, Color("#04141a"))
+			_halo_fx(Vector3(sx, sy, -4.34), Vector2(2.0, 1.8), Color("#ff4a4a"), 0.18, "flicker", 12.7, float(num) * 0.7)
+	_halo_fx(Vector3(118.6, 3.25, -4.24), Vector2(6.8, 4.2), Color("#39d6f0"), 0.15, "flicker", 11.3, 0.4)
+	# ---- wall clock
+	var clx := 123.55
+	var cly := 3.75
+	_disc(clx, cly, -4.56, 1.36, Color("#0c1424"))
+	_disc(clx, cly, -4.53, 1.28, Color("#d9b45a"), Color("#a8842e"), 0.25)
+	_disc(clx, cly, -4.49, 1.18, Color("#ece6d2"))
+	for k in range(12):
+		var ang: float = float(k) / 12.0 * TAU
+		var tx: float = clx + sin(ang) * 0.97
+		var ty: float = cly + cos(ang) * 0.97
+		var tick_w: float = 0.045 if k % 3 != 0 else 0.075
+		_box(Vector3(tick_w, 0.13, 0.025), Vector3(tx, ty, -4.45), _mat(Color("#2e2a2a"), 0.6), false, Vector3(0, 0, -ang))
+	_label("ZEIT", Vector3(clx, cly - 0.52, -4.42), Color("#5a4632"), 30, 0.0032)
+	var hmin := Node3D.new()
+	hmin.position = Vector3(clx, cly, -4.42)
+	add_child(hmin)
+	_box_p(hmin, Vector3(0.055, 0.92, 0.03), Vector3(0, 0.40, 0), _mat(Color("#221e24"), 0.5), false)
+	var hhour := Node3D.new()
+	hhour.position = Vector3(clx, cly, -4.40)
+	add_child(hhour)
+	_box_p(hhour, Vector3(0.075, 0.62, 0.03), Vector3(0, 0.25, 0), _mat(Color("#221e24"), 0.5), false)
+	_disc(clx, cly, -4.37, 0.10, Color("#d9b45a"), Color("#d9b45a"), 0.4, 16)
+	fx_hands.append([hmin, "min", 2.2, 0.0])
+	fx_hands.append([hhour, "hour", 0.18, 1.1])
+	_halo_fx(Vector3(clx, cly, -4.32), Vector2(2.6, 2.6), Color("#ffdc9a"), 0.12, "pulse", 1.5, 0.6)
+	# ---- consoles
+	_counter(120.2, -2.9, 7.4, 1.4, 1.25, Color("#2f3c54"), Color("#8fa3b8"))
+	_counter(124.2, -2.5, 2.8, 1.2, 1.2, Color("#2a364c"), Color("#8fa3b8"))
+	var ty := 1.27
+	# mugs
+	var mugs := [[117.6, -2.75, Color("#f0e6d2")], [118.15, -2.9, Color("#e0b48a")], [118.65, -2.62, Color("#f0e6d2")], [119.1, -2.5, Color("#c9d6e0")]]
+	for mg in mugs:
+		var mc: Color = mg[2]
+		_cyl_p(self, 0.13, 0.11, 0.30, Vector3(float(mg[0]), ty + 0.15, float(mg[1])), _mat(mc, 0.45), Vector3.ZERO, true, 16)
+		_cyl_p(self, 0.10, 0.10, 0.02, Vector3(float(mg[0]), ty + 0.30, float(mg[1])), _mat(Color("#2a1e1a"), 0.5), Vector3.ZERO, false, 16)
+	# file stacks + keyboards
+	for fs in [[121.4, -2.85, 1.0, 0.5, 0.7, 0.0], [122.2, -2.9, 0.94, 0.44, 0.66, 0.1]]:
+		_box(Vector3(float(fs[2]), float(fs[3]), float(fs[4])), Vector3(float(fs[0]), ty + float(fs[3]) * 0.5, float(fs[1])), _mat(Color("#d8c9a8"), 0.8), true, Vector3(0, float(fs[5]), 0))
+	_box(Vector3(1.2, 0.06, 0.52), Vector3(120.6, ty + 0.03, -2.5), _mat(Color("#e6e0d2"), 0.65), true)
+	for kr in range(4):
+		_box(Vector3(1.02, 0.02, 0.06), Vector3(120.6, ty + 0.065, -2.66 + float(kr) * 0.11), _mat(Color("#9fa8b4"), 0.6), false)
+	_box(Vector3(0.9, 0.055, 0.48), Vector3(122.9, ty + 0.03, -2.55), _mat(Color("#dcd6c8"), 0.65), true, Vector3(0, -0.07, 0))
+	for kr in range(4):
+		_box(Vector3(0.76, 0.02, 0.055), Vector3(122.9, ty + 0.065, -2.70 + float(kr) * 0.10), _mat(Color("#9fa8b4"), 0.6), false)
+	# console status LEDs
+	var cmd_cols := [Color("#6ff4ff"), Color("#7fff9a"), Color("#ffd36a"), Color("#ff7a9a")]
+	for ci in range(6):
+		var lx: float = 118.3 + float(ci) * 0.42
+		_halo_fx(Vector3(lx, 1.06, -2.18), Vector2(0.30, 0.30), cmd_cols[ci % 4], 0.55, "blink", 1.4 + float(ci % 3) * 0.5, float(ci) * 0.37)
+	# warm desk lamp on the console
+	_cyl_p(self, 0.15, 0.17, 0.05, Vector3(118.4, ty + 0.025, -2.6), _mat(Color("#c9a24a"), 0.35, Color("#c9a24a"), 0.4), Vector3.ZERO, false, 16)
+	_cyl_p(self, 0.028, 0.028, 0.62, Vector3(118.4, ty + 0.34, -2.6), _mat(Color("#c9a24a"), 0.35, Color("#c9a24a"), 0.4), Vector3.ZERO, false, 10)
+	_box(Vector3(0.36, 0.16, 0.32), Vector3(118.4, ty + 0.68, -2.6), _mat(Color("#2f6a4e"), 0.5, Color("#2f6a4e"), 0.5), false, Vector3(0, 0, 0.0))
+	_box(Vector3(0.28, 0.04, 0.26), Vector3(118.4, ty + 0.59, -2.6), _mat(Color("#ffe2a0"), 0.3, Color("#ffe2a0"), 2.8), false)
+	_halo_fx(Vector3(118.4, 2.1, -2.5), Vector2(2.4, 2.0), Color("#ffd890"), 0.34, "pulse", 1.8, 0.2)
+	_omni(Vector3(118.4, 2.0, -2.1), Color("#ffd18a"), 1.25, 8.5, 1.5)
+	# ---- server racks with blinking LEDs
+	_cabinet(114.4, -3.6, 1.6, 2.8, 0.9, Color("#17233a"))
+	_cabinet(125.4, -3.6, 1.6, 2.8, 0.9, Color("#17233a"))
+	var led_cols := [Color("#6ff4ff"), Color("#7fff9a"), Color("#ffd36a"), Color("#ff7ad0"), Color("#ff5a4a")]
+	for r in range(6):
+		for c in range(2):
+			var ly: float = 1.15 + float(r) * 0.31
+			var lc1: Color = led_cols[(r * 2 + c) % 5]
+			var lc2: Color = led_cols[(r * 2 + c + 2) % 5]
+			var sp1: float = 1.2 + float((r * 3 + c * 5) % 7) * 0.35
+			_led(114.05 + float(c) * 0.7, ly, -3.13, lc1, sp1, float(r) * 0.37 + float(c) * 0.9)
+			_led(125.05 + float(c) * 0.7, ly, -3.13, lc2, sp1 + 0.25, float(r) * 0.53 + float(c) * 0.7 + 0.3)
+	# cable tray + ceiling
+	_box(Vector3(15.4, 0.16, 0.5), Vector3(120.0, 6.35, -2.1), _mat(Color("#0c1320"), 0.7), false)
+	for hx in [113.2, 116.4, 119.6, 122.8, 126.4]:
+		_box(Vector3(0.06, 2.05, 0.06), Vector3(hx, 7.36, -2.1), _mat(Color("#0c1320"), 0.7), false)
+	_box(Vector3(15.4, 0.10, 0.10), Vector3(120.0, 6.28, -2.1), _mat(Color("#3a5a7a"), 0.5, Color("#2a6a8a"), 0.5), false)
+	_omni(Vector3(120.2, 5.0, -0.2), Color("#8fb4ff"), 1.1, 11.5, 1.25)
+	_omni(Vector3(119.2, 3.5, -2.6), Color("#4fd6f0"), 0.8, 7.5, 1.4)
+
+# ---------------------------------------------------------------- zone 150: asylum office
+func _build_zone_150() -> void:
+	var zx := 150.0
+	var PZ := -4.38
+	_tile_floor(zx, Color("#b8ad8f"), Color("#6f6548"), Color("#a39878"), 8, 8, 0.45, 0.5)
+	_wall_shell(zx, Color("#d7cfb8"), Color("#8a8a6e"), Color("#4f513e"))
+	_panel(zx, 5.35, 5.8, 0.94, Color("#353b55"), Color("#c9a24a"))
+	_label("ASYLBEHÖRDE", Vector3(zx, 5.47, PZ), Color(1.06, 1.0, 0.84), 62, 0.0040, 6, Color("#161a28"))
+	_label("AMT FÜR MIGRATION · FORMULAR 14-B", Vector3(zx, 5.07, PZ), Color(0.86, 0.80, 0.60), 23, 0.0031)
+	_floor_glow(Vector3(150.0, 0, -1.3), Vector2(6.2, 6.2), Color(1.0, 0.78, 0.46, 0.24))
+	_floor_glow(Vector3(151.8, 0, -1.5), Vector2(3.4, 4.0), Color(1.0, 0.30, 0.26, 0.16))
+	# ---- ASYLANT form panel
+	_panel(148.9, 3.1, 2.55, 3.03, Color("#efe6cf"), Color("#8a7654"))
+	_label("ASYLANT", Vector3(148.9, 4.22, PZ), Color(0.14, 0.12, 0.12), 52, 0.0040)
+	_label("ANTRAG · FORMULAR 14-B", Vector3(148.9, 3.86, PZ), Color(0.30, 0.25, 0.20), 22, 0.0031)
+	_box(Vector3(0.84, 1.06, 0.035), Vector3(148.20, 3.02, -4.31), _mat(Color("#3a3a46"), 0.7), false)
+	_box(Vector3(0.70, 0.92, 0.03), Vector3(148.20, 3.02, -4.28), _mat(Color("#b9b4a4"), 0.75), false)
+	_sphere_p(self, 0.15, Vector3(148.20, 3.20, -4.25), _mat(Color("#5f6070"), 0.75), Vector3(1.0, 1.05, 0.14), false)
+	_box(Vector3(0.46, 0.30, 0.03), Vector3(148.20, 2.90, -4.26), _mat(Color("#5f6070"), 0.75), false)
+	_label("FOTO", Vector3(148.20, 2.47, -4.26), Color(0.30, 0.26, 0.20), 16, 0.0028)
+	# text bars right column
+	var bar_m := _mat(Color("#6a6252"), 0.8)
+	var bar_ws := [0.90, 0.76, 0.86, 0.66, 0.80]
+	for bi in range(5):
+		_box(Vector3(float(bar_ws[bi]), 0.045, 0.02), Vector3(149.38, 3.50 - float(bi) * 0.17, -4.30), bar_m, false)
+	# fingerprint whorl
+	var fp_y := 2.16
+	var fp_x := 148.36
+	_disc(fp_x, fp_y, -4.34, 0.235, Color("#4a3f36"), Color(0, 0, 0), 0.0, 22)
+	_disc(fp_x, fp_y, -4.335, 0.198, Color("#efe6cf"), Color(0, 0, 0), 0.0, 22)
+	_disc(fp_x, fp_y, -4.33, 0.162, Color("#4a3f36"), Color(0, 0, 0), 0.0, 22)
+	_disc(fp_x, fp_y, -4.325, 0.126, Color("#efe6cf"), Color(0, 0, 0), 0.0, 22)
+	_disc(fp_x, fp_y, -4.32, 0.092, Color("#4a3f36"), Color(0, 0, 0), 0.0, 22)
+	_disc(fp_x, fp_y, -4.315, 0.058, Color("#efe6cf"), Color(0, 0, 0), 0.0, 22)
+	_disc(fp_x, fp_y, -4.31, 0.028, Color("#4a3f36"), Color(0, 0, 0), 0.0, 22)
+	# text bars lower right
+	for bi in range(3):
+		_box(Vector3(float(bar_ws[bi]) * 0.85, 0.045, 0.02), Vector3(149.40, 2.56 - float(bi) * 0.17, -4.30), bar_m, false)
+	# red stamp: DNA-TREFFER (rotated -8 deg)
+	var redm := _mat(Color("#b8342c"), 0.6, Color("#b8342c"), 0.45)
+	var sb1 := _box(Vector3(1.28, 0.04, 0.025), Vector3(149.15, 2.17, -4.295), redm, false, Vector3(0, 0, deg_to_rad(-8.0)))
+	var sb2 := _box(Vector3(1.28, 0.04, 0.025), Vector3(149.15, 1.80, -4.295), redm, false, Vector3(0, 0, deg_to_rad(-8.0)))
+	var st := _label_node("DNA-TREFFER", Vector3(149.15, 1.985, -4.25), Color(1.25, 0.32, 0.28), 31, 0.0035, 3, Color("#4a100c"))
+	st.rotation.z = deg_to_rad(-8.0)
+	add_child(st)
+	# ---- ANDERSWO? cyan overlay (t 31.9 - 44)
+	var ao1 := _label_node("?", Vector3(148.9, 3.26, -4.14), Color(0.42, 1.36, 1.50), 150, 0.0046, 10, Color("#041a20"))
+	add_child(ao1)
+	var ao2 := _label_node("ANDERSWO?", Vector3(148.9, 2.42, -4.14), Color(0.50, 1.36, 1.50), 44, 0.0038, 6, Color("#041a20"))
+	add_child(ao2)
+	var ao_gm := _halo_fx(Vector3(148.9, 3.05, -4.20), Vector2(3.6, 3.8), Color("#3fd8f0"), 0.42, "static", 0.0, 0.0)
+	ao1.visible = false
+	ao2.visible = false
+	fx_vis.append({"items": [{"l": ao1, "la": 1.0}, {"l": ao2, "la": 1.0}, {"m": ao_gm, "b": 0.42}], "t0": 31.9, "t1": 44.0, "speed": 5.5, "phase": 0.0})
+	# ---- MATCH! board
+	_panel(151.85, 3.22, 3.35, 2.29, Color("#140b1a"), Color("#d94848"))
+	_helix_deco(151.85, 3.0, 1.5, -4.45, Color("#ff5f7a"), Color("#ffb070"), 0.72, 1.4, 12)
+	var MPZ := -4.24
+	_label("MATCH!", Vector3(151.85, 4.02, MPZ), Color(1.30, 0.94, 0.96), 74, 0.0040, 8, Color("#3a0812"))
+	_label("PHANTOM-DNA", Vector3(151.85, 3.50, MPZ), Color(1.22, 0.70, 0.72), 40, 0.0036, 5, Color("#2a0810"))
+	_label("PROBE: ASYLBEWERBER", Vector3(151.85, 3.10, MPZ), Color(1.02, 0.86, 0.84), 26, 0.0032, 4, Color("#200810"))
+	var warn := _box(Vector3(0.36, 0.36, 0.035), Vector3(152.92, 2.44, -4.28), _mat(Color("#f0c14a"), 0.4, Color("#d9a01e"), 0.7), false, Vector3(0, 0, PI * 0.25))
+	_label("!", Vector3(152.92, 2.44, -4.24), Color(0.14, 0.10, 0.08), 54, 0.0032)
+	_halo_fx(Vector3(151.85, 3.2, -4.22), Vector2(3.6, 2.7), Color("#ff4a4a"), 0.26, "flicker", 9.7, 0.6)
+	# ---- desks
+	_counter(150.2, -2.7, 6.6, 1.4, 1.25, Color("#7c6a50"), Color("#e8dfc8"))
+	_counter(154.0, -2.7, 2.4, 1.2, 1.25, Color("#6d7a6a"), Color("#e8dfc8"))
+	var ty := 1.27
+	_box(Vector3(1.05, 0.055, 0.74), Vector3(148.45, ty + 0.03, -2.55), _mat(Color("#f6f2e6"), 0.7), true, Vector3(0, 0.1, 0))
+	_box(Vector3(1.0, 0.05, 0.70), Vector3(148.68, ty + 0.08, -2.62), _mat(Color("#efe9da"), 0.7), true, Vector3(0, -0.07, 0))
+	_box(Vector3(0.9, 0.14, 0.62), Vector3(149.35, ty + 0.07, -2.7), _mat(Color("#d8c9a8"), 0.75), true)
+	# phone
+	_box(Vector3(0.36, 0.26, 0.36), Vector3(150.1, ty + 0.13, -2.6), _mat(Color("#3a3a46"), 0.55), true)
+	_box(Vector3(0.32, 0.10, 0.52), Vector3(150.14, ty + 0.31, -2.62), _mat(Color("#2c2c36"), 0.5), true)
+	# red stamp
+	_box(Vector3(0.36, 0.24, 0.36), Vector3(151.4, ty + 0.12, -2.5), _mat(Color("#b5483e"), 0.6), true)
+	_cyl_p(self, 0.07, 0.07, 0.30, Vector3(151.4, ty + 0.39, -2.5), _mat(Color("#6d4a34"), 0.6), Vector3.ZERO, true, 10)
+	_sphere_p(self, 0.11, Vector3(151.4, ty + 0.56, -2.5), _mat(Color("#7a5438"), 0.55), Vector3.ONE, true)
+	# computer terminal
+	_box(Vector3(1.5, 0.95, 0.5), Vector3(152.0, ty + 0.475, -2.85), _mat(Color("#2c3e55"), 0.55, Color(0, 0, 0), 0.0, 0.2, 0.6), true)
+	_box(Vector3(1.26, 0.70, 0.05), Vector3(152.0, ty + 0.56, -2.56), _mat(Color("#39d6c6"), 0.35, Color("#1f9a92"), 0.75), false)
+	_label("DNA-VERGLEICH\n100%", Vector3(152.0, ty + 0.58, -2.52), Color(0.72, 1.18, 1.16), 30, 0.0035, 4, Color("#062026"))
+	_label("PROBE 40 / 40", Vector3(152.0, ty + 0.26, -2.52), Color(0.86, 1.02, 0.98), 19, 0.0030, 2, Color("#062026"))
+	_halo_fx(Vector3(152.0, ty + 0.55, -2.48), Vector2(2.1, 1.5), Color("#39d6c6"), 0.24, "pulse", 2.6, 0.8)
+	_box(Vector3(1.2, 0.08, 0.46), Vector3(152.0, ty + 0.04, -2.3), _mat(Color("#dfe4e8"), 0.6), false)
+	# warm desk lamp left
+	_cyl_p(self, 0.15, 0.17, 0.05, Vector3(149.8, ty + 0.025, -2.62), _mat(Color("#c9a24a"), 0.35, Color("#c9a24a"), 0.4), Vector3.ZERO, false, 16)
+	_cyl_p(self, 0.028, 0.028, 0.56, Vector3(149.8, ty + 0.31, -2.62), _mat(Color("#c9a24a"), 0.35, Color("#c9a24a"), 0.4), Vector3.ZERO, false, 10)
+	_box(Vector3(0.34, 0.15, 0.30), Vector3(149.8, ty + 0.62, -2.62), _mat(Color("#2f6a4e"), 0.5, Color("#2f6a4e"), 0.5), false)
+	_box(Vector3(0.26, 0.04, 0.24), Vector3(149.8, ty + 0.53, -2.62), _mat(Color("#ffe2a0"), 0.3, Color("#ffe2a0"), 2.8), false)
+	_halo_fx(Vector3(149.8, 2.05, -2.52), Vector2(2.2, 1.8), Color("#ffd890"), 0.32, "pulse", 1.8, 0.4)
+	_omni(Vector3(149.8, 1.95, -2.15), Color("#ffd18a"), 0.95, 6.5, 1.5)
+	# ---- filing shelves / crates
+	_cabinet(146.2, -3.7, 1.6, 2.6, 1.0, Color("#8c9aa2"))
+	_cabinet(153.8, -3.7, 1.6, 2.6, 1.0, Color("#8c9aa2"))
+	_box(Vector3(1.2, 0.9, 0.9), Vector3(145.3, 0.45, -1.2), _mat(Color("#7d8a7a"), 0.88), true)
+	_box(Vector3(0.95, 0.4, 0.8), Vector3(145.35, 1.1, -1.25), _mat(Color("#8d9a8a"), 0.88), true, Vector3(0, 0.15, 0))
+	_box(Vector3(1.1, 0.8, 0.85), Vector3(154.8, 0.4, -1.0), _mat(Color("#7d8a7a"), 0.88), true, Vector3(0, -0.1, 0))
+	# ---- ceiling lamps & light
+	_pendant(149.6, 5.7, -0.7, Color("#ffd8a0"), 0.28, 1.0)
+	_pendant(151.6, 5.7, -0.7, Color("#ffd8a0"), 0.28, 1.0)
+	_omni(Vector3(150.4, 5.1, -0.3), Color("#ffd8aa"), 1.5, 11.5, 1.2)
+	_omni(Vector3(151.85, 3.2, -2.6), Color("#ff6a6a"), 0.65, 6.5, 1.5)
+
+# ---------------------------------------------------------------- zone 180: sterile swab lab
+func _build_zone_180() -> void:
+	var zx := 180.0
+	var PZ := -4.38
+	_tile_floor(zx, Color("#c9e2e4"), Color("#7aa0a8"), Color("#b0d0d4"), 8, 8, 0.28, 0.8)
+	_wall_shell(zx, Color("#cfe3e8"), Color("#8fb3bd"), Color("#4a7280"))
+	_panel(zx, 5.35, 5.8, 0.94, Color("#1c4a5a"), Color("#62d6e6"))
+	_label("STERIL-LABOR", Vector3(zx, 5.47, PZ), Color(0.84, 1.06, 1.12), 62, 0.0040, 6, Color("#08242c"))
+	_label("DNA-FREIE ZONE · PROBE 40 · STERIL", Vector3(zx, 5.07, PZ), Color(0.68, 0.90, 0.94), 23, 0.0031)
+	_floor_glow(Vector3(180.4, 0, -1.4), Vector2(6.2, 6.4), Color(0.46, 0.88, 1.0, 0.24))
+	_floor_glow(Vector3(181.4, 0, -2.0), Vector2(3.8, 3.6), Color(1.0, 0.48, 0.76, 0.16))
+	_floor_glow(Vector3(180.2, 0, -0.4), Vector2(5.0, 4.4), Color(0.62, 0.50, 1.0, 0.20))
+	_floor_glow(Vector3(180.5, 0, -3.4), Vector2(4.6, 2.6), Color(0.36, 0.96, 0.74, 0.14))
+	# ---- poster: BAUMWOLLE-TUPFER
+	_panel(180.5, 3.12, 4.4, 3.0, Color("#0d3440"), Color("#4fd6c8"))
+	_label("BAUMWOLLE-TUPFER", Vector3(180.5, 4.34, PZ), Color(0.86, 1.02, 1.04), 42, 0.0038, 4, Color("#062228"))
+	_label("WATTETRÄGER · 100% STERIL", Vector3(180.5, 4.02, PZ), Color(0.62, 0.86, 0.88), 20, 0.0030)
+	# swab drawing on the left of the poster
+	_box(Vector3(0.07, 1.20, 0.04), Vector3(179.05, 2.67, -4.30), _mat(Color("#e9e4d4"), 0.5), false)
+	_box(Vector3(0.22, 0.44, 0.05), Vector3(179.05, 3.46, -4.28), _mat(Color("#fff6e6"), 0.45, Color("#dff6ff"), 0.55), false)
+	_halo_fx(Vector3(179.05, 3.46, -4.24), Vector2(0.8, 0.8), Color("#6ff4ff"), 0.34, "pulse", 1.9, 0.4)
+	for bi in range(4):
+		_box(Vector3(1.55 - float(bi % 2) * 0.4, 0.055, 0.02), Vector3(181.1, 3.32 - float(bi) * 0.16, -4.30), _mat(Color("#7fb2b8"), 0.8), false)
+	var yq := _label_node("DNA BLEIBT!", Vector3(181.3, 2.52, -4.29), Color(1.28, 1.12, 0.40), 36, 0.0038, 5, Color("#2a2008"))
+	yq.rotation.z = deg_to_rad(-4.0)
+	add_child(yq)
+	_label("100% STERIL · DNA · ?", Vector3(180.5, 2.02, PZ), Color(0.86, 1.04, 1.0), 26, 0.0034, 3, Color("#062228"))
+	# green STERILE badge
+	_box(Vector3(1.02, 0.34, 0.04), Vector3(182.0, 3.80, -4.31), _mat(Color("#2f9a5a"), 0.5, Color("#2f9a5a"), 0.6), false)
+	_label("STERILE", Vector3(182.0, 3.80, -4.27), Color(0.96, 1.06, 0.98), 26, 0.0032, 3, Color("#0c2a18"))
+	_halo_fx(Vector3(180.5, 3.1, -4.25), Vector2(4.6, 3.2), Color("#4fe09a"), 0.20, "pulse", 1.6, 0.2)
+	# ---- hero giant swab tilted across the lab
+	var swab := Node3D.new()
+	swab.position = Vector3(180.35, 2.85, -3.65)
+	swab.rotation.z = -0.6
+	add_child(swab)
+	_cyl_p(swab, 0.085, 0.085, 3.0, Vector3(0, 0.25, 0), _mat(Color("#e9e4d6"), 0.45), Vector3.ZERO, false, 14)
+	_cyl_p(swab, 0.19, 0.15, 0.92, Vector3(0, 2.15, 0), _mat(Color("#fbf7ea"), 0.55, Color("#cfefff"), 0.35), Vector3.ZERO, false, 18)
+	_sphere_p(swab, 0.20, Vector3(0, 2.60, 0), _mat(Color("#fbf7ea"), 0.55, Color("#cfefff"), 0.4), Vector3(1.0, 0.85, 1.0), false)
+	# DNA beads spiralling round the cotton tip
+	var bead_a := _mat(Color("#6ff4ff"), 0.3, Color("#6ff4ff"), 1.9)
+	var bead_b := _mat(Color("#ff7ad0"), 0.3, Color("#ff7ad0"), 1.9)
+	for i in range(11):
+		var u: float = float(i) / 10.0
+		var by: float = 1.55 + u * 1.08
+		var bang: float = u * TAU * 1.7
+		var br: float = 0.37
+		_sphere_p(swab, 0.058, Vector3(cos(bang) * br, by, sin(bang) * br), bead_a, Vector3.ONE, false)
+		_sphere_p(swab, 0.058, Vector3(-cos(bang) * br, by, -sin(bang) * br), bead_b, Vector3.ONE, false)
+	_halo_fx(Vector3(181.65, 4.95, -3.30), Vector2(2.6, 2.6), Color("#6ff4ff"), 0.42, "pulse", 1.9, 0.2)
+	_halo_fx(Vector3(181.78, 4.70, -3.42), Vector2(1.7, 1.7), Color("#ff7ad0"), 0.34, "pulse", 2.3, 1.1)
+	_halo_fx(Vector3(181.72, 4.92, -3.36), Vector2(0.9, 0.9), Color("#f4feff"), 0.42, "pulse", 2.8, 0.5)
+	# sparkles round the tip
+	var spk := [[181.2, 4.25, -3.2, 0], [182.35, 5.05, -3.4, 1], [181.95, 5.62, -3.5, 0], [180.95, 5.22, -3.3, 1],
+		[182.5, 4.55, -3.3, 0], [181.15, 5.02, -3.2, 0], [182.05, 4.35, -3.4, 1]]
+	for si in range(spk.size()):
+		var sk: Array = spk[si]
+		var sc: Color = Color("#6ff4ff") if int(sk[3]) == 0 else Color("#ff7ad0")
+		_halo_fx(Vector3(float(sk[0]), float(sk[1]), float(sk[2])), Vector2(0.58, 0.58), sc, 0.60, "blink", 2.0 + float(si) * 0.37, float(si) * 0.9)
+	_omni(Vector3(181.6, 4.5, -2.9), Color("#5fe6ff"), 0.9, 6.5, 1.5)
+	# ---- four smaller swabs on the bench
+	_small_swab(177.95, 1.32, -2.75, 0.26, 1.45, Color("#6ff4ff"), 0.32)
+	_small_swab(178.65, 1.32, -2.75, 0.32, 1.38, Color("#ff7ad0"), 0.32)
+	_small_swab(182.15, 1.32, -2.75, -0.28, 1.42, Color("#6ff4ff"), 0.32)
+	_small_swab(182.85, 1.32, -2.75, -0.34, 1.35, Color("#ff7ad0"), 0.32)
+	# ---- benches
+	_counter(180.6, -2.9, 5.4, 1.5, 1.3, Color("#8fb0ba"), Color("#eef8fa"))
+	_counter(184.2, -2.8, 2.6, 1.3, 1.3, Color("#8fb0ba"), Color("#eef8fa"))
+	var ty := 1.32
+	_box(Vector3(1.6, 0.16, 1.0), Vector3(178.3, ty + 0.08, -2.85), _mat(Color("#d8ecf0"), 0.6), true)
+	_box(Vector3(1.6, 0.16, 1.0), Vector3(181.6, ty + 0.08, -2.85), _mat(Color("#d8ecf0"), 0.6), true)
+	_cyl_p(self, 0.085, 0.085, 0.60, Vector3(177.7, ty + 0.42, -2.7), _mat(Color("#7fd6e6"), 0.3, Color("#7fd6e6"), 1.1), Vector3.ZERO, true, 12)
+	_halo_fx(Vector3(177.7, ty + 0.78, -2.66), Vector2(0.50, 0.50), Color("#7fd6e6"), 0.32, "pulse", 2.0, 0.3)
+	_cyl_p(self, 0.085, 0.085, 0.60, Vector3(183.4, ty + 0.42, -2.7), _mat(Color("#ff8ac0"), 0.3, Color("#ff8ac0"), 1.1), Vector3.ZERO, true, 12)
+	_halo_fx(Vector3(183.4, ty + 0.78, -2.66), Vector2(0.50, 0.50), Color("#ff8ac0"), 0.32, "pulse", 2.2, 1.1)
+	_cyl_p(self, 0.085, 0.085, 0.56, Vector3(183.8, ty + 0.40, -2.72), _mat(Color("#ffd36a"), 0.3, Color("#ffd36a"), 1.1), Vector3.ZERO, true, 12)
+	_halo_fx(Vector3(183.8, ty + 0.74, -2.68), Vector2(0.50, 0.50), Color("#ffd36a"), 0.30, "pulse", 2.4, 0.6)
+	_box(Vector3(1.4, 0.14, 0.75), Vector3(185.3, ty + 0.07, -2.75), _mat(Color("#a7c4cc"), 0.6), true)
+	for rx in [184.9, 185.35]:
+		var rc := Color("#39c7d8") if rx < 185.0 else Color("#b9f0e6")
+		_cyl_p(self, 0.085, 0.085, 0.58, Vector3(rx, ty + 0.46, -2.75), _mat(rc, 0.3, rc, 1.0), Vector3.ZERO, true, 12)
+		_halo_fx(Vector3(rx, ty + 0.82, -2.70), Vector2(0.46, 0.46), rc, 0.30, "pulse", 2.0, rx)
+	# ---- UV lamp bar overhead
+	_box(Vector3(5.2, 0.40, 0.80), Vector3(180.5, 5.55, -1.4), _mat(Color("#5a4a8a"), 0.6), false)
+	_box(Vector3(4.6, 0.14, 0.08), Vector3(180.5, 5.49, -0.97), _mat(Color("#d8b8ff"), 0.3, Color("#c8a8ff"), 3.0), false)
+	_halo_fx(Vector3(180.5, 5.15, -1.3), Vector2(3.0, 1.7), Color("#b28cff"), 0.30, "pulse", 1.8, 0.0)
+	for ux in [178.9, 180.5, 182.1]:
+		_halo_fx(Vector3(ux, 5.1, -1.15), Vector2(2.2, 1.7), Color("#b28cff"), 0.22, "pulse", 1.8, ux)
+	_omni(Vector3(180.5, 4.9, -0.7), Color("#b28cff"), 1.15, 9.5, 1.4)
+	# ---- cabinets / shelves / badges
+	_cabinet(174.4, -3.7, 1.6, 2.6, 1.0, Color("#a9c0c8"))
+	_cabinet(186.0, -3.7, 1.6, 2.6, 1.0, Color("#a9c0c8"))
+	_panel(177.15, 3.25, 1.15, 0.44, Color("#1c6a4e"), Color("#8fe0b0"), -4.53, 0.035)
+	_label("STERILE", Vector3(177.15, 3.25, -4.42), Color(0.92, 1.06, 0.98), 30, 0.0034, 3, Color("#0c2a18"))
+	# standing STERILE sign far left (old mark)
+	_cyl_p(self, 0.045, 0.055, 2.4, Vector3(176.2, 1.2, -0.6), _mat(Color("#243034"), 0.6), Vector3.ZERO, true, 10)
+	_panel(176.2, 2.72, 2.2, 0.56, Color("#1c6a4e"), Color("#8fe0b0"), -0.6, 0.035)
+	_label("STERILE", Vector3(176.2, 2.72, -0.50), Color(0.92, 1.06, 0.98), 46, 0.0038, 4, Color("#0c2a18"))
+	# ---- light
+	_box(Vector3(2.6, 0.08, 0.8), Vector3(178.9, 6.3, -0.8), _mat(Color("#d8f6ff"), 0.4, Color("#c8eeff"), 1.2), false)
+	_box(Vector3(2.6, 0.08, 0.8), Vector3(182.1, 6.3, -0.8), _mat(Color("#d8f6ff"), 0.4, Color("#c8eeff"), 1.2), false)
+	_halo_fx(Vector3(178.9, 6.2, -0.7), Vector2(3.0, 1.2), Color("#bfeaff"), 0.18, "pulse", 1.3, 0.2)
+	_halo_fx(Vector3(182.1, 6.2, -0.7), Vector2(3.0, 1.2), Color("#bfeaff"), 0.18, "pulse", 1.3, 1.0)
+	_omni(Vector3(180.3, 5.1, -0.2), Color("#d8f4ff"), 1.45, 11.5, 1.2)
+
+# ---------------------------------------------------------------- zone 210: swab packing factory
+func _carton_box(abs_x: float, z: float, base_y: float, w: float, col: Color, ry: float) -> void:
+	_box(Vector3(w, 0.8, 0.85), Vector3(abs_x, base_y + 0.4, z), _mat(col, 0.88), true, Vector3(0, ry, 0))
+	_box(Vector3(w * 0.16, 0.82, 0.87), Vector3(abs_x, base_y + 0.405, z), _mat(col.lightened(0.18), 0.75), false, Vector3(0, ry, 0))
+	_box(Vector3(0.40, 0.24, 0.035), Vector3(abs_x, base_y + 0.42, z + 0.44), _mat(Color("#f2eedc"), 0.8), false, Vector3(0, ry, 0))
+	_label("SWABS", Vector3(abs_x, base_y + 0.42, z + 0.465), Color(0.16, 0.30, 0.24), 17, 0.0029)
+
+func _build_zone_210() -> void:
+	var zx := 210.0
+	var PZ := -4.38
+	_tile_floor(zx, Color("#d1deca"), Color("#80967e"), Color("#b8ccb4"), 8, 8, 0.46, 0.52)
+	_wall_shell(zx, Color("#cfe0cf"), Color("#8fa392"), Color("#4f6458"))
+	_panel(zx, 5.5, 5.8, 0.94, Color("#1c5548"), Color("#e8c15a"))
+	_label("SWAB PACKING", Vector3(zx, 5.62, PZ), Color(1.10, 1.02, 0.78), 62, 0.0040, 6, Color("#0c241c"))
+	_label("WERK 3 · STERILE FERTIGUNG · DNA-FREI", Vector3(zx, 5.22, PZ), Color(0.86, 0.88, 0.64), 23, 0.0031)
+	_floor_glow(Vector3(210.8, 0, -1.0), Vector2(7.4, 6.0), Color(1.0, 0.82, 0.52, 0.26))
+	_floor_glow(Vector3(213.1, 0, -1.8), Vector2(3.6, 4.0), Color(1.0, 0.86, 0.56, 0.18))
+	_floor_glow(Vector3(211.4, 0, 0.2), Vector2(4.0, 4.0), Color(0.48, 0.86, 1.0, 0.12))
+	# ---- packing poster
+	_panel(213.1, 3.25, 3.7, 3.4, Color("#f0ead6"), Color("#2f8a6e"), -4.56, 0.055)
+	var PPZ := -4.40
+	_label("SWAB PACKING", Vector3(213.1, 4.64, PPZ), Color(0.10, 0.34, 0.28), 46, 0.0039)
+	_box(Vector3(2.9, 0.045, 0.02), Vector3(213.1, 4.34, -4.42), _mat(Color("#2f8a6e"), 0.7), false)
+	var st_cols := [Color("#dcebdc"), Color("#cfe6e6"), Color("#f2e3bd")]
+	var st_txt := ["1\nTUPFER", "2\nVERPACKEN", "3\nVERSAND"]
+	for si in range(3):
+		var sx: float = 212.05 + float(si) * 1.05
+		_box(Vector3(0.96, 0.96, 0.035), Vector3(sx, 3.74, -4.42), _mat(st_cols[si], 0.75), false)
+		_label(st_txt[si], Vector3(sx, 3.74, -4.39), Color(0.10, 0.26, 0.22), 24, 0.0030)
+	_label("100% STERIL", Vector3(213.1, 2.86, PPZ), Color(0.12, 0.54, 0.36), 52, 0.0039)
+	_label("JEDE TÜTE · JEDER TUPFER", Vector3(213.1, 2.40, PPZ), Color(0.16, 0.28, 0.24), 26, 0.0032)
+	_label("DNA-FREI GARANTIERT", Vector3(213.1, 2.10, PPZ), Color(0.30, 0.40, 0.34), 21, 0.0030)
+	_halo_fx(Vector3(213.1, 3.2, -4.44), Vector2(4.0, 3.7), Color("#ffe2a0"), 0.16, "pulse", 1.5, 0.5)
+	# ---- conveyor
+	_counter(211.4, -1.7, 8.6, 1.6, 1.05, Color("#5f7d78"), Color("#9fb3ad"))
+	_box(Vector3(7.6, 0.14, 1.42), Vector3(211.0, 1.13, -1.7), _mat(Color("#2f3a3c"), 0.65), true)
+	_box(Vector3(7.6, 0.16, 0.10), Vector3(211.0, 1.17, -0.95), _mat(Color("#47605b"), 0.6), true)
+	_box(Vector3(7.6, 0.16, 0.10), Vector3(211.0, 1.17, -2.45), _mat(Color("#47605b"), 0.6), true)
+	for i in range(9):
+		var slx: float = 207.5 + float(i) * 0.86
+		_box(Vector3(0.11, 0.02, 1.36), Vector3(slx, 1.207, -1.7), _mat(Color("#3f4d50"), 0.55), false)
+	# swabs lying along the belt
+	for i in range(12):
+		var xw: float = 207.65 + float(i) * 0.57
+		_cyl_p(self, 0.026, 0.026, 0.62, Vector3(xw, 1.255, -1.08), _mat(Color("#f2eee2"), 0.5), Vector3(0, 0, PI * 0.5), false, 8)
+		_sphere_p(self, 0.052, Vector3(xw + 0.35, 1.255, -1.08), _mat(Color("#fbf7ec"), 0.55, Color("#dff6ff"), 0.3), Vector3(1.3, 1.0, 1.0), false)
+		if i % 3 == 0:
+			_halo_fx(Vector3(xw + 0.35, 1.27, -1.04), Vector2(0.52, 0.52), Color("#6ff4ff"), 0.32, "pulse", 2.2, xw)
+	# six sterile swab boxes on the belt
+	for i in range(6):
+		var bx: float = 207.9 + float(i) * 1.3
+		var bc := Color("#eef3f2") if i % 2 == 0 else Color("#dfeae6")
+		_box(Vector3(1.05, 0.42, 0.80), Vector3(bx, 1.41, -1.65), _mat(bc, 0.72), true)
+		_box(Vector3(0.46, 0.06, 0.03), Vector3(bx, 1.29, -1.24), _mat(Color("#2f8a7a"), 0.5, Color("#2f8a7a"), 0.4), false)
+		_label("STERILE\nSWABS", Vector3(bx, 1.44, -1.235), Color(0.10, 0.32, 0.25), 20, 0.0031)
+	# ---- little ghost mascot (bobs above the line)
+	var gn := Node3D.new()
+	gn.position = Vector3(211.42, 3.4, 1.15)
+	add_child(gn)
+	var gm := StandardMaterial3D.new()
+	gm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	gm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	gm.albedo_texture = _ghost_tex()
+	gm.albedo_color = Color(1.0, 1.0, 1.0, 1.0)
+	gm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var gq := QuadMesh.new()
+	gq.size = Vector2(0.95, 1.21)
+	gq.material = gm
+	var gmi := MeshInstance3D.new()
+	gmi.mesh = gq
+	gmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	gn.add_child(gmi)
+	_halo_fx(Vector3(211.42, 3.4, 1.02), Vector2(1.9, 1.9), Color("#6ff4ff"), 0.42, "pulse", 1.7, 0.3)
+	fx_bob.append([gn, Vector3(211.42, 3.4, 1.15), 0.11, 2.1, 0.055, 1.6])
+	# ---- cartons
+	_carton_box(207.5, -0.5, 0.0, 1.0, Color("#c79a5e"), 0.0)
+	_carton_box(207.55, -0.52, 0.8, 1.0, Color("#d2a66a"), 0.12)
+	_carton_box(208.4, 2.5, 0.0, 1.0, Color("#c79a5e"), 0.0)
+	_carton_box(208.45, 2.5, 0.8, 0.92, Color("#d2a66a"), -0.10)
+	_carton_box(214.8, 0.2, 0.0, 1.02, Color("#c79a5e"), 0.06)
+	_carton_box(214.85, 0.15, 0.85, 1.0, Color("#d2a66a"), 0.14)
+	# ---- shelf rack and side counter (far right, outside main camera)
+	_cabinet(218.8, -3.2, 1.8, 3.8, 0.9, Color("#9fb3a7"))
+	_box(Vector3(1.1, 0.7, 0.7), Vector3(218.8, 0.75, -2.6), _mat(Color("#d2a66a"), 0.85), true)
+	_box(Vector3(1.1, 0.7, 0.7), Vector3(218.8, 1.9, -2.6), _mat(Color("#c79a5e"), 0.85), true)
+	_box(Vector3(1.1, 0.7, 0.7), Vector3(218.8, 3.05, -2.6), _mat(Color("#d2a66a"), 0.85), true)
+	_counter(216.0, -2.6, 2.6, 1.3, 1.2, Color("#6d8a7e"), Color("#c9d6cc"))
+	# ---- overhead industrial lamps (warm pools)
+	for lx in [209.4, 212.4]:
+		_cyl_p(self, 0.028, 0.028, 2.75, Vector3(lx, 6.95, -1.3), _mat(Color("#141a18"), 0.6), Vector3.ZERO, false, 8)
+		_cyl_p(self, 0.16, 0.52, 0.36, Vector3(lx, 5.45, -1.3), _mat(Color("#284a42"), 0.55, Color(0, 0, 0), 0.0, 0.3, 0.6), Vector3.ZERO, false, 18)
+		_sphere_p(self, 0.14, Vector3(lx, 5.26, -1.3), _mat(Color("#ffe0a0"), 0.25, Color("#ffe0a0"), 3.2), Vector3.ONE, false)
+		_halo_fx(Vector3(lx, 5.22, -1.25), Vector2(3.0, 2.6), Color("#ffe0a0"), 0.34, "pulse", 1.4, lx)
+	_omni(Vector3(210.9, 4.8, -0.8), Color("#ffe0a0"), 1.55, 11.5, 1.2)
+	_omni(Vector3(212.4, 3.6, -3.0), Color("#ffdca0"), 0.65, 7.0, 1.5)
+	# ceiling pipes
+	_cyl_p(self, 0.11, 0.11, 15.0, Vector3(210.0, 6.45, -3.1), _mat(Color("#6a8784"), 0.55, Color(0, 0, 0), 0.0, 0.25, 0.6), Vector3(0, 0, PI * 0.5), false, 12)
+	_cyl_p(self, 0.07, 0.07, 15.0, Vector3(210.0, 6.25, -2.95), _mat(Color("#587572"), 0.55, Color(0, 0, 0), 0.0, 0.25, 0.6), Vector3(0, 0, PI * 0.5), false, 10)
+	for jx in [205.4, 209.0, 212.6, 216.0]:
+		_box(Vector3(0.14, 0.56, 0.34), Vector3(jx, 6.35, -3.02), _mat(Color("#3f5856"), 0.6), false)

@@ -1,0 +1,77 @@
+{
+  "_doc": "HD-2D full film: Greta at the swab-packing line redesigned. A deep-teal headscarf with gold dots over dark hair (no red kerchief), a terracotta work jacket with brass buttons over a cream blouse, and an ankle-length pleated deep-teal skirt.",
+  "id": "greta",
+  "face": {
+    "eyeSize": 1.04,
+    "browThick": 1.06,
+    "mouthSize": 1.02
+  },
+  "hair": {
+    "style": "short",
+    "colour": "#3a2b2a",
+    "seed": 15
+  },
+  "hat": {
+    "kind": "headscarf",
+    "crown": "#1f5760",
+    "dots": true,
+    "dotColour": "#e9c46a"
+  },
+  "torso": {
+    "body": {
+      "build": "curvy",
+      "W": 0.86,
+      "H": 0.92
+    },
+    "outfit": {
+      "color": "#f3ead6",
+      "ink": "#3a2a33",
+      "rim": 1,
+      "layers": [
+        {
+          "t": "blouse",
+          "color": "#f3ead6",
+          "collar": "round",
+          "collarW": 0.4,
+          "collarColor": "#f7f0e2",
+          "placket": true
+        },
+        {
+          "t": "jacket",
+          "color": "#b05534",
+          "tip": 0.3,
+          "openW": 0.5,
+          "lapels": true,
+          "buttons": 3,
+          "buttonColor": "#e9d49a",
+          "buttonGap": 0.085,
+          "welts": true
+        },
+        {
+          "t": "buttons",
+          "n": 2,
+          "from": 0.28,
+          "to": 0.2,
+          "x": 0.0,
+          "r": 0.018,
+          "color": "#e9d49a"
+        }
+      ],
+      "skirt": {
+        "color": "#274c58",
+        "length": "ankle",
+        "shape": "aline",
+        "flare": 1.25,
+        "pleats": 0
+      }
+    }
+  },
+  "limbs": {
+    "legLen": 1.15,
+    "armLen": 0.9,
+    "width": 0.056,
+    "handR": 0.06
+  },
+  "props": [],
+  "hide": []
+}

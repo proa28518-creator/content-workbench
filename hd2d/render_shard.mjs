@@ -26,6 +26,8 @@ const WORKERS = Number(args.workers || Math.min(2, Math.max(1, os.cpus().length)
 const OUT_DIR = path.resolve(ROOT, args.out || 'out_chars');
 const FILM = args.film || 'film.json';
 const STILLS = args.stills ? args.stills.split(',').map(Number) : null;
+const SHARDS = Number(args.shards || 1);
+const SHARD = Number(args.shard || 0);
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
@@ -89,8 +91,8 @@ try {
 
   const totalFrames = info.N;
   const myFrames = [];
-  for (let f = 0; f < totalFrames; f++) myFrames.push(f);
-  console.log(`Rendering ${myFrames.length} transparent PNG frames (${WIDTH}x${HEIGHT}) across ${WORKERS} workers`);
+  for (let f = 0; f < totalFrames; f++) if (f % SHARDS === SHARD) myFrames.push(f);
+  console.log(`Rendering shard ${SHARD}/${SHARDS}: ${myFrames.length}/${totalFrames} transparent PNG frames (${WIDTH}x${HEIGHT}) across ${WORKERS} workers`);
 
   const t0 = Date.now();
   let done = 0;

@@ -1,0 +1,128 @@
+{
+  "_doc": "HD-2D test: the Boss redesigned. Same fitted head/face data (id boss) with a new look: slicked dark side-part hair, full dark beard, gold round glasses, no hat; a cream-ivory three-piece suit with a crimson waistcoat, gold buttons, emerald-and-gold striped tie, matching pocket square.",
+  "id": "boss",
+  "face": {
+    "eyeSize": 1.0,
+    "browThick": 1.42,
+    "mouthSize": 1.02
+  },
+  "hair": {
+    "style": "side_part",
+    "colour": "#3b3138",
+    "seed": 5,
+    "part": 1,
+    "coverage": 1.12
+  },
+  "backHair": {
+    "colour": "#3b3138",
+    "back": 92,
+    "seed": 4
+  },
+  "facialHair": {
+    "kind": "full",
+    "colour": "#2e2429",
+    "scale": 0.9,
+    "seed": 6
+  },
+  "glasses": {
+    "kind": "round",
+    "colour": "#e6b955",
+    "size": 1.26,
+    "eyes": [
+      0.23,
+      0.03
+    ]
+  },
+  "hat": {
+    "kind": "none"
+  },
+  "torso": {
+    "body": {
+      "build": "egg",
+      "W": 0.95,
+      "H": 0.98,
+      "band": 0.09
+    },
+    "outfit": {
+      "color": "#f5eedc",
+      "trousers": "#262630",
+      "ink": "#3a2a33",
+      "rim": 1,
+      "layers": [
+        {
+          "t": "shirt",
+          "color": "#f5eedc",
+          "collar": "point",
+          "collarW": 0.4,
+          "placket": true
+        },
+        {
+          "t": "vest",
+          "color": "#8e2638",
+          "tip": 0.42,
+          "openW": 0.46,
+          "buttons": 4,
+          "buttonColor": "#e8c15a",
+          "buttonGap": 0.085,
+          "welts": false
+        },
+        {
+          "t": "coat",
+          "color": "#e9e0c8",
+          "tip": 0.37,
+          "openW": 0.56,
+          "lapels": true,
+          "buttons": 1,
+          "buttonColor": "#d9b45a",
+          "buttonGap": 0.08,
+          "welts": true
+        },
+        {
+          "t": "tie",
+          "color": "#1f3a34",
+          "stripes": "#d9a84c"
+        },
+        {
+          "t": "buttons",
+          "n": 3,
+          "from": 0.45,
+          "to": 0.26,
+          "x": 0.0,
+          "r": 0.02,
+          "color": "#e8c15a"
+        },
+        {
+          "t": "pocket",
+          "x": 0.46,
+          "y": 0.615,
+          "w": 0.16,
+          "h": 0.055,
+          "color": "#8e2638",
+          "flap": false
+        },
+        {
+          "t": "welt",
+          "x": 0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#c9bfa6"
+        },
+        {
+          "t": "welt",
+          "x": -0.5,
+          "y": 0.275,
+          "w": 0.21,
+          "color": "#c9bfa6"
+        }
+      ]
+    }
+  },
+  "limbs": {
+    "legLen": 1.27,
+    "armLen": 0.95,
+    "width": 0.066,
+    "handR": 0.066
+  },
+  "props": [],
+  "hide": []
+}

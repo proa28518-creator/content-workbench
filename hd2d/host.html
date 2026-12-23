@@ -11,16 +11,67 @@
 <body>
 <canvas id="out"></canvas>
 <script type="module">
-  // HD-2D test layer: the cartoon engine renders the cast on a TRANSPARENT WebGL canvas
-  // (patched stage.js: alpha:true, scene.background null, no ground). This page copies the frame
-  // onto a 2D canvas and returns PNG bytes with a real alpha channel, one frame per call.
+  // HD-2D full film character layer: the cartoon engine renders the cast on a TRANSPARENT WebGL canvas
+  // (patched stage.js: alpha:true, scene.background null, no ground). This page copies the frame onto a
+  // 2D canvas, grades the cast into the HD-2D light, burns the word captions and returns PNG bytes with
+  // a real alpha channel, one frame per call.
   import { initFilm } from '/cartoon/engine.js';
 
   window.__HD2D_TRANSPARENT = true;
 
   const outCanvas = document.getElementById('out');
   const outCtx = outCanvas.getContext('2d');
+  const FONT_STACK = '"Segoe UI Black", "Arial Black", "Noto Sans Arabic", "DejaVu Sans", "Segoe UI", Arial, sans-serif';
   let F = null;
+  let chunks = [];
+
+  // Same word chunks as the engine's film captions = 'words' (cartoon/lib/film/resolve.js): 1-2 big words per pop.
+  const SENT_END = /[.?!]["'”’)]*$/;
+  const SPACELESS = /[\u0E00-\u0E7F\u3040-\u30FF\u3400-\u9FFF\uF900-\uFAFF]/;
+  function wordChunks(words, lines) {
+    const out = [], endsSentence = new Set();
+    const byLine = new Map();
+    words.forEach((w, i) => { if (!byLine.has(w.line)) byLine.set(w.line, []); byLine.get(w.line).push(i); });
+    for (const [ln, idx] of byLine) {
+      const L = (lines || []).find(l => l.line === ln);
+      const toks = L ? L.text.split(/\s+/).filter(s => /[\p{L}\p{N}]/u.test(s)) : null;
+      idx.forEach((wi, k) => { const tok = toks && toks.length === idx.length ? toks[k] : words[wi].word; if (SENT_END.test(tok)) endsSentence.add(wi); });
+    }
+    for (let i = 0; i < words.length;) {
+      const a = words[i], b = words[i + 1];
+      const two = b && !endsSentence.has(i) && b.line === a.line && (b.start - a.end < 0.2) && (a.word.length + b.word.length <= 11) && (a.word.length <= 4 || b.word.length <= 3);
+      const ws = two ? [a, b] : [a];
+      out.push({ t0: a.start, end: ws[ws.length - 1].end, line: a.line, who: a.who, text: ws.map(w => w.word).join(ws.every(w => SPACELESS.test(w.word)) ? '' : ' ') });
+      i += ws.length;
+    }
+    out.forEach((c, i) => { const n = out[i + 1]; c.t1 = n && n.line === c.line && n.t0 - c.end < 0.5 ? n.t0 : c.end + 0.3; });
+    return out;
+  }
+
+  function drawCaption(t) {
+    const c = chunks.find(c => t >= c.t0 - 1e-6 && t < c.t1);
+    if (!c) return;
+    const W = outCanvas.width, H = outCanvas.height;
+    const a = Math.max(0, t - c.t0), f = a * 30;
+    const pop = f < 1 ? 0.72 : f < 2 ? 1.12 : f < 3 ? 1.04 : 1;
+    let fs = Math.round(W * 0.118);
+    outCtx.font = `900 ${fs}px ${FONT_STACK}`;
+    const tw = outCtx.measureText(c.text).width;
+    if (tw > W * 0.86) fs = Math.floor(fs * W * 0.86 / tw);
+    outCtx.save();
+    outCtx.translate(W / 2, H * 0.70);
+    outCtx.scale(pop, pop);
+    outCtx.font = `900 ${fs}px ${FONT_STACK}`;
+    outCtx.textAlign = 'center';
+    outCtx.textBaseline = 'middle';
+    outCtx.lineJoin = 'round';
+    outCtx.lineWidth = fs * 0.26;
+    outCtx.strokeStyle = '#1e161c';
+    outCtx.strokeText(c.text, 0, 0);
+    outCtx.fillStyle = '#fffaf0';
+    outCtx.fillText(c.text, 0, 0);
+    outCtx.restore();
+  }
 
   window.bootFilm = async ({ width = 1080, height = 1920, film = 'film.json' }) => {
     outCanvas.width = width;
@@ -35,6 +86,7 @@
       canvas: glCanvas,
       captions: false,
     });
+    chunks = wordChunks(F.info.words || [], F.info.lines || []);
     return {
       dur: F.info.dur,
       N: F.info.N,
@@ -44,6 +96,7 @@
       look: F.info.look,
       chars: F.info.chars,
       shots: F.info.shots,
+      chunks: chunks.length,
     };
   };
 
@@ -51,8 +104,9 @@
     const r = await F.frame(t);
     const W = outCanvas.width, H = outCanvas.height;
     outCtx.clearRect(0, 0, W, H);
+    outCtx.globalCompositeOperation = 'source-over';
     outCtx.drawImage(r.canvas, 0, 0, W, H);
-    // Light the flat 2D cast into the night-alley plate: warm lamp spill from the upper left, cool night shade
+    // Light the flat 2D cast into the HD-2D plate: warm light spill from the upper left, cool night shade
     // lower right and along the right edge. 'source-atop' tints only where characters are drawn (alpha untouched).
     outCtx.globalCompositeOperation = 'source-atop';
     let g = outCtx.createLinearGradient(0, 0, W * 0.9, H);
@@ -68,6 +122,7 @@
     outCtx.fillStyle = g;
     outCtx.fillRect(0, 0, W, H);
     outCtx.globalCompositeOperation = 'source-over';
+    drawCaption(t);
     return outCanvas.toDataURL('image/png').slice('data:image/png;base64,'.length);
   };
 </script>

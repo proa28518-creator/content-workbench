@@ -1,0 +1,306 @@
+name: HD-2D Film (template) — Godot plate + cartoon cast + voice
+
+# Reusable full-film workflow. Defaults render the finished «الشبح» HD-2D film; change the inputs
+# for any new film folder under films/ that has film.json, camera.json, cast/ (and optional hats/).
+on:
+  workflow_dispatch:
+    inputs:
+      film:
+        description: 'Film folder under films/ (contains film.json, camera.json, cast/)'
+        default: 'phantom-hd2d'
+        required: true
+      total_frames:
+        description: 'Total frames (fps x duration)'
+        default: '1653'
+        required: true
+      voice_wav:
+        description: 'Voice file (repo relative)'
+        default: 'films/phantom/voice/vo_trimmed.wav'
+        required: true
+      voice_words:
+        description: 'Word timings file (repo relative)'
+        default: 'films/phantom/voice/words.json'
+        required: true
+      out_name:
+        description: 'Output file name (out/<out_name>.mp4)'
+        default: 'hd2d_film'
+        required: true
+      plate_per_shard:
+        description: 'Godot frames per shard (207 x 8 = 1656 >= 1653)'
+        default: '207'
+        required: true
+      plate_shards:
+        description: 'Number of Godot shards'
+        default: '8'
+        required: true
+      chars_shards:
+        description: 'Number of character-layer shards'
+        default: '20'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  FPS: '30'
+
+jobs:
+  # ------------------------------------------------------------------ plan: turn shard counts into matrices
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      plate_matrix: ${{ steps.m.outputs.plate_matrix }}
+      chars_matrix: ${{ steps.m.outputs.chars_matrix }}
+      per_shard: ${{ steps.m.outputs.per_shard }}
+      total: ${{ steps.m.outputs.total }}
+    steps:
+      - id: m
+        env:
+          TOTAL: ${{ inputs.total_frames }}
+          PER: ${{ inputs.plate_per_shard }}
+          PS: ${{ inputs.plate_shards }}
+          CS: ${{ inputs.chars_shards }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, json
+          total = int(os.environ['TOTAL']); per = int(os.environ['PER'])
+          ps = int(os.environ['PS']); cs = int(os.environ['CS'])
+          print('plate_matrix=' + json.dumps({'shard': list(range(ps))}))
+          print('chars_matrix=' + json.dumps({'shard': list(range(cs))}))
+          print('per_shard=' + str(per))
+          print('total=' + str(total))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+  # ------------------------------------------------------------------ Godot plate: N block shards
+  plate:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.plate_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Godot 4.8 + software OpenGL + Xvfb + DejaVu font
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb libgl1-mesa-dri libglx-mesa0 libegl-mesa0 mesa-utils fonts-dejavu-core
+          URL=https://github.com/godotengine/godot/releases/download/4.8-stable/Godot_v4.8-stable_linux.x86_64.zip
+          ok=0
+          for i in 1 2 3 4 5 6; do
+            rm -f godot.zip
+            if curl -fL --connect-timeout 20 --max-time 240 --retry 2 -o godot.zip "$URL" && unzip -tq godot.zip > /dev/null 2>&1; then ok=1; break; fi
+            echo "godot download attempt $i failed, retrying..."; sleep 5
+          done
+          test "$ok" = 1
+          unzip -q -o godot.zip
+          mv Godot_v4.8-stable_linux.x86_64 godot
+          chmod +x godot
+          ./godot --version
+          cp /usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf godot-hd2d/DejaVuSans-Bold.ttf
+          cp "films/${{ inputs.film }}/camera.json" godot-hd2d/camera.json
+          ls -la godot-hd2d
+
+      - name: Render Godot plate block (shard ${{ matrix.shard }})
+        timeout-minutes: 40
+        env:
+          SHARD: ${{ matrix.shard }}
+          TOTAL: ${{ needs.plan.outputs.total }}
+          PER: ${{ needs.plan.outputs.per_shard }}
+        run: |
+          START=$((SHARD * PER))
+          COUNT=$((START + PER <= TOTAL ? PER : TOTAL - START))
+          T0=$(python3 -c "print('%.6f' % ($START / $FPS))")
+          echo "shard $SHARD: global frames $START..$((START + COUNT - 1))  TEST_START=$T0"
+          mkdir -p out/plate/local
+          S0=$(date +%s)
+          TEST_START="$T0" TEST_FPS="$FPS" LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe \
+            xvfb-run -a -s "-screen 0 1280x1024x24" \
+            ./godot --path godot-hd2d --rendering-driver opengl3 \
+              --resolution 1080x1920 \
+              --write-movie "$PWD/out/plate/local/plate.png" \
+              --fixed-fps "$FPS" --quit-after "$COUNT" > "out/godot_$SHARD.log" 2>&1 || true
+          echo "Godot seconds: $(( $(date +%s) - S0 ))"
+          grep -E "HD2D:|SCRIPT ERROR|ERROR:|Parse Error|error" "out/godot_$SHARD.log" | head -30 || true
+          tail -4 "out/godot_$SHARD.log" || true
+          python3 - "$START" "$SHARD" <<'PY'
+          import glob, os, re, sys
+          start = int(sys.argv[1]); shard = sys.argv[2]
+          files = sorted(glob.glob('out/plate/local/plate*.png'))
+          print(f'shard {shard}: local frames {len(files)}')
+          for f in files:
+              m = re.search(r'plate(\d+)\.png$', f)
+              gi = start + int(m.group(1))
+              os.rename(f, 'out/plate/plate%08d.png' % gi)
+          PY
+          echo "shard $SHARD global frames: $(ls out/plate/plate*.png 2>/dev/null | wc -l) (expected $COUNT)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: plate-${{ matrix.shard }}
+          path: |
+            out/plate/plate*.png
+            out/godot_${{ matrix.shard }}.log
+          retention-days: 3
+          compression-level: 0
+
+  # ------------------------------------------------------------------ character layer: interleaved shards
+  chars:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.chars_matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the fleet engine (cartoon engine clone)
+        run: |
+          git clone --depth 1 https://github.com/proa28518-creator/creatorize-pbr-studio.git fleet
+          cd fleet && npm ci
+
+      - name: Stage film, cast, hat, voice words and HD-2D host inside the fleet
+        run: |
+          mkdir -p out/chars fleet/cast fleet/voice
+          cp "films/${{ inputs.film }}/film.json" fleet/film.json
+          cp "films/${{ inputs.film }}/camera.json" fleet/camera.json
+          cp "films/${{ inputs.film }}/cast/"*.json fleet/cast/
+          if ls "films/${{ inputs.film }}/hats/"*.js > /dev/null 2>&1; then cp "films/${{ inputs.film }}/hats/"*.js fleet/cartoon/engine/hats/; fi
+          cp "${{ inputs.voice_wav }}" fleet/voice/vo_trimmed.wav
+          cp "${{ inputs.voice_words }}" fleet/voice/words.json
+          rm -rf fleet/hd2d && cp -r hd2d fleet/hd2d
+          ls fleet/cast fleet/voice fleet/hd2d
+
+      - name: Patch the engine stage for a transparent character layer
+        working-directory: fleet
+        run: node hd2d/patch_stage.mjs
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Render transparent character layer (shard ${{ matrix.shard }} / ${{ inputs.chars_shards }})
+        timeout-minutes: 40
+        working-directory: fleet
+        env:
+          CZ_BROWSER: ${{ steps.chrome.outputs.chrome-path }}
+          SHARD: ${{ matrix.shard }}
+          CHARS_SHARDS: ${{ inputs.chars_shards }}
+        run: |
+          CHROME=$(find "$HOME/.cache/ms-playwright" -name "chrome" -o -name "chrome-headless-shell" 2>/dev/null | head -n 1)
+          if [ -z "$CHROME" ]; then CHROME="$CZ_BROWSER"; fi
+          echo "Chrome: $CHROME"
+          S0=$(date +%s)
+          CZ_BROWSER="$CHROME" node hd2d/render_shard.mjs --film=film.json --out=../out/chars --workers=2 --shards="$CHARS_SHARDS" --shard="$SHARD" > "../out/chars_$SHARD.log" 2>&1 || { tail -60 "../out/chars_$SHARD.log"; exit 1; }
+          echo "Engine seconds: $(( $(date +%s) - S0 ))"
+          grep -E "Film info:|Rendering shard|complete in|Error|error" "../out/chars_$SHARD.log" | head -10 || true
+          echo "shard frames: $(ls ../out/chars/f_*.png 2>/dev/null | wc -l)"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chars-${{ matrix.shard }}
+          path: |
+            out/chars/f_*.png
+            out/chars_${{ matrix.shard }}.log
+          retention-days: 3
+          compression-level: 0
+
+  # ------------------------------------------------------------------ merge: overlay, voice, QA sheets, keys
+  merge:
+    needs: [plan, plate, chars]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    if: always()
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Download plate frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: plate-*
+          path: out
+          merge-multiple: true
+
+      - name: Download character layer frames
+        uses: actions/download-artifact@v4
+        with:
+          pattern: chars-*
+          path: out
+          merge-multiple: true
+
+      - name: Composite, encode with voice, build QA sheets and key frames
+        env:
+          TOTAL: ${{ needs.plan.outputs.total }}
+          FILM: ${{ inputs.film }}
+          VOICE: ${{ inputs.voice_wav }}
+          OUT_NAME: ${{ inputs.out_name }}
+        run: |
+          mkdir -p out/keys out/sheets
+          echo "plate: $(ls out/plate/plate*.png 2>/dev/null | wc -l)  chars: $(ls out/chars/f_*.png 2>/dev/null | wc -l)  total: $TOTAL"
+          # the engine layer can run a few frames past the Godot plate end; keep exactly the plate range
+          for f in $(ls out/chars/f_*.png | tail -n +$((TOTAL + 1))); do rm -f "$f"; done
+          LAST=$(printf %08d $((TOTAL - 1)))
+          LASTC=$(printf %05d $((TOTAL - 1)))
+          if [ ! -f out/plate/plate00000000.png ] || [ ! -f out/chars/f_00000.png ] || [ ! -f "out/plate/plate$LAST.png" ] || [ ! -f "out/chars/f_$LASTC.png" ] || [ "$(ls out/plate/plate*.png | wc -l)" != "$TOTAL" ] || [ "$(ls out/chars/f_*.png | wc -l)" != "$TOTAL" ]; then
+            echo "::error::missing frames (plate=$(ls out/plate/plate*.png 2>/dev/null | wc -l) chars=$(ls out/chars/f_*.png 2>/dev/null | wc -l) total=$TOTAL)"
+            exit 1
+          fi
+          ffmpeg -y -framerate "$FPS" -i out/plate/plate%08d.png -framerate "$FPS" -i out/chars/f_%05d.png -i "$VOICE" \
+            -filter_complex "[0:v][1:v]overlay=format=auto,format=yuv420p[v]" -map "[v]" -map 2:a \
+            -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart \
+            "out/$OUT_NAME.mp4" > out/ffmpeg_encode.log 2>&1 || { tail -40 out/ffmpeg_encode.log; exit 1; }
+          ffprobe -v error -show_entries format=duration,size:stream=width,height,r_frame_rate,pix_fmt -of default=nw=1 "out/$OUT_NAME.mp4"
+
+          # whole-film timeline sheet: 30 samples, 6 x 5
+          ffmpeg -y -i "out/$OUT_NAME.mp4" -vf "fps=1/1.9,scale=300:533,tile=6x5" -frames:v 1 -q:v 2 out/sheets/timeline.jpg
+          # plate and character layer sheets (every 110th frame = 15 frames, 5 x 3)
+          ffmpeg -y -framerate "$FPS" -i out/plate/plate%08d.png -vf "select='not(mod(n,110))',scale=216:384,tile=5x3" -frames:v 1 -q:v 3 out/sheets/plate.jpg
+          ffmpeg -y -framerate "$FPS" -i out/chars/f_%05d.png -vf "select='not(mod(n,110))',scale=216:384,tile=5x3" -frames:v 1 -q:v 3 out/sheets/chars.jpg
+
+          # one key frame per shot (mid-shot time from film camera.json)
+          python3 - <<'PY' > out/key_times.txt
+          import json, os
+          c = json.load(open('films/%s/camera.json' % os.environ['FILM']))
+          for i, s in enumerate(c['shots']):
+              print(i + 1, round((s['t0'] + s['t1']) / 2, 3), round(s['t0'], 3), round(s['t1'], 3))
+          PY
+          while read n mid t0 t1; do
+            ffmpeg -y -ss "$mid" -i "out/$OUT_NAME.mp4" -frames:v 1 -q:v 2 "out/keys/shot_$(printf %02d "$n").jpg" > /dev/null 2>&1 || echo "key $n failed"
+          done < out/key_times.txt
+          echo "keys: $(ls out/keys | wc -l)"
+
+          # per-shot QA sheets: groups of 6 (3 x 2); pad the last group so the tile is always complete
+          N=$(wc -l < out/key_times.txt)
+          PAD=$(( (6 - N % 6) % 6 ))
+          rm -rf out/keysheet && mkdir -p out/keysheet
+          for n in $(seq 1 $((N + PAD))); do
+            src=$n; [ "$src" -gt "$N" ] && src=$N
+            cp "out/keys/shot_$(printf %02d "$src").jpg" "out/keysheet/shot_$(printf %02d "$n").jpg"
+          done
+          M=$((N + PAD)); G=0
+          for g in $(seq 1 6 "$M"); do
+            G=$((G + 1))
+            ffmpeg -y -framerate 1 -start_number "$g" -i out/keysheet/shot_%02d.jpg -vf "scale=360:640,tile=3x2" -frames:v 1 -q:v 2 "out/sheets/shots_$G.jpg" > /dev/null 2>&1 || true
+          done
+          rm -rf out/keysheet
+          ls -la out/sheets out/keys | head -50
+          ls -lh "out/$OUT_NAME.mp4"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hd2d-${{ inputs.out_name }}
+          path: |
+            out/${{ inputs.out_name }}.mp4
+            out/sheets/
+            out/keys/
+            out/key_times.txt
+            out/ffmpeg_encode.log
+          retention-days: 7

@@ -1,0 +1,8 @@
+# The launch: how long each shot runs. Change a number, render again: no rebuild needed.
+# shot   seconds  speed (1 = normal, 0.5 = slow motion)
+getin    3.0      1
+smirk    1.2      1
+shades   2.3      1
+panel    2.2      1
+launch   1.9      1
+blast    2.9      1

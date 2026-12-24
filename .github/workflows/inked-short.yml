@@ -1,0 +1,85 @@
+name: "Cartoon Shorts C++ render (inked-short)"
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check | stills | sheet | shot | preview | film'
+        default: 'check'
+        required: true
+      scene:
+        description: 'scene cpp relative to repo root'
+        default: 'inked-short/tests/walker_test.cpp'
+        required: false
+      args:
+        description: 'extra args for stills/sheet/shot'
+        default: ''
+        required: false
+      out_name:
+        description: 'artifact name suffix'
+        default: 'test'
+        required: false
+      voice:
+        description: 'audio file relative to repo root (preview/film)'
+        default: ''
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build + GL + font packages
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang libegl-dev libopengl-dev libglvnd-dev libegl-mesa0 libgl1-mesa-dri libglx-mesa0 xvfb zlib1g-dev ffmpeg fonts-noto-core python3-pil
+
+      - name: Check toolchain
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+        run: |
+          cd inked-short
+          xvfb-run -a python3 .claude/skills/cartoon-shorts/scripts/short.py check
+
+      - name: Render
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          MODE: ${{ inputs.mode }}
+          SCENE: ${{ inputs.scene }}
+          ARGS: ${{ inputs.args }}
+          VOICE: ${{ inputs.voice }}
+        run: |
+          cd inked-short
+          SHORT="python3 .claude/skills/cartoon-shorts/scripts/short.py"
+          S="../$SCENE"
+          case "$MODE" in
+            check) ;;
+            stills) xvfb-run -a $SHORT stills "$S" $ARGS ;;
+            sheet) xvfb-run -a $SHORT sheet "$S" $ARGS ;;
+            shot) xvfb-run -a $SHORT shot "$S" $ARGS ;;
+            preview)
+              if [ -n "$VOICE" ]; then V="--voice ../$VOICE"; else V=""; fi
+              xvfb-run -a $SHORT preview "$S" $V $ARGS ;;
+            film)
+              if [ -n "$VOICE" ]; then V="--voice ../$VOICE"; else V=""; fi
+              xvfb-run -a $SHORT film "$S" $V $ARGS ;;
+          esac
+
+      - name: List outputs
+        if: always()
+        run: |
+          find inked-short/out -maxdepth 4 -type f 2>/dev/null | head -80 || true
+          du -sh inked-short/out 2>/dev/null || true
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inked-${{ inputs.out_name }}
+          path: inked-short/out/
+          retention-days: 7
+          compression-level: 0

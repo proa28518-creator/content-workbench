@@ -1,0 +1,5 @@
+# Timing of driver.cpp, one line per shot: name  seconds  speed
+# A longer shot plays on, a shorter one loses its end. Speed 0.5 = slow motion. 0 seconds leaves a shot out.
+# The order of the lines is the order of the film.
+pass    1.9  1
+window  2.8  1

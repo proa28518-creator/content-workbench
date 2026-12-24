@@ -1,0 +1,5 @@
+# Timing of walker.cpp, one line per shot: name  seconds  speed
+# A longer shot plays on, a shorter one loses its end. Speed 0.5 = slow motion. 0 seconds leaves a shot out.
+# The order of the lines is the order of the film.
+walk   2.5  1
+react  2.5  1

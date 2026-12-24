@@ -1,0 +1,5 @@
+# name  seconds  speed
+wait    2.0  1
+shape   2.2  1
+panic   1.8  1
+relief  2.6  1

@@ -240,3 +240,12 @@ gh workflow run hd2d-film.yml \
 - للـremux بدون رندر: `ffmpeg -i video.mp4 -i voice/mix_vo_sfx.wav -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest out.mp4`.
 - `ffmpeg 9.1` على الجهاز: مفيش `-filter_complex_script` → استخدم `-filter_complex "$(cat file)"`.
 - تراخيص: earshot (MIT, Leon Lin) وlowpoly sfx (CC0).
+
+### v4 — بروبس `proplib` + بوست-بروسيس (2026-12-24)
+- 22 بروب webp من `proplib/sprites` اتحوّلوا PNG (حد أقصى 640px) في `godot-pants/props/` — الـworkflow بيبعت `godot-pants/` كله للـGodot.
+- `_sprite()` في `zones_pants.gd`: `Sprite3D` billboard بإضاءة unshaded، طوله بالمتر، قاعدته على الأرض (`base_y`) — استُبدلت بيه الشجر/الشجيرات/أكوام القش في المرعى والحقل، الدجاج والأكياس والعربة في الساحة، اللبن/البراميل/الساعة في المخزن والدكان، والنباتات في الصالة والمكتب. زهور الرجورت البطولية في المرعى بقت شجيرات gorse صفراء (جيلين: الأول يختفي 51.55 والثاني يظهر للختام).
+- `_build_post()` / `_apply_post(px)`: CanvasLayer فوق الطبق — `ColorRect` ضرب (multiply) بتلوين دافي/بارد لكل منطقة حسب `x` + فينييت ناعم (`_vig_tex` 256×256).
+- `_motes()`: ذرات غبار/ pollen متوهجة (additive billboard) عائمة في كل مكان، بتتحرك مع `dust_nodes`.
+- **تنبيه `add_child` مزدوج**: في GDScript كان في `ERROR: Can't add child ... already has a parent` من عقد `_cow_3d`/عربة قديمة — أي `Node3D` بيتعمل `add_child(self)` جوه helper مش يتضاف تاني لـ rack/parent. اتصلحت و`grep -c ERROR` في لوج اللقطة بقى 0.
+- لقطات المعاينة: `gh workflow run hd2d-pants-preview.yml -f shots=17,18,22,29,31,34,53,55,56` ثم نزّل `hd2d-preview`.
+- النتيجة النهائية: `out/final7/pants_hd2d.mp4` (62.1 MB، 60.56 ث، 1829 إطار، 1080×1920، h264 + AAC 24 kHz mono، ‎-16.2 LUFS) — الأرشيف اتحدّث في `Cartoon Studio/My Cartoons/بنطلونات انفجرت/`.

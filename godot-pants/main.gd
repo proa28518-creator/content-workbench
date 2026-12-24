@@ -365,6 +365,7 @@ func _ready() -> void:
 	_build_zone_390()
 	_build_zone_420()
 	_build_zone_450()
+	_build_post()
 	_build_camera()
 	_apply_time(start_t)
 
@@ -500,6 +501,7 @@ func _apply_time(t: float) -> void:
 	var roll: float = C["roll"]
 	if absf(roll) > 0.0001:
 		cam.rotate_object_local(Vector3(0, 0, 1), -deg_to_rad(roll))
+	_apply_post(C["pos"].x)
 
 	for i in rain_nodes.size():
 		var m: Array = rain_meta[i]
@@ -1745,6 +1747,128 @@ func _flame(abs_x: float, base_y: float, cz: float, sc: float, parent: Node) -> 
 func _fx_node(node: Node3D, t0: float, t1: float) -> void:
 	fx_vis.append({"items": [{"n": node}], "t0": t0, "t1": t1, "speed": 1.0, "phase": 0.0})
 
+# ---------------------------------------------------------------- proplib painted sprites (the user's cartoon core bundle)
+var _prop_texs := {}
+
+func _prop_tex(name: String) -> Texture2D:
+	if _prop_texs.has(name):
+		return _prop_texs[name]
+	var img := Image.new()
+	var err := img.load("res://props/" + name + ".png")
+	if err != OK:
+		push_warning("prop sprite missing: " + name)
+		return null
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	_prop_texs[name] = tex
+	return tex
+
+func _sprite(abs_x: float, base_y: float, cz: float, height_m: float, name: String, flip: bool = false, parent: Node = null, mod: Color = Color(1, 1, 1, 1)) -> Sprite3D:
+	var piv := Sprite3D.new()
+	var tex := _prop_tex(name)
+	if tex == null:
+		return piv
+	piv.texture = tex
+	piv.pixel_size = height_m / float(tex.get_height())
+	piv.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	piv.shaded = false
+	piv.double_sided = true
+	piv.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED
+	piv.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	piv.position = Vector3(abs_x, base_y + height_m * 0.5, cz)
+	piv.flip_h = flip
+	piv.modulate = mod
+	(parent if parent != null else self).add_child(piv)
+	return piv
+
+func _motes(zx: float, n: int, x0: float, x1: float, y0: float, y1: float, z0: float, z1: float, col: Color, a: float, sz: float) -> void:
+	for i in range(n):
+		var px: float = zx + x0 + fmod(float(i) * 3.17 + 0.41, maxf(0.1, x1 - x0))
+		var py: float = y0 + fmod(float(i) * 1.37 + 0.23, maxf(0.1, y1 - y0))
+		var pz: float = z0 + fmod(float(i) * 2.71 + 0.13, maxf(0.1, z1 - z0))
+		var m := _add_mat(glow_tex, Color(col.r, col.g, col.b, a), true, true)
+		var q := QuadMesh.new()
+		q.size = Vector2(sz, sz)
+		q.material = m
+		var mi := MeshInstance3D.new()
+		mi.mesh = q
+		mi.position = Vector3(px, py, pz)
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi)
+		dust_nodes.append(mi)
+		dust_meta.append([px, py, pz, float(i) * 1.3, 1.6 + 0.45 * float(i % 3)])
+
+# ---------------------------------------------------------------- post pass: per-set grade + vignette (drawn over the 3D plate)
+var _grade_rect: ColorRect
+var _vig_rect: TextureRect
+
+func _vig_tex() -> ImageTexture:
+	var n := 256
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	for y in n:
+		for x in n:
+			var u := (float(x) + 0.5) / n * 2.0 - 1.0
+			var v := (float(y) + 0.5) / n * 2.0 - 1.0
+			var r := sqrt(u * u + v * v)
+			var a := clampf((r - 0.58) / 0.78, 0.0, 1.0)
+			a = a * a * (3.0 - 2.0 * a)
+			img.set_pixel(x, y, Color(0.06, 0.04, 0.06, a))
+	return ImageTexture.create_from_image(img)
+
+func _build_post() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 10
+	add_child(layer)
+	_grade_rect = ColorRect.new()
+	_grade_rect.size = Vector2(1080, 1920)
+	_grade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var gm := CanvasItemMaterial.new()
+	gm.blend_mode = CanvasItemMaterial.BLEND_MODE_MUL
+	_grade_rect.material = gm
+	_grade_rect.color = Color(1, 1, 1, 1)
+	layer.add_child(_grade_rect)
+	_vig_rect = TextureRect.new()
+	_vig_rect.texture = _vig_tex()
+	_vig_rect.size = Vector2(1080, 1920)
+	_vig_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_vig_rect.stretch_mode = TextureRect.STRETCH_SCALE
+	_vig_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_vig_rect.modulate = Color(1, 1, 1, 0.5)
+	layer.add_child(_vig_rect)
+
+func _apply_post(px: float) -> void:
+	if _grade_rect == null:
+		return
+	var zone := int(round(px / 30.0)) * 30
+	var tint := Color(1.0, 0.98, 0.95)
+	var va := 0.5
+	if zone == 240:
+		tint = Color(1.0, 0.965, 0.90)
+		va = 0.55
+	elif zone == 270:
+		tint = Color(0.97, 1.0, 0.97)
+		va = 0.45
+	elif zone == 300:
+		tint = Color(1.0, 0.985, 0.93)
+		va = 0.46
+	elif zone == 330:
+		tint = Color(1.0, 0.96, 0.88)
+		va = 0.55
+	elif zone == 360:
+		tint = Color(0.955, 0.975, 1.0)
+		va = 0.46
+	elif zone == 390:
+		tint = Color(1.0, 0.975, 0.93)
+		va = 0.45
+	elif zone == 420:
+		tint = Color(1.0, 0.955, 0.88)
+		va = 0.55
+	elif zone == 450:
+		tint = Color(1.0, 0.90, 0.82)
+		va = 0.62
+	_grade_rect.color = tint
+	_vig_rect.modulate = Color(1, 1, 1, va)
+
 func _folded_trousers(abs_x: float, y: float, cz: float, w: float, ry: float = 0.0) -> Node3D:
 	var piv := Node3D.new()
 	piv.position = Vector3(abs_x, y, cz)
@@ -1927,7 +2051,7 @@ func _build_zone_240() -> void:
 	for hx in [-2.1, -1.75, 2.95]:
 		_cyl_p(self, 0.012, 0.012, 0.4, Vector3(zx + hx, 5.95, -2.5), _mat(Color("#5a4a30"), 0.9), Vector3.ZERO, false, 5)
 		_sphere_p(self, 0.17, Vector3(zx + hx, 5.68, -2.5), _mat(Color("#6a7a3a"), 0.95), Vector3(0.7, 1.25, 0.7), false)
-	_pot_plant(zx + 4.75, 0.0, -0.75, 1.15, Color("#4a7a3c"))
+	_sprite(zx + 4.75, 0.0, -0.75, 1.50, "potted_plant")
 	_cyl_p(self, 0.16, 0.20, 0.62, Vector3(zx - 4.65, 0.31, -1.45), _mat(Color("#5a4a3a"), 0.9), Vector3.ZERO, true, 14)
 	_cyl_p(self, 0.035, 0.045, 1.15, Vector3(zx - 4.62, 0.80, -1.42), _mat(Color("#2a2a30"), 0.8), Vector3(0, 0, 0.12), false, 8)
 	# light: ceiling lamp + the fire, low ambient from the room itself
@@ -1937,6 +2061,7 @@ func _build_zone_240() -> void:
 	_floor_glow(Vector3(zx - 3.2, 0, -2.4), Vector2(4.0, 3.6), Color(1.0, 0.50, 0.18, 0.28))
 	_floor_glow(Vector3(zx + 0.9, 0, -1.4), Vector2(7.0, 5.6), Color(1.0, 0.74, 0.44, 0.18))
 	_floor_glow(Vector3(zx + 0.65, 0, -3.4), Vector2(2.6, 2.2), Color(0.95, 0.42, 0.26, 0.16))
+	_motes(zx, 7, -4.0, 4.0, 1.6, 4.6, -3.0, 0.8, Color("#ffe8c0"), 0.30, 0.10)
 
 # ---------------------------------------------------------------- zone 270: the wash line yard
 func _build_zone_270() -> void:
@@ -2021,9 +2146,7 @@ func _build_zone_270() -> void:
 	_box(Vector3(0.24, 0.16, 0.06), Vector3(zx + 3.52, 1.32, 0.85), _mat(Color("#7a8088"), 0.5, Color(0, 0, 0), 0.0, 0.4), false, Vector3(0, 0, -0.4))
 	_cyl_p(self, 0.30, 0.24, 0.62, Vector3(zx - 1.2, 0.31, 1.4), _mat(Color("#9a9aa2"), 0.6), Vector3.ZERO, true, 16)
 	_barrel(zx + 1.75, 1.15, 0.85, Color("#7a5a3a"))
-	_box(Vector3(1.25, 0.34, 0.85), Vector3(zx + 3.65, 0.62, 1.15), _mat(Color("#5f6a52"), 0.85), true)
-	_cyl_p(self, 0.34, 0.34, 0.14, Vector3(zx + 3.25, 0.34, 1.15), _mat(Color("#2a2a2c"), 0.9), Vector3(0, 0, PI * 0.5), true, 16)
-	_box(Vector3(0.06, 0.06, 1.1), Vector3(zx + 4.25, 0.66, 1.15), _mat(Color("#6b4a33"), 0.9), false, Vector3(0, 0, 0.5))
+	_sprite(zx + 3.75, 0.0, 1.25, 0.92, "wheelbarrow")
 	# well (right, behind the line)
 	_cyl_p(self, 0.78, 0.82, 1.0, Vector3(zx + 3.35, 0.5, -3.0), _mat(Color("#8a8a84"), 0.9), Vector3.ZERO, true, 18)
 	_cyl_p(self, 0.68, 0.68, 0.06, Vector3(zx + 3.35, 0.99, -3.0), _mat(Color("#3a4a52"), 0.3), Vector3.ZERO, false, 18)
@@ -2042,14 +2165,18 @@ func _build_zone_270() -> void:
 	for grx in [0.35, 0.7, 1.05]:
 		_box(Vector3(1.5, 0.06, 0.05), Vector3(zx, grx, -3.68), _mat(Color("#9a8a6a"), 0.9), false)
 	# trees left & right
-	_tree(zx - 5.6, -3.6, 5.6, Color("#5a4030"), Color("#3f6e36"))
-	_tree(zx + 5.2, -3.2, 6.4, Color("#5a4030"), Color("#3f6e36"))
-	_tree(zx + 7.8, -5.4, 5.2, Color("#5a4030"), Color("#487a3c"))
-	# bushes along the fence + flower bed
-	_bush(zx - 3.4, -3.1, 0.85, Color("#4f7a3c"))
-	_bush(zx - 0.4, -3.0, 0.75, Color("#58843f"))
-	_bush(zx + 0.8, -3.15, 0.9, Color("#4f7a3c"))
-	_bush(zx - 2.3, -2.75, 0.55, Color("#58843f"))
+	_sprite(zx - 5.6, 0.0, -3.9, 6.9, "oak")
+	_sprite(zx + 5.3, 0.0, -3.5, 6.7, "willow")
+	_sprite(zx + 8.1, 0.0, -5.7, 6.3, "maple")
+	_sprite(zx - 8.6, 0.0, -6.2, 5.9, "birch", true)
+	# bushes + coop + sacks along the fence
+	_sprite(zx - 3.45, 0.0, -3.20, 1.30, "bush_round")
+	_sprite(zx - 0.55, 0.0, -3.10, 0.95, "bush_flowering")
+	_sprite(zx + 0.35, 0.0, -3.25, 1.35, "bush_hedge")
+	_sprite(zx - 2.35, 0.0, -2.85, 0.86, "bush_wide")
+	_sprite(zx + 1.78, 0.0, -3.00, 1.55, "chicken_coop")
+	_sprite(zx - 2.55, 0.0, -3.35, 1.00, "feed_sacks")
+	_sprite(zx + 4.15, 0.0, -2.75, 1.65, "rake_shovel")
 	for fi in 16:
 		_flower_dot(zx - 4.6 + float(fi) * 0.62 + 0.1 * float(fi % 3), 0.0, -2.55 - 0.12 * float(fi % 2),
 			[Color("#e04438"), Color("#f4e8a0"), Color("#e88a2a"), Color("#d860a0")][fi % 4], 0.85 + 0.2 * float(fi % 3))
@@ -2063,6 +2190,7 @@ func _build_zone_270() -> void:
 	_omni(Vector3(zx - 2.0, 9.5, 6.0), Color("#fff0d2"), 1.7, 34.0, 0.9)
 	_omni(Vector3(zx + 3.0, 3.0, -1.0), Color("#fff4dc"), 0.45, 12.0, 1.3)
 	_floor_glow(Vector3(zx, 0, 0.4), Vector2(18.0, 12.0), Color(1.0, 0.94, 0.74, 0.14))
+	_motes(zx, 8, -4.0, 4.0, 1.5, 4.8, -2.0, 2.0, Color("#fff6dc"), 0.32, 0.11)
 
 func _shirt_prop(abs_x: float, top_y: float, cz: float, sc: float) -> Node3D:
 	var piv := Node3D.new()
@@ -2106,9 +2234,11 @@ func _build_zone_300() -> void:
 	_hill(zx + 14.0, -20.0, 14.0, 8.0, Color("#57824c"))
 	_hill(zx - 8.0, -15.0, 12.0, 6.4, Color("#6f9a60"))
 	_hill(zx + 8.0, -15.5, 12.0, 6.8, Color("#74a065"))
-	# trees on the hill line
-	for tt in [[-12.5, -11.0, 4.2], [-9.0, -11.5, 3.6], [-6.2, -11.0, 4.6], [-3.0, -11.8, 3.4], [1.5, -11.4, 4.4], [5.0, -11.2, 3.8], [8.4, -11.6, 4.6], [12.4, -11.0, 4.0], [15.0, -11.6, 4.4]]:
-		_tree(zx + float(tt[0]), float(tt[1]), float(tt[2]), Color("#5a4a30"), Color("#4e7a40"))
+	# painted tree line on the hill (proplib sprites)
+	var tlist := [["oak", -12.8, -11.0, 6.2], ["birch", -10.2, -11.4, 5.8], ["maple", -7.4, -11.0, 6.4], ["oak", -4.6, -11.6, 5.6], ["birch", -1.8, -11.2, 6.0], ["willow", 1.2, -11.4, 5.8], ["maple", 4.2, -11.0, 6.2], ["oak", 7.4, -11.6, 6.6], ["birch", 10.4, -11.0, 5.8], ["maple", 13.2, -11.5, 6.2], ["willow", 16.0, -11.0, 5.6]]
+	for i in range(tlist.size()):
+		var tr: Array = tlist[i]
+		_sprite(zx + float(tr[1]), 0.0, float(tr[2]), float(tr[3]), str(tr[0]), i % 2 == 0)
 	_box(Vector3(52.0, 0.06, 44.0), Vector3(zx, -0.03, 6.0), _mat(Color("#7f8f50"), 0.95), false)
 	# soft pasture mounds
 	for m in [[-6.0, -6.5, 5.0], [5.5, -7.2, 4.2], [-1.5, -9.0, 5.6], [10.0, -8.5, 4.0]]:
@@ -2136,6 +2266,22 @@ func _build_zone_300() -> void:
 	for rk in [[-5.8, -0.6, 0.45], [-6.6, 0.4, 0.3], [4.4, 0.8, 0.5], [5.3, 1.7, 0.32], [-2.8, -2.6, 0.4], [3.2, -1.8, 0.36], [-8.2, 1.4, 0.5]]:
 		_sphere_p(self, float(rk[2]), Vector3(zx + float(rk[0]), float(rk[2]) * 0.35, float(rk[1])), _mat(Color("#9a9688"), 0.95), Vector3(1.3, 0.62, 1.0), true)
 	_grass_tufts(zx, 60, -9.0, 9.0, -3.8, 2.6, Color("#6a8f44"), 0.36)
+	# painted hay, bushes and the hero ragwort bushes (proplib sprites, visible in every shot of the pasture)
+	_sprite(zx + 5.6, 0.0, -2.6, 1.35, "hay_bale")
+	_sprite(zx + 6.6, 0.0, -3.05, 1.25, "hay_bale", true)
+	_sprite(zx - 6.2, 0.0, -4.1, 1.35, "bush_flowering")
+	_sprite(zx + 3.9, 0.0, -4.0, 1.30, "bush_round")
+	_sprite(zx - 3.6, 0.0, -4.2, 0.95, "bush_wide")
+	_sprite(zx - 0.50, 0.0, 2.02, 1.20, "gorse_bush")
+	_sprite(zx - 1.10, 0.0, 2.32, 1.05, "gorse_bush", true)
+	_sprite(zx + 0.38, 0.0, 1.84, 1.08, "gorse_bush", true)
+	_sprite(zx + 1.55, 0.0, 2.14, 1.15, "gorse_bush")
+	_sprite(zx - 2.45, 0.0, 2.06, 1.10, "gorse_bush")
+	_sprite(zx + 3.15, 0.0, 1.70, 0.98, "gorse_bush", true)
+	_sprite(zx - 1.45, 0.0, 1.60, 0.42, "weeds_dandelions")
+	_sprite(zx + 0.95, 0.0, 1.52, 0.40, "wildflowers")
+	_sprite(zx - 3.40, 0.0, 1.30, 0.42, "wildflowers", true)
+	_sprite(zx + 2.60, 0.0, 1.10, 0.40, "weeds_dandelions", true)
 	for fi in 22:
 		_flower_dot(zx - 9.0 + float(fi) * 0.82 + 0.3 * float(fi % 3), 0.0, -2.0 + 0.36 * float(fi % 7), [Color("#f4f0e0"), Color("#e8d0e0"), Color("#e04438")][fi % 3], 0.8)
 	# ---- ragwort: TWO generations (the first vanishes at 51.55 s, the second takes over for the ending)
@@ -2146,12 +2292,6 @@ func _build_zone_300() -> void:
 		var gz := -3.6 + fmod(float(i) * 3.71, 9.2)
 		var sc := 0.8 + 0.45 * absf(sin(float(i) * 1.13))
 		_ragwort(zx + gx, 0.0, gz, sc, g1)
-	for s in [[-3.4, 1.9, 1.9], [-1.2, 2.6, 2.2], [1.4, 2.2, 1.7], [3.6, 1.6, 1.5], [-4.6, 1.0, 1.4]]:
-		_ragwort(zx + float(s[0]), 0.0, float(s[1]), float(s[2]), g1)
-	# hero flowers for the close-ups (17.3 - 19.6 s): at the centre of the set, right in front of the cave
-	var h1 := _ragwort(zx - 0.5, 0.0, 2.0, 1.35, g1)
-	var h2 := _ragwort(zx - 0.86, 0.0, 2.22, 1.1, g1)
-	var h3 := _ragwort(zx - 0.2, 0.0, 1.78, 1.05, g1)
 	_fx_node(g1, 0.0, 51.55)
 	# second generation (51.55 s -> end): fewer behind, rich around the camera axis and the hero spot
 	var g2 := Node3D.new()
@@ -2161,7 +2301,7 @@ func _build_zone_300() -> void:
 		var gz2 := -3.4 + fmod(float(i) * 2.61, 6.4)
 		var sc2 := 0.85 + 0.4 * absf(sin(float(i) * 1.7))
 		_ragwort(zx + gx2, 0.0, gz2, sc2, g2)
-	for s in [[-0.5, 2.0, 1.35], [-0.86, 2.22, 1.1], [-0.2, 1.78, 1.05], [-1.6, 1.5, 1.5], [1.1, 1.6, 1.6], [2.4, 1.2, 1.3], [-2.6, 1.0, 1.2], [0.4, 0.5, 1.2]]:
+	for s in [[-1.6, 1.5, 1.5], [1.1, 1.6, 1.6], [2.4, 1.2, 1.3], [-2.6, 1.0, 1.2], [0.4, 0.5, 1.2]]:
 		_ragwort(zx + float(s[0]), 0.0, float(s[1]), float(s[2]), g2)
 	_fx_node(g2, 51.55, 999.0)
 	# trousers left behind in the grass after the farmer runs off (49.9 - 51.7 s)
@@ -2189,6 +2329,7 @@ func _build_zone_300() -> void:
 	_omni(Vector3(zx - 4.0, 8.0, -12.0), Color("#ffd8a8"), 2.0, 34.0, 0.9)
 	_omni(Vector3(zx + 3.0, 2.4, 3.0), Color("#fff0d0"), 0.55, 16.0, 1.4)
 	_floor_glow(Vector3(zx, 0, 0.6), Vector2(26.0, 16.0), Color(1.0, 0.92, 0.58, 0.13))
+	_motes(zx, 10, -3.5, 3.5, 1.2, 4.5, -1.0, 2.4, Color("#fff8d8"), 0.32, 0.11)
 
 func _ragwort(abs_x: float, y: float, cz: float, sc: float, parent: Node = null) -> Node3D:
 	var par: Node = parent if parent != null else self
@@ -2260,9 +2401,11 @@ func _build_zone_330() -> void:
 	_box(Vector3(1.2, 1.55, 0.95), Vector3(zx + 4.15, 1.72, -2.9), _mat(Color("#5f6f64"), 0.55, Color(0, 0, 0), 0.0, 0.35), true)
 	_cyl_p(self, 0.38, 0.38, 0.52, Vector3(zx + 4.15, 2.62, -2.9), _mat(Color("#c9c2b2"), 0.4), Vector3.ZERO, true, 18)
 	_halo_fx(Vector3(zx + 4.15, 2.76, -2.86), Vector2(1.2, 1.2), Color("#ffd8a0"), 0.22, "pulse", 1.5, 0.6)
-	_churn(zx - 3.1, 0.0, -1.7, 1.05)
-	_churn(zx - 2.2, 0.0, -1.5, 0.9)
-	_churn(zx + 4.15, 0.0, -0.55, 0.95)
+	_sprite(zx - 4.35, 0.0, -1.55, 1.18, "milk_churn")
+	_sprite(zx - 3.85, 0.0, -1.25, 1.00, "milk_churn", true)
+	_sprite(zx + 4.15, 0.0, -0.55, 1.05, "milk_churn")
+	_sprite(zx - 4.45, 0.0, -2.05, 1.65, "rake_shovel")
+	_sprite(zx + 3.45, 3.62, ROOM_ZB + 0.24, 0.52, "wall_clock")
 	# ---- cow in the stall (left, at 328.3)
 	_cow_3d(zx - 2.4, -1.4, 0.42)
 	for px in [-3.65, -1.15]:
@@ -2291,6 +2434,7 @@ func _build_zone_330() -> void:
 	_omni(Vector3(zx, 4.9, -2.2), Color("#ffdcae"), 1.4, 14.0, 1.2)
 	_halo_fx(Vector3(zx - 1.2, 4.4, -3.4), Vector2(5.4, 2.2), Color("#ffe8c0"), 0.07, "pulse", 0.8, 0.2)
 	_floor_glow(Vector3(zx, 0, -1.8), Vector2(11.0, 7.0), Color(1.0, 0.80, 0.50, 0.18))
+	_motes(zx, 8, -3.0, 3.0, 1.8, 4.6, -2.5, 0.5, Color("#ffe8c4"), 0.32, 0.10)
 
 func _churn(abs_x: float, base_y: float, cz: float, sc: float) -> void:
 	_cyl_p(self, 0.32 * sc, 0.36 * sc, 0.82 * sc, Vector3(abs_x, base_y + 0.41 * sc, cz), _mat(Color("#b8c4cc"), 0.4, Color(0, 0, 0), 0.0, 0.4, 0.65), Vector3.ZERO, true, 18)
@@ -2332,6 +2476,7 @@ func _build_zone_360() -> void:
 	_disc(zx, 5.62, ROOM_ZB + 0.15, 0.25, Color("#f2ead8"), Color(0, 0, 0), 0.0, 28)
 	_box(Vector3(0.03, 0.15, 0.02), Vector3(zx, 5.68, ROOM_ZB + 0.19), _mat(Color("#1e1610"), 0.6), false)
 	_box(Vector3(0.12, 0.03, 0.02), Vector3(zx + 0.05, 5.62, ROOM_ZB + 0.19), _mat(Color("#1e1610"), 0.6), false)
+	_sprite(zx, 5.62, ROOM_ZB + 0.26, 0.74, "wall_clock")
 	# the long counter the clerk stands behind
 	_counter(zx, -2.55, 7.2, 1.5, 1.22, Color("#7a6a50"), Color("#cbb894"))
 	_box(Vector3(2.4, 0.07, 1.1), Vector3(zx + 3.6, 1.26, -2.35), _mat(Color("#8a7a5a"), 0.8), false)
@@ -2369,12 +2514,13 @@ func _build_zone_360() -> void:
 	_cyl_p(self, 0.28, 0.26, 0.12, Vector3(zx + 4.25, 1.95, -0.85), _mat(Color("#2f2a24"), 0.85), Vector3.ZERO, false, 14)
 	_sphere_p(self, 0.16, Vector3(zx + 4.25, 2.06, -0.85), _mat(Color("#2f2a24"), 0.85), Vector3(1.1, 0.6, 1.1), false)
 	_box(Vector3(0.46, 0.95, 0.26), Vector3(zx + 4.25, 1.42, -0.80), _mat(Color("#4a3e30"), 0.9), true)
-	_pot_plant(zx + 3.05, 0.0, -3.45, 1.0, Color("#4f7a3a"))
+	_sprite(zx + 3.05, 0.0, -3.45, 1.50, "potted_plant")
 	# fluorescent ceiling strip
 	_box(Vector3(4.6, 0.10, 0.38), Vector3(zx, ROOM_H - 0.28, -1.9), _mat(Color("#f4fae8"), 0.4, Color("#eef8dc"), 1.4), false)
 	_halo_fx(Vector3(zx, ROOM_H - 0.40, -1.9), Vector2(5.0, 1.5), Color("#f0fadc"), 0.16, "pulse", 1.0, 0.2)
 	_omni(Vector3(zx, 5.2, -1.2), Color("#f0f6e4"), 1.6, 15.0, 1.15)
 	_floor_glow(Vector3(zx, 0, -1.9), Vector2(11.0, 7.0), Color(1.0, 0.98, 0.82, 0.16))
+	_motes(zx, 6, -3.0, 3.0, 2.2, 4.8, -2.5, 0.5, Color("#f2f8e8"), 0.26, 0.10)
 
 # ---------------------------------------------------------------- zones 390 / 450: the sprayed field (morning / dusk)
 func _build_field(zx: float, dusk: bool) -> void:
@@ -2401,9 +2547,12 @@ func _build_field(zx: float, dusk: bool) -> void:
 		_cloud(zx - 12.0, 12.5, -22.0, 5.0, Color("#f4efec"))
 		_cloud(zx + 2.0, 14.4, -22.4, 6.2, Color("#f8f4f0"))
 		_cloud(zx + 13.0, 12.4, -22.2, 4.6, Color("#eef0ee"))
-	# trees along the hills
-	for tt in [[-14.0, -12.0, 4.0], [-10.5, -11.6, 3.6], [8.0, -12.0, 4.2], [11.5, -11.4, 3.8], [15.0, -12.2, 4.4]]:
-		_tree(zx + float(tt[0]), float(tt[1]), float(tt[2]), Color("#4a3a2a") if not dusk else Color("#2e2a34"), Color("#4e7a40") if not dusk else Color("#33523c"))
+	# painted trees along the hills (proplib sprites, tinted at dusk)
+	var ftl := [["oak", -14.0, -12.2, 5.4], ["birch", -10.5, -11.8, 5.0], ["maple", -7.0, -12.2, 5.6], ["willow", 7.8, -12.0, 5.2], ["oak", 11.4, -11.6, 5.6], ["birch", 14.8, -12.2, 5.2]]
+	var tmod := Color(1, 1, 1, 1) if not dusk else Color(0.62, 0.58, 0.66, 1)
+	for i in range(ftl.size()):
+		var ft: Array = ftl[i]
+		_sprite(zx + float(ft[1]), 0.0, float(ft[2]), float(ft[3]), str(ft[0]), i % 2 == 1, null, tmod)
 	# ground
 	_box(Vector3(56.0, 0.06, 46.0), Vector3(zx, -0.03, 6.0), _mat(Color("#6f7f48") if not dusk else Color("#3c442c"), 0.95), false)
 	# crop rows receding into the distance
@@ -2421,8 +2570,12 @@ func _build_field(zx: float, dusk: bool) -> void:
 			_box(Vector3(0.045, sh * (0.8 + 0.15 * float(b)), 0.045), Vector3(sxp + cos(ang) * 0.07, sh * 0.42, szp + sin(ang) * 0.07), _mat(scol if (i + b) % 2 == 0 else scol.lightened(0.12), 0.95), false, Vector3(0.1 * sin(ang), 0, 0.1 * cos(ang)))
 		_box(Vector3(0.06, 0.18, 0.06), Vector3(sxp, sh * 0.86, szp), _mat(Color("#d8c060") if not dusk else Color("#b89a52"), 0.9), false)
 	# a patch of ragwort in the crop (the flowers the spray will hit)
-	for rs in [[-1.55, 0.9, 1.0], [-1.25, 1.4, 0.9], [-1.9, 1.6, 1.05], [-0.95, 1.05, 0.85], [-2.2, 1.1, 0.9], [-1.35, 1.9, 0.95], [-1.75, 2.2, 0.85], [-1.0, 1.7, 0.8]]:
+	for rs in [[-1.55, 0.9, 1.0], [-1.25, 1.4, 0.9], [-1.9, 1.6, 1.05], [-0.95, 1.05, 0.85], [-1.35, 1.9, 0.95], [-1.0, 1.7, 0.8]]:
 		_ragwort(zx + float(rs[0]), 0.0, float(rs[1]), float(rs[2]))
+	_sprite(zx - 2.30, 0.0, 1.35, 1.05, "gorse_bush", false, null, tmod)
+	_sprite(zx - 1.20, 0.0, 2.00, 1.00, "gorse_bush", true, null, tmod)
+	_sprite(zx - 2.85, 0.0, 0.60, 0.92, "gorse_bush", true, null, tmod)
+	_sprite(zx - 1.85, 0.0, 2.25, 0.40, "weeds_dandelions", false, null, tmod)
 	# ---- the sprayer cart: timber chassis, copper tank, boom, wheels
 	var rig_x := zx + 1.85
 	var wood := _mat(Color("#6b4a30") if not dusk else Color("#4a3424"), 0.9)
@@ -2466,6 +2619,7 @@ func _build_field(zx: float, dusk: bool) -> void:
 	_box(Vector3(3.9, 0.28, 3.4), Vector3(zx - 10.0, 2.85, -9.6), _mat(Color("#5a4030") if not dusk else Color("#302a32"), 0.95), true)
 	_fence(zx, -9.0, -4.6, -4.2, 0.95, Color("#7a6a4a") if not dusk else Color("#3a3440"), 2.0)
 	_fence(zx, 5.0, 9.0, -4.2, 0.95, Color("#7a6a4a") if not dusk else Color("#3a3440"), 2.0)
+	_motes(zx, 12, -3.0, 3.0, 0.9, 4.2, -1.5, 2.2, Color("#fff8e0") if not dusk else Color("#ffd8b0"), 0.32 if not dusk else 0.36, 0.12)
 	# light: morning warm low sun vs dusk orange glow + cool sky fill
 	if dusk:
 		_omni(Vector3(zx - 6.0, 3.2, -14.0), Color("#ff9a50"), 1.7, 34.0, 0.95)
@@ -2512,10 +2666,8 @@ func _build_zone_420() -> void:
 	_ragwort(zx + 2.36, 2.85, ROOM_ZB + 0.18, 0.34)
 	_halo_fx(Vector3(zx + 2.35, 3.75, ROOM_ZB + 0.22), Vector2(2.4, 2.4), Color("#f2f2b0"), 0.16, "pulse", 0.8, 0.4)
 	# grain sacks stacked on the floor (left corner + under the window)
-	for s in [[-3.55, 0.50, 0.0, 0.95], [-2.75, 0.48, 0.15, 0.9], [-3.15, 1.38, 0.05, 0.9], [2.55, 0.50, 0.05, 1.0], [3.2, 0.48, -0.15, 0.9]]:
-		_box(Vector3(0.98, 0.92, 0.84), Vector3(zx + float(s[0]), float(s[1]), -3.55 + float(s[2])), _mat(Color("#c9b48a"), 0.95), true)
-		_box(Vector3(0.42, 0.04, 0.02), Vector3(zx + float(s[0]), float(s[1]) + 0.22, -3.10 + float(s[2])), _mat(Color("#7a5a34"), 0.9), false)
-	_box(Vector3(0.9, 0.86, 0.8), Vector3(zx - 3.15, 2.22, -3.5), _mat(Color("#bfa87a"), 0.95), true)
+	_sprite(zx - 3.25, 0.0, -3.30, 1.32, "feed_sacks")
+	_sprite(zx + 2.85, 0.0, -3.30, 1.14, "feed_sacks", true)
 	# the long shop counter
 	_counter(zx - 0.7, -2.45, 5.6, 1.35, 1.2, Color("#7a5a3c"), Color("#cbb894"))
 	# goods on the counter: big jar, board, scale, cheese, jars, lantern, string roll
@@ -2532,7 +2684,7 @@ func _build_zone_420() -> void:
 	_halo_fx(Vector3(zx + 1.75, 1.53, -2.5), Vector2(1.4, 1.4), Color("#ffd88a"), 0.2, "pulse", 1.4, 0.6)
 	_cyl_p(self, 0.14, 0.14, 0.10, Vector3(zx + 1.35, 1.29, -2.2), _mat(Color("#e8dcc0"), 0.8), Vector3.ZERO, false, 14)
 	# barrels + crate + broom near the left shelf
-	_barrel(zx - 4.45, -2.25, 0.9, Color("#7a5a3a"))
+	_sprite(zx - 4.35, 0.0, -2.25, 1.55, "barrels_stacked")
 	_box(Vector3(0.9, 0.6, 0.7), Vector3(zx - 2.35, 0.30, -1.55), _mat(Color("#9a7a4a"), 0.9), true)
 	_box(Vector3(0.72, 0.24, 0.02), Vector3(zx - 2.35, 0.42, -1.19), _mat(Color("#e8dec0"), 0.9), false)
 	_cyl_p(self, 0.025, 0.03, 1.35, Vector3(zx + 4.72, 0.68, -1.7), _mat(Color("#8a6a44"), 0.9), Vector3(0, 0, 0.16), false, 8)
@@ -2549,10 +2701,11 @@ func _build_zone_420() -> void:
 			_sphere_p(self, 0.11, Vector3(zx + hx, 4.60 - float(k) * 0.20, -2.5), _mat(Color("#c98a3a") if hx < 3.0 else Color("#e8dcc0"), 0.9), Vector3(1.0, 0.85, 1.0), false)
 	# entrance mat + potted plant by the counter end
 	_box(Vector3(2.2, 0.03, 1.1), Vector3(zx + 2.2, 0.015, -1.2), _mat(Color("#6a4a30"), 0.95), false)
-	_pot_plant(zx - 4.45, 0.0, -0.95, 0.95, Color("#4f7a3a"))
+	_sprite(zx - 4.45, 0.0, -0.95, 1.48, "potted_plant")
 	# warm light
 	_lamp_ceiling(zx, zx - 2.6, -1.7, Color("#ffd8a0"), 0.28)
 	_lamp_ceiling(zx, zx + 2.4, -1.9, Color("#ffd8a0"), 0.28)
 	_omni(Vector3(zx - 0.4, 5.0, -1.5), Color("#ffdcae"), 1.5, 15.0, 1.15)
 	_floor_glow(Vector3(zx, 0, -1.6), Vector2(13.0, 8.0), Color(1.0, 0.80, 0.52, 0.18))
 	_floor_glow(Vector3(zx + 2.35, 0, -3.0), Vector2(3.4, 3.6), Color(0.80, 0.94, 0.50, 0.16))
+	_motes(zx, 7, -3.0, 3.0, 1.8, 4.6, -2.5, 0.6, Color("#ffe4b8"), 0.30, 0.10)

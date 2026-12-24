@@ -737,25 +737,22 @@ func _build_zone_300() -> void:
 	_sprite(zx + 2.60, 0.0, 1.10, 0.40, "weeds_dandelions", true)
 	for fi in 22:
 		_flower_dot(zx - 9.0 + float(fi) * 0.82 + 0.3 * float(fi % 3), 0.0, -2.0 + 0.36 * float(fi % 7), [Color("#f4f0e0"), Color("#e8d0e0"), Color("#e04438")][fi % 3], 0.8)
-	# ---- ragwort: TWO generations (the first vanishes at 51.55 s, the second takes over for the ending)
+	# ---- ragwort field: TWO generations of painted gorse bushes (the first vanishes at 51.55 s, the second takes over for the ending)
 	var g1 := Node3D.new()
 	add_child(g1)
-	for i in range(150):
-		var gx := -13.0 + fmod(float(i) * 5.17, 26.0)
-		var gz := -3.6 + fmod(float(i) * 3.71, 9.2)
-		var sc := 0.8 + 0.45 * absf(sin(float(i) * 1.13))
-		_ragwort(zx + gx, 0.0, gz, sc, g1)
+	for i in range(34):
+		var gx := -6.4 + fmod(float(i) * 2.31 + 0.4, 12.8)
+		var gz := -3.3 + fmod(float(i) * 1.37 + 0.2, 3.55)
+		var gh := 0.78 + 0.38 * absf(sin(float(i) * 1.13 + 0.4))
+		_sprite(zx + gx, 0.0, gz, gh, "gorse_bush", i % 2 == 0, g1)
 	_fx_node(g1, 0.0, 51.55)
-	# second generation (51.55 s -> end): fewer behind, rich around the camera axis and the hero spot
 	var g2 := Node3D.new()
 	add_child(g2)
-	for i in range(70):
-		var gx2 := -4.6 + fmod(float(i) * 3.17, 9.2)
-		var gz2 := -3.4 + fmod(float(i) * 2.61, 6.4)
-		var sc2 := 0.85 + 0.4 * absf(sin(float(i) * 1.7))
-		_ragwort(zx + gx2, 0.0, gz2, sc2, g2)
-	for s in [[-1.6, 1.5, 1.5], [1.1, 1.6, 1.6], [2.4, 1.2, 1.3], [-2.6, 1.0, 1.2], [0.4, 0.5, 1.2]]:
-		_ragwort(zx + float(s[0]), 0.0, float(s[1]), float(s[2]), g2)
+	for i in range(26):
+		var gx2 := -5.2 + fmod(float(i) * 1.93 + 0.9, 10.6)
+		var gz2 := -3.1 + fmod(float(i) * 1.19 + 0.5, 3.4)
+		var gh2 := 0.82 + 0.36 * absf(sin(float(i) * 1.71 + 1.1))
+		_sprite(zx + gx2, 0.0, gz2, gh2, "gorse_bush", i % 2 == 1, g2)
 	_fx_node(g2, 51.55, 999.0)
 	# trousers left behind in the grass after the farmer runs off (49.9 - 51.7 s)
 	var tr_left := _folded_trousers(zx - 0.35, 0.02, 2.1, 0.78, 0.35)
@@ -776,7 +773,7 @@ func _build_zone_300() -> void:
 	# cows grazing in the middle distance
 	_cow_3d(zx - 4.4, -1.4, 0.5)
 	_cow_3d(zx + 5.2, -2.2, 0.2)
-	_cow_3d(zx + 1.2, -3.0, -0.3)
+	_cow_3d(zx + 4.3, -4.4, -0.3)
 	_cow_3d(zx + 8.6, -4.6, 0.8)
 	# low warm sun + haze
 	_omni(Vector3(zx - 4.0, 8.0, -12.0), Color("#ffd8a8"), 2.0, 34.0, 0.9)
@@ -1023,12 +1020,13 @@ func _build_field(zx: float, dusk: bool) -> void:
 			_box(Vector3(0.045, sh * (0.8 + 0.15 * float(b)), 0.045), Vector3(sxp + cos(ang) * 0.07, sh * 0.42, szp + sin(ang) * 0.07), _mat(scol if (i + b) % 2 == 0 else scol.lightened(0.12), 0.95), false, Vector3(0.1 * sin(ang), 0, 0.1 * cos(ang)))
 		_box(Vector3(0.06, 0.18, 0.06), Vector3(sxp, sh * 0.86, szp), _mat(Color("#d8c060") if not dusk else Color("#b89a52"), 0.9), false)
 	# a patch of ragwort in the crop (the flowers the spray will hit)
-	for rs in [[-1.55, 0.9, 1.0], [-1.25, 1.4, 0.9], [-1.9, 1.6, 1.05], [-0.95, 1.05, 0.85], [-1.35, 1.9, 0.95], [-1.0, 1.7, 0.8]]:
-		_ragwort(zx + float(rs[0]), 0.0, float(rs[1]), float(rs[2]))
 	_sprite(zx - 2.30, 0.0, 1.35, 1.05, "gorse_bush", false, null, tmod)
 	_sprite(zx - 1.20, 0.0, 2.00, 1.00, "gorse_bush", true, null, tmod)
 	_sprite(zx - 2.85, 0.0, 0.60, 0.92, "gorse_bush", true, null, tmod)
+	_sprite(zx - 1.00, 0.0, 1.05, 0.90, "gorse_bush", false, null, tmod)
+	_sprite(zx - 1.95, 0.0, 0.45, 0.98, "gorse_bush", false, null, tmod)
 	_sprite(zx - 1.85, 0.0, 2.25, 0.40, "weeds_dandelions", false, null, tmod)
+	_sprite(zx - 0.60, 0.0, 1.55, 0.38, "weeds_dandelions", true, null, tmod)
 	# ---- the sprayer cart: timber chassis, copper tank, boom, wheels
 	var rig_x := zx + 1.85
 	var wood := _mat(Color("#6b4a30") if not dusk else Color("#4a3424"), 0.9)
@@ -1064,8 +1062,8 @@ func _build_field(zx: float, dusk: bool) -> void:
 	_box_p(rack, Vector3(0.10, 2.7, 0.10), Vector3(zx + 0.05, 1.35, -0.95), _mat(Color("#6b4a33"), 0.9), true)
 	_box_p(rack, Vector3(1.38, 0.08, 0.08), Vector3(zx - 0.60, 2.66, -0.95), _mat(Color("#6b4a33"), 0.9), false)
 	var tr_rack := _trousers_3d(zx - 0.65, 2.60, -0.88, 0.95)
-	rack.add_child(tr_rack)
 	_fx_node(rack, 36.45, 37.65)
+	_fx_node(tr_rack, 36.45, 37.65)
 	_puffs([[zx - 0.65, 2.05, -0.80, 1.5, 1.6], [zx - 0.65, 2.65, -0.80, 1.35, 1.45], [zx - 0.65, 3.20, -0.80, 1.1, 1.2]], Color("#ffffff") if not dusk else Color("#ffe8cc"), 0.55, 36.45, 37.65)
 	# small farmhouse + fence at the edges
 	_box(Vector3(3.4, 2.7, 3.0), Vector3(zx - 10.0, 1.35, -9.6), _mat(Color("#c9b490") if not dusk else Color("#5a4a4a"), 0.95), true)

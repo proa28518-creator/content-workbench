@@ -80,6 +80,8 @@ jobs:
         if: always()
         with:
           name: inked-${{ inputs.out_name }}
-          path: inked-short/out/
+          path: |
+            inked-short/out/
+            inked-short/tests/out/
           retention-days: 7
           compression-level: 0

@@ -55,7 +55,7 @@ struct Flames {
 // ================================================================ 1 houseBoom (1.85)
 std::shared_ptr<World> houseBoom() {
   auto w = parlour();
-  auto gus = addActor(*w, "gus", {-0.30, 0, 0.05}, PI + 0.2, 0.5);
+  auto gus = addActor(*w, "gus", {0.05, 0, 0.05}, PI + 0.2, 0.5);
   auto tr = trousersNode(0.66, 0.96, false, false, 0.0);
   tr->pos = {0.72, 1.03, -0.47}; tr->rot = euler(-0.08, -0.15, 0.06); w->add(tr);
   const double hit = 0.52;
@@ -81,8 +81,8 @@ std::shared_ptr<World> houseBoom() {
   });
   w->camera = [=](double t, Camera& c) {
     double k = kickAt(t, hit, 5.5);
-    c.pos = vec3{0.42, 1.42, 3.25} + vec3(std::sin(t * 61) * 0.075 * k, std::sin(t * 83 + 0.6) * 0.06 * k, 0.04 * k * std::sin(t * 47));
-    c.lookAt(vec3{0.48, 1.32, -0.6} + vec3(std::sin(t * 53) * 0.05 * k, std::sin(t * 47 + 1.0) * 0.04 * k, 0), 0.035 * k * std::sin(t * 44));
+    c.pos = vec3{0.15, 1.42, 3.25} + vec3(std::sin(t * 61) * 0.075 * k, std::sin(t * 83 + 0.6) * 0.06 * k, 0.04 * k * std::sin(t * 47));
+    c.lookAt(vec3{0.15, 1.32, -0.6} + vec3(std::sin(t * 53) * 0.05 * k, std::sin(t * 47 + 1.0) * 0.04 * k, 0), 0.035 * k * std::sin(t * 44));
     c.fov = 60 - 2.0 * smoothstep(0, 1.8, t);
   };
   return w;
@@ -113,15 +113,18 @@ std::shared_ptr<World> windowToss() {
     q.lamps.push_back({{-0.4, 2.2, 0.6}, hex("#ffc47a"), 1.4, 8});
     q.lamps.push_back({{1.65, 1.75, -1.9}, hex("#dce8ff"), 1.2, 6});
   });
-  w->camera = cameraPath({{.t = 0, .p = {0.05, 1.50, 3.20}, .look = vec3{0.88, 1.48, -1.55}, .fov = 58, .creep = 0.22}});
+  w->camera = cameraPath({
+    {.t = 0, .p = {0.05, 1.50, 3.20}, .look = vec3{0.45, 1.45, -1.0}, .fov = 58, .creep = 0.22},
+    {.t = 1.0, .p = {0.5, 1.6, 2.6}, .look = vec3{1.2, 1.7, -2.3}, .fov = 52, .move = 1.0, .ease = "soft"}
+  });
   return w;
 }
 
 // ================================================================ 3 secondPair (1.50)
 std::shared_ptr<World> secondPair() {
   auto w = parlour();
-  auto gus = addActor(*w, "gus", {-0.10, 0, -0.55}, PI + 0.15, 0.55);
-  auto max = addActor(*w, "max", {0.55, 0, -0.85}, PI + 0.35, 0.45);
+  auto gus = addActor(*w, "gus", {-0.40, 0, -0.55}, PI + 0.15, 0.55);
+  auto max = addActor(*w, "max", {0.30, 0, -0.85}, PI - 0.15, 0.45);
   w->add(box({0.06, 0.06, 0.12}, {-1.45, 1.98, -2.43}, surf("#5c3f28")));
   auto tr = trousersNode(0.60, 0.90, false, false, 0.0); tr->pos = {-1.45, 1.50, -2.39}; tr->rot = euler(0, 0.06, -0.03); w->add(tr);
   const double hit = 0.95;
@@ -132,7 +135,7 @@ std::shared_ptr<World> secondPair() {
   gus->blink({0.3, 1.25}); gus->live(*w);
   max->key({.t = 0, .dur = 0, .face = "deadpan", .pose = "hipsHands", .yaw = -0.4})
      .key({.t = hit + 0.05, .dur = 0.08, .face = "shock", .pop = 0.7})
-     .key({.t = hit + 0.14, .dur = 0.16, .face = "surprised", .pose = "point", .yaw = -0.55});
+     .key({.t = hit + 0.14, .dur = 0.16, .face = "surprised", .pose = "point", .yaw = -0.4});
   max->blink({0.5, 1.3}); max->live(*w);
   Fireball fb; fb.init(*w, {-1.45, 1.40, -2.35}, 5);
   Flames fl; fl.init(*w, {-1.45, 1.02, -2.38}, 9, 1.1);
@@ -147,7 +150,7 @@ std::shared_ptr<World> secondPair() {
     q.lamps.push_back({{-0.5, 2.2, 0.5}, hex("#ffc47a"), 1.4, 8});
     q.lamps.push_back({{-1.45, 1.55, -2.1}, hex("#ffb050"), 1.5 + 4.0 * f, 6});
   });
-  w->camera = cameraPath({{.t = 0, .p = {0.15, 1.48, 2.95}, .look = vec3{-0.55, 1.45, -1.2}, .fov = 55, .creep = 0.16}});
+  w->camera = cameraPath({{.t = 0, .p = {-0.05, 1.48, 3.05}, .look = vec3{-0.05, 1.45, -1.1}, .fov = 55, .creep = 0.16}});
   return w;
 }
 
@@ -222,9 +225,10 @@ std::shared_ptr<World> pattingFire() {
 // ================================================================ 6 lineSmoke (2.90)
 std::shared_ptr<World> lineSmoke() {
   auto w = yard();
-  auto ivy = addActor(*w, "ivy", {1.15, 0, -0.2}, PI + 0.35, 0.5);
+  auto ivy = addActor(*w, "ivy", {0.55, 0, -0.2}, PI + 0.35, 0.5);
   auto tr = trousersNode(0.68, 1.00, false, false, 0.0); tr->pos = {-0.25, 1.62, -0.82}; w->add(tr);
-  for (double dx : {-0.26, 0.26}) w->add(box({0.035, 0.12, 0.045}, {-0.25 + dx, 2.13, -0.82}, surf("#8a6844")));
+  // clothespins holding the trousers on the line
+  for (double dx : {-0.26, 0.26}) w->add(box({0.025, 0.09, 0.035}, {-0.25 + dx, 2.10, -0.82}, surf("#8a6844")));
   ivy->key({.t = 0, .dur = 0, .face = "content", .pose = "handOnHip", .yaw = -0.4})
      .key({.t = 1.15, .dur = 0.2, .face = "suspicious", .pose = "handOnHip", .yaw = -0.5, .tilt = 4})
      .key({.t = 1.75, .dur = 0.14, .face = "surprised", .pop = 0.5})
@@ -240,8 +244,8 @@ std::shared_ptr<World> lineSmoke() {
     fl.show(t, t < 2.08 ? 0.0 : clamp((t - 2.08) / 0.35) * 0.95);
   });
   w->camera = cameraPath({
-    {.t = 0, .p = {0.85, 1.48, 3.15}, .look = vec3{0.25, 1.45, -0.1}, .fov = 54},
-    {.t = 2.35, .p = {0.12, 1.42, 2.05}, .look = vec3{-0.22, 1.55, -0.82}, .fov = 46, .move = 2.35, .ease = "soft"}
+    {.t = 0, .p = {0.45, 1.48, 3.15}, .look = vec3{0.15, 1.45, -0.1}, .fov = 54},
+    {.t = 2.35, .p = {-0.08, 1.42, 2.05}, .look = vec3{-0.22, 1.55, -0.82}, .fov = 46, .move = 2.35, .ease = "soft"}
   });
   return w;
 }
@@ -308,9 +312,9 @@ std::shared_ptr<World> innocentFlower() {
 std::shared_ptr<World> cowSick() {
   auto w = dairy();
   vec3 hc{-1.42, 1.32, -1.42};
-  Mat sw = surf("#ffe37a", {.rough = 0.6, .emit = 1.8});
+  Mat sw = surf("#ffe37a", {.rough = 0.9, .emit = 0.6});
   std::vector<N> stars;
-  for (int i = 0; i < 3; i++) { auto s = mesh(sphereGeo(0.035, 8, 6), sw, hc); w->add(s); stars.push_back(s); }
+  for (int i = 0; i < 3; i++) { auto s = mesh(sphereGeo(0.02, 6, 4), sw, hc); w->add(s); stars.push_back(s); }
   w->lateTick([=](double t, World& q) {
     (void)q;
     for (int i = 0; i < 3; i++) {
@@ -363,7 +367,7 @@ std::shared_ptr<World> farmersCrazy() {
 // ================================================================ 13 milkChurns (1.65)
 std::shared_ptr<World> milkChurns() {
   auto w = dairy();
-  auto ivy = addActor(*w, "ivy", {0.38, 0, -0.95}, PI + 0.22, 0.4);
+  auto ivy = addActor(*w, "ivy", {0.62, 0, -0.95}, PI + 0.22, 0.4);
   ivy->key({.t = 0, .dur = 0, .face = "sad", .pose = "relaxed", .yaw = 0.35, .tilt = 4})
      .key({.t = 0.7, .dur = 0.18, .face = "nervous", .pose = "slump", .yaw = 0.42, .tilt = -4})
      .key({.t = 1.2, .dur = 0.16, .face = "sad", .pose = "relaxed", .yaw = 0.3, .tilt = 2});
@@ -392,8 +396,8 @@ std::shared_ptr<World> govOffice() {
      .key({.t = 1.65, .dur = 0.18, .face = "suspicious", .tilt = -4});
   max->blink({0.65, 1.4}); max->live(*w);
   w->camera = cameraPath({
-    {.t = 0, .p = {0.05, 1.52, 3.65}, .look = vec3{0.0, 1.35, -1.5}, .fov = 58},
-    {.t = 2.05, .p = {0.03, 1.45, 3.15}, .look = vec3{0.0, 1.38, -1.7}, .fov = 53, .move = 2.05, .ease = "soft"}
+    {.t = 0, .p = {-0.05, 1.60, 3.70}, .look = vec3{-0.2, 1.95, -1.6}, .fov = 56},
+    {.t = 2.05, .p = {-0.03, 1.55, 3.20}, .look = vec3{-0.2, 2.0, -1.8}, .fov = 53, .move = 2.05, .ease = "soft"}
   });
   return w;
 }
@@ -469,7 +473,7 @@ std::shared_ptr<World> sprayShot(const std::string& mode, double dur) {
      .key({.t = dur * 0.45, .dur = 0.18, .face = day ? "grin" : "tired", .yaw = 0.55, .lean = 8})
      .key({.t = dur * 0.8, .dur = 0.18, .face = day ? "happy" : "tired", .yaw = 0.35, .lean = 4});
   leo->blink({dur * 0.3, dur * 0.75}); leo->live(*w);
-  Droplets mist; mist.init(*w, 80, {0.98, 0.16, 0.05}, {2.40, 1.12, 0.80}, 1.8, 0.028, day ? "#dceeff" : "#ffe6cc", 0.72, false, day ? 71 : 73);
+  Droplets mist; mist.init(*w, 60, {0.98, 0.16, 0.05}, {2.40, 1.12, 0.80}, 1.4, 0.018, day ? "#cfdff0" : "#f0d9b0", 0.45, false, day ? 71 : 73);
   w->lateTick([=](double t, World& q) { (void)q; mist.show(t); });
   w->camera = [=](double t, Camera& c) {
     double u = t / dur;
@@ -517,7 +521,7 @@ std::shared_ptr<World> mistTrousers() {
 std::shared_ptr<World> evaporate() {
   auto w = yard();
   auto tr = trousersNode(0.72, 1.08, false, false, 0.0); tr->pos = {-0.10, 1.62, -0.84}; w->add(tr);
-  Droplets steam; steam.init(*w, 40, {-0.46, 1.25, -0.95}, {0.26, 1.95, -0.75}, 0.65, 0.085, "#f2f6fa", 0.42, true, 93, true);
+  Droplets steam; steam.init(*w, 24, {-0.46, 1.25, -0.95}, {0.26, 1.95, -0.75}, 0.45, 0.045, "#d9e2ec", 0.28, true, 93, true);
   Droplets glint; glint.init(*w, 26, {-0.42, 1.22, -0.92}, {0.22, 1.95, -0.80}, 1.1, 0.016, "#ffffff", 0.9, false, 95);
   w->lateTick([=](double t, World& q) {
     (void)q;
@@ -590,7 +594,7 @@ std::shared_ptr<World> oxygenStove() {
     c.clear();
     c.fillStyle("#dff2ff"); c.beginPath(); c.arc(32, 32, 26, 0, 2 * PI); c.fill();
     c.strokeStyle("#2c78c8"); c.lineWidth(5); c.stroke();
-    c.fillStyle("#123d74"); c.textAlign("center"); c.textBaseline("middle"); c.font("Anton-Regular", 30); c.fillText("O2", 32, 34);
+    c.fillStyle("#123d74"); c.textAlign("center"); c.textBaseline("middle"); c.font("Anton-Regular", 44); c.fillText("O2", 32, 34);
   });
   std::vector<N> bub;
   for (int i = 0; i < 6; i++) {
@@ -651,15 +655,15 @@ std::shared_ptr<World> sulphurTrousers() {
 // ================================================================ 26 heatKnock (2.20)
 std::shared_ptr<World> heatKnock() {
   auto w = parlour();
-  w->add(box({0.07, 0.07, 0.13}, {-1.30, 2.02, -2.42}, surf("#5c3f28")));
-  auto tr = trousersNode(0.62, 0.94, false, false, 0.0); tr->pos = {-1.30, 1.55, -2.37}; w->add(tr);
+  // trousers hanging on a chair in front of the stove (not a framed picture)
+  auto tr = trousersNode(0.62, 0.94, false, false, 0.0); tr->pos = {-1.05, 1.40, -1.95}; tr->rot = euler(0, 0.08, 0.05); w->add(tr);
   auto gus = walker(*w, "gus", {0.55, 0, -1.10}, {-2.15, 0, -1.05}, 1.8, WalkOpt{.start = 0.05, .face = "tired", .pose = "relaxed"});
   gus->blink({0.4, 1.7});
   const double bump = 1.08;
   gus->key({.t = bump, .dur = 0.1, .face = "surprised", .pop = 0.5});
   Flames fl; fl.init(*w, {-2.45, 0.30, -1.12}, 9, 0.8);
   Droplets heat; heat.init(*w, 10, {-2.62, 0.85, -1.55}, {-2.28, 1.15, -1.35}, 0.5, 0.07, "#ffcf9a", 0.35, true, 101, true);
-  Droplets embers; embers.init(*w, 14, {-1.46, 1.05, -2.42}, {-1.16, 1.45, -2.34}, 0.55, 0.018, "#ffd24a", 0.95, true, 103);
+  Droplets embers; embers.init(*w, 14, {-1.20, 1.05, -2.0}, {-0.95, 1.45, -1.95}, 0.55, 0.018, "#ffd24a", 0.95, true, 103);
   w->lateTick([=](double t, World& q) {
     (void)q;
     fl.show(t, 0.8 + 0.15 * std::sin(t * 15.0));
@@ -686,9 +690,9 @@ std::shared_ptr<World> heatKnock() {
 // ================================================================ 27 boom (0.90)
 std::shared_ptr<World> boom() {
   auto w = parlour();
-  auto tr = trousersNode(0.62, 0.94, false, false, 0.0); tr->pos = {-1.30, 1.55, -2.37}; w->add(tr);
+  auto tr = trousersNode(0.62, 0.94, false, false, 0.0); tr->pos = {-1.05, 1.40, -1.95}; w->add(tr);
   blown(*w, "gus", {-0.62, 0, -1.05}, 0.16, {0.95, 0, -0.3}, 1.25, BlownOpt{.how = "cartwheel", .face = "content", .pose = "relaxed"});
-  Fireball fb; fb.init(*w, {-1.30, 1.50, -2.3}, 21);
+  Fireball fb; fb.init(*w, {-1.05, 1.40, -1.9}, 21);
   Fireball fb2; fb2.init(*w, {-1.02, 1.0, -1.9}, 23);
   const double hit = 0.16;
   w->tick([=](double t, World& q) {
@@ -701,8 +705,10 @@ std::shared_ptr<World> boom() {
   });
   w->camera = [=](double t, Camera& c) {
     double k = kickAt(t, hit, 4.0);
-    c.pos = vec3{0.55, 1.42, 3.35} + vec3(std::sin(t * 67) * 0.11 * k, std::sin(t * 89 + 0.4) * 0.09 * k, 0.05 * k * std::sin(t * 51));
-    c.lookAt(vec3{-0.95, 1.28, -1.7} + vec3(std::sin(t * 59) * 0.07 * k, std::sin(t * 47 + 1) * 0.06 * k, 0), 0.055 * k * std::sin(t * 41));
+    // follow gus as he is blown to the right
+    double gx = lerp(-0.62, 0.6, clamp(t / 0.9, 0.0, 1.0));
+    c.pos = vec3{gx + 0.3, 1.42, 3.35} + vec3(std::sin(t * 67) * 0.11 * k, std::sin(t * 89 + 0.4) * 0.09 * k, 0.05 * k * std::sin(t * 51));
+    c.lookAt(vec3{gx, 1.0, -1.5} + vec3(std::sin(t * 59) * 0.07 * k, std::sin(t * 47 + 1) * 0.06 * k, 0), 0.055 * k * std::sin(t * 41));
     c.fov = 53 + 5 * k;
   };
   return w;
@@ -805,6 +811,14 @@ std::shared_ptr<World> shelfEmpty() {
   w->add(bar({-3.22, 2.82, -2.72}, {-2.55, 2.10, -2.60}, 0.004, webM, true));
   w->add(bar({-1.63, 2.82, -2.72}, {-2.42, 2.82, -2.70}, 0.004, webM, true));
   w->add(bar({-1.63, 2.82, -2.72}, {-2.30, 2.25, -2.60}, 0.004, webM, true));
+  // big red X over empty shelf to show pesticide is gone
+  Tex xMark = tex(256, 256, [](Canvas& c) {
+    c.clear();
+    c.strokeStyle("#b63a2e"); c.lineWidth(14);
+    c.beginPath(); c.moveTo(40, 40); c.lineTo(216, 216); c.stroke();
+    c.beginPath(); c.moveTo(216, 40); c.lineTo(40, 216); c.stroke();
+  });
+  w->add(decal(xMark, 0.5, 0.5, {-2.35, 1.65, -2.72}));
   Droplets dust; dust.init(*w, 26, {-3.1, 0.95, -2.85}, {-1.6, 2.75, -2.35}, 0.16, 0.014, "#fff0c8", 0.65, true, 107);
   w->lateTick([=](double t, World& q) { (void)q; dust.show(t); });
   w->camera = cameraPath({

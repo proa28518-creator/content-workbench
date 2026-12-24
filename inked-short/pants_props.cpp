@@ -630,8 +630,8 @@ std::shared_ptr<World> office(bool emptyShelf) {
     c.strokeStyle("#d8b45a"); c.lineWidth(6); c.strokeRect(8, 8, 624, 124);
     c.fillStyle("#f0d27a"); c.textAlign("center"); c.textBaseline("middle"); c.font("Anton-Regular", 66); c.fillText("DEPT. OF AGRICULTURE", 320, 74);
   });
-  set->add(box({2.9, 0.62, 0.07}, {-0.9, 2.72, -2.93}, green));
-  set->add(decal(signT, 2.74, 0.56, {-0.9, 2.72, -2.88}));
+  set->add(box({2.9, 0.62, 0.07}, {-0.3, 2.72, -2.93}, green));
+  set->add(decal(signT, 2.74, 0.56, {-0.3, 2.72, -2.88}));
   // window on the right of the back wall (painted view)
   Tex view = tex(256, 256, [](Canvas& c) {
     auto g = c.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, "#4f8fe0"); g.addColorStop(0.65, "#a8d4f4"); g.addColorStop(1, "#e8f2d8"); c.fillStyle(Paint(g)); c.fillRect(0, 0, 256, 256);

@@ -270,7 +270,7 @@ std::shared_ptr<World> sunCurse() {
   auto gus = addActor(*w, "gus", {-0.62, 0, 0.18}, PI + 0.15, 0.4);
   auto max = addActor(*w, "max", {0.55, 0, 0.10}, PI - 0.15, 0.4);
   gus->key({.t = 0, .dur = 0, .face = "suspicious", .pose = "relaxed", .gaze = vec2{0.1, -0.8}, .yaw = 0.2, .tilt = 4, .handL = vec2{-46, -58}})
-     .key({.t = 1.15, .dur = 0.2, .face = "worried", .pose = "hipsHands", .gaze = vec2{0.2, -0.3}, .yaw = 0.3, .tilt = -3})
+     .key({.t = 1.15, .dur = 0.2, .face = "nervous", .pose = "hipsHands", .gaze = vec2{0.2, -0.3}, .yaw = 0.3, .tilt = -3})
      .key({.t = 1.9, .dur = 0.18, .face = "nervous", .pose = "pockets", .gaze = vec2{0, -0.5}, .yaw = -0.1});
   gus->blink({0.6, 1.85}); gus->live(*w);
   max->key({.t = 0, .dur = 0, .face = "deadpan", .pose = "relaxed", .gaze = vec2{-0.1, -0.8}, .yaw = -0.2, .tilt = -4, .handR = vec2{48, -56}})
@@ -365,7 +365,7 @@ std::shared_ptr<World> milkChurns() {
   auto w = dairy();
   auto ivy = addActor(*w, "ivy", {0.38, 0, -0.95}, PI + 0.22, 0.4);
   ivy->key({.t = 0, .dur = 0, .face = "sad", .pose = "relaxed", .yaw = 0.35, .tilt = 4})
-     .key({.t = 0.7, .dur = 0.18, .face = "worried", .pose = "slump", .yaw = 0.42, .tilt = -4})
+     .key({.t = 0.7, .dur = 0.18, .face = "nervous", .pose = "slump", .yaw = 0.42, .tilt = -4})
      .key({.t = 1.2, .dur = 0.16, .face = "sad", .pose = "relaxed", .yaw = 0.3, .tilt = 2});
   ivy->blink({0.4, 1.15}); ivy->live(*w);
   w->camera = cameraPath({{.t = 0, .p = {0.98, 1.04, 1.65}, .look = vec3{1.02, 0.82, -2.0}, .fov = 52, .creep = 0.16}});
@@ -383,7 +383,7 @@ std::shared_ptr<World> govOffice() {
      .key({.t = 0.95, .dur = 0.18, .face = "happy", .pose = "relaxed", .yaw = -0.1, .tilt = -4})
      .key({.t = 1.6, .dur = 0.2, .face = "smug", .pose = "shrug", .yaw = 0.12, .tilt = 3, .talk = "off"});
   leo->blink({0.55, 1.45}); leo->live(*w);
-  gus->key({.t = 0, .dur = 0, .face = "worried", .pose = "relaxed", .yaw = 0.25, .tilt = 4})
+  gus->key({.t = 0, .dur = 0, .face = "suspicious", .pose = "relaxed", .yaw = 0.25, .tilt = 4})
      .key({.t = 0.8, .dur = 0.2, .face = "suspicious", .yaw = 0.35})
      .key({.t = 1.5, .dur = 0.2, .face = "suspicious", .pose = "think", .tilt = -3});
   gus->blink({0.5, 1.3}); gus->live(*w);
@@ -782,7 +782,7 @@ std::shared_ptr<World> farmersUnderstand() {
   auto w = field("day", 0.9);
   auto gus = addActor(*w, "gus", {-0.55, 0, 0.25}, PI - 0.22, 0.42);
   auto max = addActor(*w, "max", {0.58, 0, 0.15}, PI + 0.22, 0.42);
-  gus->key({.t = 0, .dur = 0, .face = "worried", .pose = "pockets", .yaw = 0.3, .tilt = 4})
+  gus->key({.t = 0, .dur = 0, .face = "suspicious", .pose = "pockets", .yaw = 0.3, .tilt = 4})
      .key({.t = 0.32, .dur = 0.16, .ease = "back", .face = "relieved", .pose = "relaxed", .yaw = 0.25, .tilt = -3})
      .key({.t = 0.72, .dur = 0.14, .face = "happy", .pose = "shrug", .yaw = 0.35});
   gus->blink({0.2, 0.75}); gus->live(*w);

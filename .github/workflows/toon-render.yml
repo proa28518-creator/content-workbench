@@ -1,0 +1,205 @@
+name: "3D Cartoon Shorts (toon-pants) render — GitHub fleet"
+
+# Renders the 3D Cartoon Shorts film in toon-pants/ with headless Chrome + SwiftShader (three.js WebGL2).
+#   mode=preview : a few key frames (times in seconds) + resolved.json
+#   mode=film    : the whole film split into shards, merged with the voice and encoded to mp4
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'preview | film'
+        default: 'preview'
+        required: true
+      film:
+        description: 'Film file relative to toon-pants/'
+        default: 'scenes/film.js'
+        required: true
+      times:
+        description: 'preview: comma separated times in seconds'
+        default: '0,1,2'
+        required: false
+      quality:
+        description: 'full | preview | auto'
+        default: 'full'
+        required: false
+      captions:
+        description: '1 = draw captions, 0 = no captions'
+        default: '1'
+        required: false
+      q:
+        description: 'JPEG quality'
+        default: '0.86'
+        required: false
+      total_frames:
+        description: 'film: total frames'
+        default: '1829'
+        required: false
+      shards:
+        description: 'film: number of frame shards'
+        default: '20'
+        required: false
+      out_name:
+        description: 'Output name'
+        default: 'toon'
+        required: false
+      voice_wav:
+        description: 'film: audio file relative to repo root (empty = silent)'
+        default: 'toon-pants/audio/voice_mix.wav'
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      per: ${{ steps.m.outputs.per }}
+      total: ${{ steps.m.outputs.total }}
+    steps:
+      - id: m
+        env:
+          TOTAL: ${{ inputs.total_frames }}
+          SHARDS: ${{ inputs.shards }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import os, json, math
+          total = int(os.environ['TOTAL']); shards = min(int(os.environ['SHARDS']), total)
+          per = math.ceil(total / shards)
+          print('matrix=' + json.dumps({'shard': list(range(shards))}))
+          print('per=' + str(per)); print('total=' + str(total))
+          PY
+          cat "$GITHUB_OUTPUT"
+
+  preview:
+    if: ${{ inputs.mode == 'preview' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Render preview frames
+        working-directory: toon-pants
+        env:
+          FILM: ${{ inputs.film }}
+          TIMES: ${{ inputs.times }}
+          QUALITY: ${{ inputs.quality }}
+          CAPTIONS: ${{ inputs.captions }}
+          Q: ${{ inputs.q }}
+          CHROME_BIN: ${{ steps.chrome.outputs.chrome-path }}
+        run: |
+          mkdir -p out/pv
+          S0=$(date +%s)
+          node host/render.mjs --film="$FILM" --times="$TIMES" --out=out/pv --q="$Q" --quality="$QUALITY" --captions="$CAPTIONS" \
+            --resolved=resolved.json --timeout=1200 2>&1 | tee out/render.log || { echo "render failed"; tail -60 out/render.log; exit 1; }
+          echo "seconds: $(( $(date +%s) - S0 ))"
+          ls -la out/pv
+          # brightness report (catch black frames early)
+          python3 - <<'PY'
+          import glob, subprocess, os
+          for f in sorted(glob.glob('out/pv/*.jpg')):
+              out = subprocess.run(['ffmpeg','-v','error','-i',f,'-vf','scale=1:1','-f','rawvideo','-pix_fmt','rgb24','-'], capture_output=True).stdout
+              print(os.path.basename(f), os.path.getsize(f), 'avgRGB', list(out))
+          PY
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pv-${{ inputs.out_name }}
+          path: |
+            toon-pants/out/pv/
+            toon-pants/out/render.log
+          retention-days: 7
+          compression-level: 0
+
+  frames:
+    if: ${{ inputs.mode == 'film' }}
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: browser-actions/setup-chrome@v1
+        id: chrome
+
+      - name: Render frames shard ${{ matrix.shard }}
+        working-directory: toon-pants
+        env:
+          FILM: ${{ inputs.film }}
+          SHARD: ${{ matrix.shard }}
+          PER: ${{ needs.plan.outputs.per }}
+          TOTAL: ${{ needs.plan.outputs.total }}
+          QUALITY: ${{ inputs.quality }}
+          CAPTIONS: ${{ inputs.captions }}
+          Q: ${{ inputs.q }}
+        run: |
+          START=$((SHARD * PER)); END=$((START + PER)); if [ "$END" -gt "$TOTAL" ]; then END=$TOTAL; fi
+          echo "shard $SHARD frames $START..$((END - 1))"
+          mkdir -p out/frames
+          S0=$(date +%s)
+          node host/render.mjs --film="$FILM" --from="$START" --to="$END" --fps=30 --out=out/frames --prefix=f_ --digits=5 \
+            --type=image/jpeg --q="$Q" --quality="$QUALITY" --captions="$CAPTIONS" --timeout=4000 > "out/frames_$SHARD.log" 2>&1 || { tail -50 "out/frames_$SHARD.log"; exit 1; }
+          echo "seconds: $(( $(date +%s) - S0 )) frames: $(ls out/frames/f_*.jpg 2>/dev/null | wc -l) / $((END - START))"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: f-${{ inputs.out_name }}-${{ matrix.shard }}
+          path: |
+            toon-pants/out/frames/f_*.jpg
+            toon-pants/out/frames_${{ matrix.shard }}.log
+          retention-days: 3
+          compression-level: 0
+
+  merge:
+    if: ${{ inputs.mode == 'film' }}
+    needs: [plan, frames]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download frame shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: f-${{ inputs.out_name }}-*
+          path: outdl
+          merge-multiple: true
+
+      - name: Encode film with voice
+        env:
+          TOTAL: ${{ needs.plan.outputs.total }}
+          OUT_NAME: ${{ inputs.out_name }}
+          VOICE: ${{ inputs.voice_wav }}
+          Q: ${{ inputs.q }}
+        run: |
+          mkdir -p out/frames out/sheets out/keys
+          mv outdl/f_*.jpg out/frames/ 2>/dev/null || true
+          echo "frames: $(ls out/frames/f_*.jpg 2>/dev/null | wc -l) / $TOTAL"
+          if [ "$(ls out/frames/f_*.jpg 2>/dev/null | wc -l)" != "$TOTAL" ]; then echo "::error::missing frames"; ls outdl | head; exit 1; fi
+          AUDIO=""
+          if [ -n "$VOICE" ] && [ -f "$VOICE" ]; then AUDIO="-i $VOICE -map 2:a -c:a aac -b:a 192k -shortest"; echo "voice: $VOICE"; else echo "no voice file; silent film"; fi
+          ffmpeg -y -framerate 30 -i out/frames/f_%05d.jpg $AUDIO -map 0:v -c:v libx264 -preset slow -crf 16 -pix_fmt yuv420p -r 30 -movflags +faststart "out/$OUT_NAME.mp4" > out/ffmpeg.log 2>&1 || { tail -30 out/ffmpeg.log; exit 1; }
+          ffprobe -v error -show_entries format=duration,size:stream=codec_name,width,height,r_frame_rate,pix_fmt -of default=nw=1 "out/$OUT_NAME.mp4"
+          # timeline contact sheet (every 1.9 s) and key frames every 60 frames
+          ffmpeg -y -i "out/$OUT_NAME.mp4" -vf "fps=1/1.9,scale=270:480,tile=6x6" -frames:v 1 -q:v 3 out/sheets/timeline.jpg
+          ffmpeg -y -i "out/$OUT_NAME.mp4" -vf "fps=1/3,scale=270:480,tile=5x5" -frames:v 1 -q:v 3 out/sheets/keys.jpg
+          ls -lh out/$OUT_NAME.mp4 out/sheets/
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: film-${{ inputs.out_name }}
+          path: |
+            out/${{ inputs.out_name }}.mp4
+            out/sheets/
+          retention-days: 7
+          compression-level: 0

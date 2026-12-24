@@ -1,0 +1,61 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<title>toon render harness</title>
+<style>html,body{margin:0;background:#111}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<script type="module">
+const log = (...a) => { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(s); fetch('/__log', { method: 'POST', body: s }).catch(() => {}); };
+window.addEventListener('error', e => log('PAGEERR', e.message));
+for (const k of ['error','warn']) { const o = console[k].bind(console); console[k] = (...a) => { o(...a); if (jobDebug) log('CONSOLE.' + k, a.map(String).join(' ').slice(0, 1200)); }; }
+let jobDebug = false;
+window.addEventListener('unhandledrejection', e => log('PAGEREJ', String(e.reason?.stack || e.reason)));
+try {
+  const job = await (await fetch('/__job.json', { cache: 'no-store' })).json();
+  jobDebug = !!job.debug;
+  if (job.debug) { for (const [nm, at] of [['aa', { antialias: true, preserveDrawingBuffer: true, alpha: false }]]) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 128; const g = c.getContext('webgl2', at);
+      if (!g) { log('GLTEST', nm, 'NOCTX'); continue; }
+      g.clearColor(1, 0, 0, 1); g.clear(g.COLOR_BUFFER_BIT); const b = new Uint8Array(4); g.readPixels(64, 64, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b);
+      log('GLTEST', nm, 'clear', [...b].join(','), 'err', g.getError());
+      try { const vs = g.createShader(g.VERTEX_SHADER); g.shaderSource(vs, '#version 300 es\nin vec2 p; void main(){gl_Position=vec4(p,0.,1.);}'); g.compileShader(vs);
+        const fs = g.createShader(g.FRAGMENT_SHADER); g.shaderSource(fs, '#version 300 es\nprecision mediump float; out vec4 o; void main(){o=vec4(0.,1.,0.,1.);}'); g.compileShader(fs);
+        const pr = g.createProgram(); g.attachShader(pr, vs); g.attachShader(pr, fs); g.linkProgram(pr); g.useProgram(pr);
+        const bf = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, bf); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-.5,-.5,.5,-.5,0,.5]), g.STATIC_DRAW);
+        const l = g.getAttribLocation(pr, 'p'); g.enableVertexAttribArray(l); g.vertexAttribPointer(l, 2, g.FLOAT, false, 0, 0);
+        g.viewport(0, 0, 128, 128); g.drawArrays(g.TRIANGLES, 0, 3); const b2 = new Uint8Array(4); g.readPixels(64, 64, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b2);
+        log('GLTRI', nm, [...b2].join(','), 'err', g.getError(), 'link', g.getProgramParameter(pr, g.LINK_STATUS), 'vs', g.getShaderParameter(vs, g.COMPILE_STATUS), 'fs', g.getShaderParameter(fs, g.COMPILE_STATUS), 'log', g.getShaderInfoLog(vs), g.getShaderInfoLog(fs), 'plog', g.getProgramInfoLog(pr)); } catch (e) { log('GLTRIERR', nm, String(e)); }
+    } }
+  const E = await import(job.engine || './engine.js');
+  const canvas = document.createElement('canvas');
+  document.body.appendChild(canvas);
+  const projectBase = new URL(job.projectBase || './', location.href).href;
+  const F = await E.initFilm({ projectBase, film: job.film || 'scenes/film.js', quality: job.quality || 'full',
+    size: job.size || null, width: job.width || null, height: job.height || null, canvas, captions: job.captions !== false,
+    lang: job.lang || null, log: (...a) => console.log('[film]', ...a) });
+  const fi = F.info;
+  if (job.debug) { try { const THREE = await import('./vendor/three.module.js'); const m = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), new THREE.MeshBasicMaterial({ color: 0xff0000 })); m.position.set(0, 2.4, 4); m.name = 'dbgBox'; F.stage.scene.add(m); log('DBGADDED', F.stage.scene.children.length); } catch (e) { log('DBGADDERR', String(e.stack || e)); } }
+  log('INFO', JSON.stringify({ dur: fi.dur, N: fi.N, fps: fi.fps, W: fi.W, H: fi.H, gl: fi.gl, msaa: fi.msaa, look: fi.look, chars: fi.chars, lines: fi.lines.length, words: fi.words.length, shots: fi.shots.length, voice: fi.voice }));
+  if (job.resolvedOut) await fetch('/__put?name=' + encodeURIComponent(job.resolvedOut), { method: 'POST', body: JSON.stringify(F.resolved, null, 1) });
+  const ws = job.workers || 1, wk = job.worker || 0;
+  let n = 0; const t0 = performance.now();
+  for (let i = 0; i < job.frames.length; i++) {
+    if (job.shardEvery && (i % job.shardEvery) !== wk) continue;
+    const it = job.frames[i];
+    const r = await F.frame(it.t);
+    if (job.debug) { try { const st = F.stage, rd = st.renderer, gl = rd.getContext(); const px = new Uint8Array(4 * 9); const W = rd.domElement.width, H = rd.domElement.height; let nz = 0; for (const [fx, fy] of [[.5,.5],[.25,.25],[.75,.75],[.5,.2],[.5,.8],[.1,.1],[.9,.9],[.5,.35],[.2,.6]]) { const b = new Uint8Array(4); gl.readPixels(Math.floor(W*fx), Math.floor(H*fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, b); if (b[0]+b[1]+b[2] > 0) nz++; } log('DBG', JSON.stringify({ W, H, calls: rd.info.render.calls, tris: rd.info.render.triangles, programs: rd.info.programs?.length, geoms: rd.info.memory.geometries, tex: rd.info.memory.textures, sceneKids: st.scene.children.length, set: !!st.set, nz, glerr: gl.getError(), proj: st.camera.projectionMatrix.elements.slice(0,4), camPos: st.camera.position.toArray() })); } catch (e) { log('DBGERR', String(e.stack || e)); } }
+    const c = r.canvas;
+    const type = it.type || job.type || 'image/jpeg';
+    const blob = await new Promise(res => c.toBlob(res, type, job.q ?? 0.92));
+    await fetch('/__put?name=' + encodeURIComponent(it.name), { method: 'POST', body: blob });
+    n++;
+    if (n <= 5 || n % 20 === 0) log('FRAME', it.name, 't=' + it.t, c.width + 'x' + c.height, Math.round(r.ms) + 'ms', 'avg=' + ((performance.now() - t0) / n).toFixed(0) + 'ms');
+  }
+  log('DONE frames=' + n);
+  await fetch('/__done', { method: 'POST', body: 'ok' });
+} catch (e) {
+  log('FATAL', String(e?.stack || e));
+  fetch('/__done', { method: 'POST', body: 'fatal' }).catch(() => {});
+}
+</script>
+</body></html>

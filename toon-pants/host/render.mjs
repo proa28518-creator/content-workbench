@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import os from 'node:os';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = Object.fromEntries(process.argv.slice(2).map(a => { const m = a.match(/^--([^=]+)(?:=(.*))?$/); return m ? [m[1], m[2] ?? '1'] : [a, '1']; }));
@@ -83,8 +84,9 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const port = server.address().port;
-const chrome = args.chrome || process.env.CHROME || (args.hs ? '/data/user/0/ai.antigem/files/usr/bin/headless_shell' : fs.existsSync('/data/user/0/ai.antigem/files/usr/bin/chromium-browser') ? '/data/user/0/ai.antigem/files/usr/bin/chromium-browser' : 'chromium-browser');
-const profile = fs.mkdtempSync(path.join('/data/user/0/ai.antigem/files/usr/tmp/opencode', 'cprof-'));
+const chrome = args.chrome || process.env.CHROME_BIN || process.env.CHROME || (args.hs ? '/data/user/0/ai.antigem/files/usr/bin/headless_shell' : fs.existsSync('/data/user/0/ai.antigem/files/usr/bin/chromium-browser') ? '/data/user/0/ai.antigem/files/usr/bin/chromium-browser' : 'chromium-browser');
+const profBase = fs.existsSync('/data/user/0/ai.antigem/files/usr/tmp/opencode') ? '/data/user/0/ai.antigem/files/usr/tmp/opencode' : os.tmpdir();
+const profile = fs.mkdtempSync(path.join(profBase, 'cprof-'));
 const cflags = ['--headless=new', '--no-sandbox', ...(args.hw ? [] : ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']),
   '--disable-dev-shm-usage', '--hide-scrollbars', '--mute-audio', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows',
   '--window-size=1200,2000', '--user-data-dir=' + profile, '--no-first-run', '--disable-extensions', '--enable-logging=stderr', '--v=0',

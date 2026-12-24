@@ -711,7 +711,9 @@ std::shared_ptr<World> boom() {
 // ================================================================ 28 runNoPants (1.55)
 std::shared_ptr<World> runNoPants() {
   auto w = yard();
-  walker(*w, "gus", {-2.75, 0, 0.95}, {2.65, 0, 0.95}, 3.6, WalkOpt{.start = 0.02, .face = "panic", .pose = "relaxed"});
+  auto gusW = walker(*w, "gus", {-2.75, 0, 0.95}, {2.65, 0, 0.95}, 4.2, WalkOpt{.start = 0.02, .face = "panic", .pose = "armsUp"});
+  gusW->key({.t = 0, .dur = 0, .shake = 3.0, .talk = "shout"})
+       .key({.t = 0.8, .dur = 0.2, .shake = 0, .talk = "off"});
   // his exploded trousers, flat on the ground and still smoking
   auto old = trousersNode(0.62, 0.92, true, true, 0.0); old->pos = {-2.05, 0.05, 1.35}; old->rot = euler(-PI / 2 + 0.06, 0.35, 0); w->add(old);
   Flames fl; fl.init(*w, {-2.05, 0.05, 1.35}, 9, 0.75);
@@ -742,9 +744,9 @@ std::shared_ptr<World> runNoPants() {
   });
   w->camera = [=](double t, Camera& c) {
     double u = clamp((t - 0.02) / 1.5), gx = lerp(-2.75, 2.65, u);
-    c.pos = {gx * 0.42 + 0.10, 1.08 + 0.03 * std::sin(t * 26), 4.15};
-    c.lookAt({gx * 0.92, 0.92, 0.95}, 0.012 * std::sin(t * 31));
-    c.fov = 54 - 3 * u;
+    c.pos = {gx * 0.85 + 0.15, 1.05 + 0.04 * std::sin(t * 26), 3.95};
+    c.lookAt({gx, 0.85, 0.95}, 0.015 * std::sin(t * 31));
+    c.fov = 56 - 3 * u;
   };
   w->camera(0, w->cam);   // make the first frame's camera known to the puffs if asked early
   return w;
